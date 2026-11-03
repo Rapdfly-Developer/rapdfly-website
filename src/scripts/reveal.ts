@@ -1,0 +1,109 @@
+/* Entrances and small interactions: word rise, rise, reveal, count-up,
+   spotlight, magnetic buttons and the scroll-reactive marquee. */
+import { reduce, finePointer, velocity } from './motion';
+
+const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+
+/* Word rise: split headlines into masked words */
+document.querySelectorAll<HTMLElement>('[data-split]').forEach(el => {
+  let n = 0;
+  const walk = (node: Node) => [...node.childNodes].forEach(c => {
+    if (c.nodeType === Node.TEXT_NODE) {
+      const frag = document.createDocumentFragment();
+      (c.textContent || '').split(/(\s+)/).forEach(part => {
+        if (!part) return;
+        if (/^\s+$/.test(part)) { frag.append(' '); return; }
+        const w = document.createElement('span'); w.className = 'w'; w.setAttribute('aria-hidden', 'true');
+        const s = document.createElement('span'); s.textContent = part; s.style.setProperty('--wi', String(n++));
+        w.append(s); frag.append(w);
+      });
+      c.replaceWith(frag);
+    } else if (c.nodeType === Node.ELEMENT_NODE && (c as Element).tagName !== 'BR') walk(c);
+  });
+  el.setAttribute('aria-label', (el.textContent || '').replace(/\s+/g, ' ').trim());
+  walk(el);
+});
+
+/* Count: numbers run up once when seen */
+function countUp(el: HTMLElement) {
+  const raw = el.dataset.count || '0';
+  const to = parseFloat(raw), dec = (raw.split('.')[1] || '').length;
+  const fmt = (v: number) => v.toLocaleString('en-IN', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  if (reduce) { el.textContent = fmt(to); return; }
+  const start = performance.now(), dur = 1400;
+  const step = (t: number) => {
+    const p = clamp((t - start) / dur), e = 1 - Math.pow(1 - p, 4);
+    el.textContent = fmt(to * e);
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+/* Once an entrance has played, drop its transition so scroll scenes can move it freely */
+const settle = (el: HTMLElement) => {
+  if (!el.hasAttribute('data-lift')) return;
+  const delay = parseFloat(getComputedStyle(el).transitionDelay) * 1000 || 0;
+  setTimeout(() => el.classList.add('is-settled'), 800 + delay);
+};
+const show = (el: HTMLElement) => {
+  el.classList.add('is-in');
+  if (el.hasAttribute('data-count')) countUp(el);
+  settle(el);
+};
+
+const revealables = document.querySelectorAll<HTMLElement>('[data-lift],[data-door],[data-split],[data-count]');
+const owner = new Map<Element, HTMLElement>();
+const io = new IntersectionObserver(entries => entries.forEach(en => {
+  if (!en.isIntersecting) return;
+  show(owner.get(en.target) || (en.target as HTMLElement));
+  io.unobserve(en.target);
+}), { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+
+revealables.forEach(el => {
+  // A fully clipped [data-door] never intersects, so watch its parent instead
+  const target = el.hasAttribute('data-door') ? el.parentElement! : el;
+  const r = target.getBoundingClientRect();
+  if (r.top < innerHeight && r.bottom > 0 && !target.closest('[hidden]')) { setTimeout(() => show(el), 60); return; }
+  owner.set(target, el);
+  io.observe(target);
+});
+
+/** Replay entrances inside a container, e.g. when a tab panel opens */
+export function replay(scope: HTMLElement) {
+  const els = scope.querySelectorAll<HTMLElement>('[data-lift],[data-door],[data-split]');
+  els.forEach(el => el.classList.remove('is-in', 'is-settled'));
+  requestAnimationFrame(() => requestAnimationFrame(() => els.forEach(show)));
+}
+
+/* Spotlight: a soft light follows the pointer across .spot surfaces */
+if (finePointer) document.addEventListener('pointermove', e => {
+  const el = (e.target as HTMLElement).closest?.<HTMLElement>('.spot');
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+  el.style.setProperty('--my', `${e.clientY - r.top}px`);
+}, { passive: true });
+
+/* Magnetic: primary CTAs lean toward the pointer */
+if (finePointer && !reduce) document.querySelectorAll<HTMLElement>('[data-magnetic]').forEach(el => {
+  el.style.transition = 'transform 500ms var(--ease-out)';
+  el.addEventListener('pointermove', e => {
+    const r = el.getBoundingClientRect();
+    el.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.18}px, ${(e.clientY - r.top - r.height / 2) * 0.28}px)`;
+  });
+  el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+});
+
+/* Drift: the marquee speeds up with scroll velocity and settles back */
+if (!reduce) document.querySelectorAll<HTMLElement>('.marquee-track').forEach(track => {
+  const anim = track.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-50%)' }], { duration: 42000, iterations: Infinity });
+  let rate = 1;
+  const tick = () => {
+    rate += (1 + clamp(Math.abs(velocity()) * 0.35, 0, 6) - rate) * 0.08;
+    anim.playbackRate = rate;
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  track.parentElement!.addEventListener('pointerenter', () => anim.pause());
+  track.parentElement!.addEventListener('pointerleave', () => anim.play());
+});

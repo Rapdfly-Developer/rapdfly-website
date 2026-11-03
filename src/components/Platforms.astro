@@ -1,0 +1,20 @@
+---
+import { platforms, stats } from '../data/site';
+const loop = [...platforms, ...platforms];
+---
+<section class="platforms" aria-label="Platforms and numbers">
+  <p class="wrap t-small">Platforms we build on, implement and partner with</p>
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">{loop.map(p => <span class="marquee-item">{p}</span>)}</div>
+  </div>
+  <div class="wrap">
+    <div class="stats">
+      {stats.map((s, i) => (
+        <div data-lift style={`--i:${i}`}>
+          <b>{s.count !== undefined ? <span data-count={s.count}>0</span> : s.value}{s.suffix && <small>{s.suffix}</small>}</b>
+          <span class="t-small">{s.label}</span>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

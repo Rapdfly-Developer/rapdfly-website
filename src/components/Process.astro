@@ -1,0 +1,24 @@
+---
+import { steps, models } from '../data/work';
+---
+<section class="section" id="process" data-stop>
+  <div class="wrap process">
+    <div class="process-side">
+      <span class="t-label" data-lift>How we work</span>
+      <h2 class="t-h1" data-split>From first call to handover, in four steps.</h2>
+      <p class="t-body" data-lift style="--i:3">Same process for a two-week fix and a two-year programme. Choose the team model that suits you:</p>
+      <div class="models" data-lift style="--i:4">{models.map(m => <span class="chip">{m}</span>)}</div>
+    </div>
+    <div class="timeline" data-timeline>
+      <span class="timeline-fill" aria-hidden="true"></span>
+      {steps.map((s, i) => (
+        <div class="tl-step">
+          <span class="t-label">Step {i + 1}, {s.label}</span>
+          <h3>{s.title}</h3>
+          <p>{s.text}</p>
+          <div class="gets">{s.gets.map(([icon, label]) => <span class="chip"><i class={`ph ph-${icon}`}></i>{label}</span>)}</div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

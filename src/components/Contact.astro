@@ -1,0 +1,75 @@
+---
+import { contact } from '../data/site';
+import { serviceOptions } from '../data/services';
+---
+<section class="section" id="contact" data-stop>
+  <div class="wrap talk">
+    <div class="talk-info">
+      <div class="section-head">
+        <span class="t-label" data-lift>Contact</span>
+        <h2 class="t-h1" data-split>Tell us where you're headed.</h2>
+        <p class="t-body" data-lift style="--i:3">No hard sell. A conversation about your goals, and an honest answer on whether we're the right team. We reply within one business day.</p>
+      </div>
+      <div class="contact-list" data-lift style="--i:4">
+        <a href={`tel:${contact.tel}`}><span class="ico"><i class="ph-light ph-phone"></i></span><span><b>{contact.phone}</b><span class="t-small">{contact.hours}</span></span></a>
+        <a href={`mailto:${contact.email}`}><span class="ico"><i class="ph-light ph-envelope-simple"></i></span><span><b>{contact.email}</b><span class="t-small">Projects, partnerships, demos</span></span></a>
+        <div><span class="ico"><i class="ph-light ph-map-pin"></i></span><span><b>{contact.area}</b><span class="t-small">{contact.address}</span></span></div>
+      </div>
+    </div>
+
+    <form class="card spot contact-form" id="contact-form" novalidate data-lift style="--i:2">
+      <div class="hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="form-grid">
+        <div class="field"><label for="c-first">First name</label><input class="input" id="c-first" name="firstName" required autocomplete="given-name"><span class="err">Please add your first name.</span></div>
+        <div class="field"><label for="c-last">Last name</label><input class="input" id="c-last" name="lastName" autocomplete="family-name"></div>
+        <div class="field"><label for="c-email">Work email</label><input class="input" id="c-email" name="email" type="email" required maxlength="160" autocomplete="email"><span class="err">Enter a valid email.</span></div>
+        <div class="field"><label for="c-company">Company</label><input class="input" id="c-company" name="company" maxlength="160" autocomplete="organization"></div>
+        <div class="field"><label for="c-phone">Phone <span class="t-quiet">(optional)</span></label><input class="input" id="c-phone" name="phone" type="tel" maxlength="40" autocomplete="tel"></div>
+        <div class="field"><label for="c-model">Engagement model</label>
+          <select class="select" id="c-model" name="engagementModel"><option value="">Select</option><option>On Demand Team</option><option>Dedicated Team</option><option>Hybrid Model</option><option>Consulting</option><option>Not sure yet</option></select></div>
+        <div class="field span-2"><label for="c-service">Service of interest</label>
+          <select class="select" id="c-service" name="service">
+            <option value="">Select</option>
+            {serviceOptions.map(g => <optgroup label={g.group}>{g.options.map(o => <option>{o}</option>)}</optgroup>)}
+            <option>Other</option>
+          </select></div>
+        <div class="field span-2"><label for="c-msg">Tell us about your project</label><textarea class="textarea" id="c-msg" name="message" required minlength="10" maxlength="5000"></textarea><span class="err">A sentence or two helps (10+ characters).</span></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn--signal" type="submit"><span>Talk to us</span><span class="btn-ico"><i class="ph ph-arrow-right"></i><i class="ph ph-arrow-right"></i></span></button>
+        <p class="form-note"><i class="ph ph-lock-simple"></i>Never shared, never sold.</p>
+      </div>
+      <p class="form-status" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+
+<script>
+  import { sendEnquiry, validate } from '../scripts/send';
+
+  /* Same payload and spam layers as the current site: honeypot "website", fill time "elapsed" */
+  const form = document.querySelector<HTMLFormElement>('#contact-form')!;
+  const renderedAt = Date.now();
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!validate(form)) return;
+    const d = Object.fromEntries(new FormData(form).entries()) as Record<string, string>;
+    const btn = form.querySelector<HTMLButtonElement>('[type="submit"]')!;
+    const label = btn.querySelector('span')!;
+    const status = form.querySelector<HTMLElement>('.form-status')!;
+    btn.setAttribute('aria-busy', 'true'); label.textContent = 'Sending';
+    status.textContent = ''; status.removeAttribute('data-state');
+    try {
+      await sendEnquiry({
+        name: `${d.firstName || ''} ${d.lastName || ''}`.trim(), email: d.email, company: d.company, phone: d.phone,
+        engagementModel: d.engagementModel, service: d.service, message: d.message,
+        website: d.website || '', elapsed: Date.now() - renderedAt,
+      });
+      status.dataset.state = 'ok'; status.textContent = 'Message received. We will reply within one business day.';
+      form.reset();
+    } catch (err) {
+      status.dataset.state = 'error';
+      status.textContent = `${(err as Error).message} You can also write to gowtham@rapdfly.com.`;
+    } finally { btn.removeAttribute('aria-busy'); label.textContent = 'Talk to us'; }
+  });
+</script>

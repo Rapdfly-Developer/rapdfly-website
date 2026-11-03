@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Platforms from '../components/Platforms.astro';
+import Products from '../components/Products.astro';
+import Services from '../components/Services.astro';
+import CaseStudies from '../components/CaseStudies.astro';
+import Process from '../components/Process.astro';
+import Certifications from '../components/Certifications.astro';
+import Contact from '../components/Contact.astro';
+import DemoRequest from '../components/DemoRequest.astro';
+import '../styles/home.css';
+---
+<Base>
+  <Hero />
+  <Platforms />
+  <Products />
+  <Services />
+  <CaseStudies />
+  <Process />
+  <Certifications />
+  <Contact />
+  <DemoRequest slot="end" />
+</Base>
+
+<script>
+  import '../scripts/scenes';
+</script>

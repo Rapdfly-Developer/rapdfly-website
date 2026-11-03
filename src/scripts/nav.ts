@@ -1,0 +1,62 @@
+/* Island navigation, theme toggle and mobile menu */
+import { reduce, ScrollTrigger } from './motion';
+
+/* Theme: system by default, a manual choice is remembered */
+const root = document.documentElement;
+const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
+const syncTheme = () => document.querySelectorAll<HTMLElement>('[data-theme-toggle]').forEach(b => {
+  const i = b.querySelector('i'); if (i) i.className = isDark() ? 'ph ph-sun' : 'ph ph-moon';
+  b.setAttribute('aria-label', isDark() ? 'Switch to light theme' : 'Switch to dark theme');
+});
+document.querySelectorAll('[data-theme-toggle]').forEach(btn => btn.addEventListener('click', () => {
+  const next = isDark() ? 'light' : 'dark';
+  const apply = () => { root.dataset.theme = next; syncTheme(); };
+  try { localStorage.setItem('rf-theme', next); } catch {}
+  if (document.startViewTransition && !reduce) document.startViewTransition(apply); else apply();
+}));
+syncTheme();
+
+const nav = document.querySelector<HTMLElement>('[data-nav]');
+if (nav) {
+  const ul = nav.querySelector<HTMLElement>('.nav-links')!;
+  const pill = ul.querySelector<HTMLElement>('.nav-hover');
+  const links = [...ul.querySelectorAll<HTMLAnchorElement>('a')];
+  let active: HTMLAnchorElement | null = null;
+
+  /* The pill sits on the section being read; hovering borrows it for a moment */
+  const place = (a: HTMLAnchorElement | null) => {
+    if (!pill) return;
+    if (!a) { pill.style.opacity = '0'; return; }
+    pill.style.width = `${a.offsetWidth}px`;
+    pill.style.transform = `translateX(${a.offsetLeft}px)`;
+    pill.style.opacity = '1';
+  };
+  links.forEach(a => a.addEventListener('pointerenter', () => place(a)));
+  ul.addEventListener('pointerleave', () => place(active));
+
+  /* Wide at the top, an island after 80px; the ring around the logo is page progress */
+  ScrollTrigger.create({
+    start: 0, end: 'max',
+    onUpdate: self => {
+      nav.classList.toggle('is-island', self.scroll() > 80);
+      nav.style.setProperty('--nav-p', self.progress.toFixed(4));
+    },
+  });
+  nav.addEventListener('transitionend', e => { if (e.target === nav && e.propertyName === 'width') place(active); });
+
+  /* A link becomes active while its section is under the reading line */
+  const sections = [...document.querySelectorAll<HTMLElement>('[data-stop]')];
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    active = links.find(a => a.dataset.section === e.target.id) || null;
+    links.forEach(a => a.classList.toggle('is-on', a === active));
+    if (!ul.matches(':hover')) place(active);
+  }), { rootMargin: '-40% 0px -55% 0px' });
+  sections.forEach(s => io.observe(s));
+  addEventListener('resize', () => place(active));
+  document.fonts?.ready.then(() => place(active));
+}
+
+/* Mobile menu closes when a section link is chosen */
+const menu = document.getElementById('menu');
+document.querySelectorAll('[data-close-menu]').forEach(a => a.addEventListener('click', () => (menu as any)?.hidePopover?.()));

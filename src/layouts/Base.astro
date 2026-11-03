@@ -1,0 +1,50 @@
+---
+import '@fontsource-variable/funnel-display';
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+import '@phosphor-icons/web/regular';
+import '@phosphor-icons/web/light';
+import '../styles/system.css';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../data/site';
+
+interface Props { title?: string; description?: string }
+const { title = site.title, description = site.description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{title}</title>
+  <meta name="description" content={description}>
+  <link rel="canonical" href={canonical}>
+  <link rel="icon" href="/rf-favicon.png" type="image/png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content={title}>
+  <meta property="og:description" content={description}>
+  <meta property="og:url" content={canonical}>
+  <meta name="theme-color" content="#0B0D10">
+  <!-- Apply the saved theme before paint so there is no flash -->
+  <script is:inline>
+    try { const t = localStorage.getItem('rf-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+  <slot name="head" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <Nav />
+  <main id="main">
+    <slot />
+  </main>
+  <Footer />
+  <slot name="end" />
+  <script>
+    import '../scripts/motion';
+    import '../scripts/reveal';
+    import '../scripts/nav';
+  </script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+---
+import { Image } from 'astro:assets';
+import { practices, cloud } from '../data/services';
+---
+<section class="section" id="services" data-stop style="background:var(--bg-sunk)">
+  <div class="wrap">
+    <div class="svc-top">
+      <div class="section-head">
+        <span class="t-label" data-lift>Services</span>
+        <h2 class="t-h1" data-split>Four practices. <span class="t-quiet">One team that stays.</span></h2>
+      </div>
+      <div class="tabs" role="tablist" data-tabs aria-label="Practices" data-lift style="--i:2">
+        <span class="tabs-ind"></span>
+        {practices.map((p, i) => <button class="tab" type="button" role="tab" aria-selected={i === 0 ? 'true' : 'false'} aria-controls={`p-${p.id}`} id={`t-${p.id}`}>{p.name}</button>)}
+        <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="p-cloud" id="t-cloud">Cloud</button>
+      </div>
+    </div>
+
+    {practices.map((p, pi) => (
+      <div id={`p-${p.id}`} role="tabpanel" aria-labelledby={`t-${p.id}`} hidden={pi !== 0} data-explorer>
+        <div class="explorer">
+          <div class="ex-list" role="tablist" aria-orientation="vertical" aria-label={`${p.name} services`}>
+            {p.services.map((s, i) => (
+              <button class="ex-item" type="button" role="tab" aria-selected={i === 0 ? 'true' : 'false'} data-lift style={`--i:${i}`}>
+                <span class="ico"><i class={`ph-light ph-${s.icon}`}></i></span>
+                <b>{s.name}{s.isNew && <span class="chip chip--signal">New</span>}</b>
+                <i class="ph ph-arrow-right"></i>
+              </button>
+            ))}
+          </div>
+          <div class="ex-view bezel" data-lift style="--i:2"><div class="plate">
+            <div class="ex-media">
+              {p.services.map((s, i) => <Image src={s.image} alt="" width={960} class:list={[{ 'is-out': i !== 0 }]} loading="lazy" />)}
+            </div>
+            {p.services.map((s, i) => (
+              <div class:list={['ex-copy', { 'is-hidden': i !== 0 }]}>
+                <h3 class="t-h3">{s.name}</h3>
+                <p class="t-body">{s.description}</p>
+                <ul>{s.points.map(pt => <li><i class="ph ph-check"></i>{pt}</li>)}</ul>
+                <a class="link" href="#contact" data-service={s.name}>Discuss {s.name} <i class="ph ph-arrow-up-right"></i></a>
+              </div>
+            ))}
+          </div></div>
+        </div>
+      </div>
+    ))}
+
+    <div id="p-cloud" role="tabpanel" aria-labelledby="t-cloud" hidden>
+      <div class="cloud-panel">
+        {cloud.map((c, i) => (
+          <div class="cloud-card spot" data-lift style={`--i:${i}`}>
+            <span class="big"><span class="ico ico--signal"><i class="ph-light ph-cloud"></i></span>{c.name}</span>
+            <p class="t-body">{c.description}</p>
+            <ul>{c.points.map(pt => <li><i class="ph ph-check"></i>{pt}</li>)}</ul>
+          </div>
+        ))}
+        <div class="cloud-extra" data-lift style="--i:2"><i class="ph ph-arrows-left-right"></i>Also: migrations to Azure and Google Cloud, infrastructure as code, and cost optimisation on any cloud.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  /* Practice tabs with a sliding indicator */
+  import { replay } from '../scripts/reveal';
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach(group => {
+    const tabs = [...group.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const ind = group.querySelector<HTMLElement>('.tabs-ind');
+    const move = (t?: HTMLElement) => { if (ind && t) { ind.style.width = `${t.offsetWidth}px`; ind.style.transform = `translateX(${t.offsetLeft}px)`; } };
+    const select = (t: HTMLButtonElement, animate = true) => {
+      tabs.forEach(x => {
+        const on = x === t;
+        x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(x.getAttribute('aria-controls')!);
+        if (panel) { panel.hidden = !on; if (on && animate) replay(panel); }
+      });
+      move(t);
+      if (animate) window.dispatchEvent(new Event('rf:layout'));
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(t));
+      t.addEventListener('keydown', e => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (d) { const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); select(n); }
+      });
+    });
+    const current = () => tabs.find(t => t.getAttribute('aria-selected') === 'true') || tabs[0];
+    select(current(), false);
+    document.fonts?.ready.then(() => move(current()));
+    addEventListener('resize', () => move(current()));
+  });
+
+  /* Explorer: hovering or choosing a service swaps the preview */
+  const hover = matchMedia('(hover: hover)').matches;
+  document.querySelectorAll<HTMLElement>('[data-explorer]').forEach(panel => {
+    const items = [...panel.querySelectorAll<HTMLButtonElement>('.ex-item')];
+    const imgs = [...panel.querySelectorAll<HTMLImageElement>('.ex-media img')];
+    const copies = [...panel.querySelectorAll<HTMLElement>('.ex-copy')];
+    let cur = 0;
+    const show = (k: number) => {
+      if (k === cur) return;
+      items.forEach((b, j) => b.setAttribute('aria-selected', String(j === k)));
+      imgs.forEach((im, j) => { im.classList.toggle('is-out', j !== k); if (j === k) im.loading = 'eager'; });
+      copies[cur].classList.add('is-hidden');
+      copies[k].classList.remove('is-hidden');
+      cur = k;
+    };
+    items.forEach((b, k) => {
+      b.addEventListener('click', () => show(k));
+      if (hover) b.addEventListener('pointerenter', () => show(k));
+      b.addEventListener('keydown', e => {
+        const d = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+        if (d) { e.preventDefault(); const n = (k + d + items.length) % items.length; items[n].focus(); show(n); }
+      });
+    });
+  });
+
+  /* "Discuss X" prefills the contact form's service */
+  document.querySelectorAll<HTMLElement>('[data-service]').forEach(a => a.addEventListener('click', () => {
+    const sel = document.querySelector<HTMLSelectElement>('#c-service');
+    if (sel) sel.value = a.dataset.service!;
+  }));
+</script>

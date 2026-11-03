@@ -1,0 +1,383 @@
+---
+/* Demo pass: a full-screen booking flow that opens from the button that was
+   pressed. Answers fill a ticket-style pass live; submitting stamps it. */
+import { Image } from 'astro:assets';
+import { products, earlyAccess } from '../data/products';
+const all = [...products, { ...earlyAccess, icon: 'package', alt: '' }];
+const teams = ['1 to 10', '11 to 50', '51 to 250', '250+'];
+---
+<div class="dp" id="demo" role="dialog" aria-modal="true" aria-labelledby="dp-title" hidden data-dp>
+  <div class="dp-veil"></div>
+  <div class="dp-shell">
+    <header class="dp-head wrap">
+      <div class="dp-brand"><img src="/logo.svg" alt="" width="28" height="28"><span id="dp-title">Book a product demo</span></div>
+      <ol class="dp-steps" aria-label="Progress">
+        <li class="is-on"><span>1</span>Product</li><li><span>2</span>You</li><li><span>3</span>Focus</li>
+      </ol>
+      <button class="icon-btn" type="button" data-dp-close aria-label="Close"><i class="ph ph-x"></i></button>
+    </header>
+
+    <div class="dp-body wrap">
+      <aside class="dp-side" aria-hidden="true">
+        <div class="pass" data-pass>
+          <div class="pass-media">
+            {all.map((p, i) => <Image src={p.image} alt="" width={720} data-pass-img={p.id} class:list={[{ 'is-on': i === 0 }]} loading="lazy" />)}
+            <span class="pass-chip">30 min · online or on site</span>
+          </div>
+          <div class="pass-main">
+            <div class="pass-row"><span class="t-label">Demo pass</span><span class="pass-no" data-pass-no>RF-0000</span></div>
+            <b class="pass-product" data-pass-field="product">{all[0].name}</b>
+            <dl class="pass-fields">
+              <div><dt>Guest</dt><dd data-pass-field="name" data-empty="Your name">Your name</dd></div>
+              <div><dt>Company</dt><dd data-pass-field="company" data-empty="Your company">Your company</dd></div>
+              <div><dt>Team</dt><dd data-pass-field="team" data-empty="Team size">Team size</dd></div>
+              <div><dt>Reply</dt><dd>Within 1 business day</dd></div>
+            </dl>
+            <div class="pass-topics" data-pass-topics><span class="pass-empty">Pick what you want to see</span></div>
+          </div>
+          <div class="pass-tear"></div>
+          <div class="pass-foot"><span>Requested <span data-pass-date></span></span><span>rapdfly.com</span></div>
+          <div class="pass-stamp">Requested</div>
+        </div>
+      </aside>
+
+      <div class="dp-main">
+        <form class="dp-form" novalidate data-dp-form>
+          <div class="hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+
+          <section class="dp-step is-on" data-step="0">
+            <h2 class="t-h2">Which product would you like to see?</h2>
+            <div class="dp-choices">
+              {all.map((p, i) => (
+                <label class="dp-choice" hidden={p.id === earlyAccess.id}>
+                  <input type="radio" name="product" value={p.id} checked={i === 0}>
+                  <span class="thumb"><Image src={p.image} alt="" width={360} loading="lazy" /></span>
+                  <span class="txt"><b>{p.name}</b><small>{p.type}</small></span>
+                  <i class="ph ph-check tick"></i>
+                </label>
+              ))}
+            </div>
+          </section>
+
+          <section class="dp-step" data-step="1" hidden>
+            <h2 class="t-h2">Who should we set it up for?</h2>
+            <div class="form-grid">
+              <div class="field"><label for="d-name">Full name</label><input class="input" id="d-name" name="name" required maxlength="120" autocomplete="name"><span class="err">Please add your name.</span></div>
+              <div class="field"><label for="d-email">Work email</label><input class="input" id="d-email" name="email" type="email" required maxlength="160" autocomplete="email"><span class="err">Enter a valid work email.</span></div>
+              <div class="field"><label for="d-company">Company</label><input class="input" id="d-company" name="company" maxlength="160" autocomplete="organization"></div>
+              <div class="field"><label for="d-phone">Phone <span class="t-quiet">(optional)</span></label><input class="input" id="d-phone" name="phone" type="tel" maxlength="40" autocomplete="tel"></div>
+            </div>
+            <div class="dp-group"><span class="dp-group-label">Team size</span>
+              <div class="picks" role="radiogroup" aria-label="Team size">{teams.map(t => <label class="pick"><input type="radio" name="teamSize" value={t}><span><i class="ph ph-check"></i>{t}</span></label>)}</div>
+            </div>
+          </section>
+
+          <section class="dp-step" data-step="2" hidden>
+            <h2 class="t-h2">What should we show you?</h2>
+            {all.map((p, i) => (
+              <div class="picks" data-topics-for={p.id} hidden={i !== 0}>
+                {p.demoTopics.map(t => <label class="pick"><input type="checkbox" name="topic" value={t}><span><i class="ph ph-check"></i>{t}</span></label>)}
+              </div>
+            ))}
+            <div class="field" style="margin-top:20px"><label for="d-msg">Anything else? <span class="t-quiet">(optional)</span></label><textarea class="textarea" id="d-msg" name="message" maxlength="4000" placeholder="Your setup, timeline, questions"></textarea></div>
+          </section>
+
+          <p class="form-status" role="status" aria-live="polite"></p>
+          <div class="dp-nav">
+            <button class="btn btn--ghost btn--plain" type="button" data-dp-back hidden>Back</button>
+            <span class="dp-hint">Press <kbd>Enter</kbd> to continue</span>
+            <button class="btn btn--signal" type="submit" data-dp-next><span>Continue</span><span class="btn-ico"><i class="ph ph-arrow-right"></i><i class="ph ph-arrow-right"></i></span></button>
+          </div>
+        </form>
+
+        <div class="dp-done" hidden data-dp-done>
+          <h2 class="t-h1">You're booked in.</h2>
+          <p class="t-lead" data-dp-done-line></p>
+          <div class="dp-done-actions">
+            <button class="btn btn--signal" type="button" data-dp-close>Back to the site<span class="btn-ico"><i class="ph ph-arrow-right"></i><i class="ph ph-arrow-right"></i></span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  /* ---------- Demo pass ---------- */
+  .dp { position: fixed; inset: 0; z-index: 80; }
+  .dp[hidden] { display: none; }
+  .dp-veil { position: absolute; inset: 0; background: var(--bg); clip-path: circle(0px at var(--cx, 50%) var(--cy, 50%)); transition: clip-path 800ms var(--ease-inout); }
+  .dp.is-open .dp-veil { clip-path: circle(var(--r, 150vmax) at var(--cx, 50%) var(--cy, 50%)); }
+  .dp.is-closing .dp-veil { transition-duration: 550ms; }
+  .dp-shell { position: absolute; inset: 0; display: grid; grid-template-rows: auto 1fr; overflow-y: auto; overscroll-behavior: contain; opacity: 0; transform: translateY(18px); transition: opacity 300ms ease, transform 600ms var(--ease-out); }
+  .dp.is-open .dp-shell { opacity: 1; transform: none; transition-delay: 280ms; }
+  .dp.is-closing .dp-shell { opacity: 0; transition-delay: 0ms; transition-duration: 180ms; }
+
+  .dp-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 18px; }
+  .dp-brand { display: flex; align-items: center; gap: 12px; font-weight: 600; font-family: var(--font-display); letter-spacing: -.01em; }
+  .dp-steps { display: flex; gap: 6px; list-style: none; margin: 0; padding: 4px; border-radius: var(--r-pill); background: var(--surface-2); border: 1px solid var(--line); }
+  .dp-steps li { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px 0 6px; border-radius: var(--r-pill); font-size: .8125rem; color: var(--text-3); transition: background-color var(--d-ui) ease, color var(--d-ui) ease; }
+  .dp-steps li span { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-mono); font-size: .6875rem; border: 1px solid var(--line-2); transition: background-color var(--d-ui) ease, color var(--d-ui) ease, border-color var(--d-ui) ease; }
+  .dp-steps li.is-on { background: var(--surface); color: var(--text); box-shadow: var(--shadow-1); }
+  .dp-steps li.is-on span, .dp-steps li.is-done span { background: var(--r-500); border-color: transparent; color: #fff; }
+  .dp-steps li.is-done { color: var(--text-2); }
+  @media (max-width: 640px) { .dp-steps li { padding: 0 6px; font-size: 0; gap: 0; } .dp-brand span { display: none; } }
+
+  .dp-body { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: clamp(32px, 6vw, 112px); align-items: center; padding-block: clamp(16px, 4vh, 48px) 48px; }
+  @media (max-width: 960px) { .dp-body { grid-template-columns: 1fr; align-items: start; } }
+
+  /* The pass */
+  .dp-side { perspective: 1200px; }
+  .pass { position: relative; max-width: 440px; margin-inline: auto; border-radius: 26px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-2); transform-style: preserve-3d; transition: transform 700ms var(--ease-out); }
+  .dp.is-open .pass { animation: pass-in 900ms var(--ease-out) 350ms both; }
+  @keyframes pass-in { from { opacity: 0; transform: translateY(40px) rotate(-6deg) scale(.96); } to { opacity: 1; transform: none; } }
+  .pass-media { position: relative; aspect-ratio: 16 / 9; margin: 8px 8px 0; border-radius: 19px; overflow: hidden; background: var(--bg-sunk); }
+  .pass-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.06); transition: opacity 600ms var(--ease-out), transform 1200ms var(--ease-out); }
+  .pass-media img.is-on { opacity: 1; transform: none; }
+  .pass-chip { position: absolute; left: 12px; bottom: 12px; padding: 6px 10px; border-radius: var(--r-pill); background: rgba(11,13,16,.6); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #fff; font-size: .75rem; }
+  .pass-main { padding: 20px 24px 22px; display: grid; gap: 14px; }
+  .pass-row { display: flex; justify-content: space-between; align-items: center; }
+  .pass-no { font-family: var(--font-mono); font-size: .75rem; color: var(--text-3); letter-spacing: .06em; }
+  .pass-product { font-family: var(--font-display); font-size: clamp(1.75rem, 1.4rem + 1vw, 2.25rem); font-weight: 600; letter-spacing: -.035em; line-height: 1; }
+  .pass-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; margin: 0; }
+  .pass-fields dt { font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
+  .pass-fields dd { margin: 2px 0 0; font-weight: 500; min-height: 1.5em; overflow-wrap: anywhere; transition: color var(--d-ui) ease; }
+  .pass-fields dd.is-empty { color: var(--text-3); font-weight: 400; }
+  .pass-fields dd.is-fresh { animation: pass-tick 500ms var(--ease-out); }
+  @keyframes pass-tick { from { opacity: .3; transform: translateY(4px); } }
+  .pass-topics { display: flex; flex-wrap: wrap; gap: 6px; min-height: 28px; }
+  .pass-topics .chip { animation: pass-tick 400ms var(--ease-out); }
+  .pass-empty { font-size: .8125rem; color: var(--text-3); }
+  .pass-tear { position: relative; height: 0; margin: 0 22px; border-top: 2px dashed var(--line-2); }
+  .pass-tear::before, .pass-tear::after { content: ""; position: absolute; top: -13px; width: 24px; height: 24px; border-radius: 50%; background: var(--bg); border: 1px solid var(--line); }
+  .pass-tear::before { left: -35px; clip-path: inset(0 0 0 50%); }
+  .pass-tear::after { right: -35px; clip-path: inset(0 50% 0 0); }
+  .pass-foot { display: flex; justify-content: space-between; gap: 12px; padding: 16px 24px 20px; font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .04em; color: var(--text-3); text-transform: uppercase; }
+  .pass-stamp { position: absolute; right: 22px; top: 52%; padding: 6px 14px; border: 3px solid var(--r-500); border-radius: 10px; color: var(--r-500); font-family: var(--font-mono); font-size: 1.125rem; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; opacity: 0; transform: rotate(-14deg) scale(2.2); pointer-events: none; }
+  .pass.is-stamped .pass-stamp { animation: stamp 520ms cubic-bezier(.2, 1.4, .4, 1) forwards; }
+  @keyframes stamp { to { opacity: .92; transform: rotate(-14deg) scale(1); } }
+  @media (max-width: 960px) {
+    .pass { max-width: none; display: grid; grid-template-columns: 112px 1fr; align-items: center; }
+    .pass-media { aspect-ratio: 1; margin: 8px; }
+    .pass-main { padding: 12px 16px 12px 4px; gap: 6px; }
+    .pass-fields, .pass-topics, .pass-tear, .pass-foot, .pass-chip, .pass-row .t-label { display: none; }
+    .pass-product { font-size: 1.25rem; }
+    .pass-stamp { top: 30%; font-size: .875rem; }
+  }
+
+  /* The questions */
+  .dp-main { display: grid; }
+  .dp-form { display: grid; gap: 28px; }
+  .dp-step { display: grid; gap: 24px; align-content: start; }
+  .dp-step h2 { max-width: 20ch; }
+  .dp-choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .dp-choice { position: relative; display: grid; gap: 12px; padding: 10px 10px 16px; border-radius: 20px; border: 1px solid var(--line-2); background: var(--surface); cursor: pointer; transition: border-color var(--d-ui) ease, background-color var(--d-ui) ease, transform var(--d-press) var(--ease-out); }
+  .dp-choice:active { transform: scale(.98); }
+  .dp-choice input { position: absolute; opacity: 0; pointer-events: none; }
+  .dp-choice .thumb { aspect-ratio: 4 / 3; border-radius: 13px; overflow: hidden; background: var(--bg-sunk); }
+  .dp-choice .thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform 900ms var(--ease-out); }
+  .dp-choice .txt { display: grid; gap: 2px; padding: 0 6px; }
+  .dp-choice b { font-size: 1rem; }
+  .dp-choice small { font-size: .8125rem; color: var(--text-3); }
+  .dp-choice .tick { position: absolute; top: 18px; right: 18px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--r-500); color: #fff; font-size: 14px; opacity: 0; transform: scale(.5); transition: opacity 200ms ease, transform 300ms var(--ease-out); }
+  .dp-choice:has(input:checked) { border-color: var(--r-500); background: var(--signal-wash); }
+  .dp-choice:has(input:checked) .tick { opacity: 1; transform: none; }
+  .dp-choice:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+  @media (hover: hover) { .dp-choice:hover { border-color: var(--text-3); } .dp-choice:hover .thumb img { transform: scale(1.05); } }
+  @media (max-width: 640px) { .dp-choices { grid-template-columns: 1fr; } .dp-choice { grid-template-columns: 96px 1fr; align-items: center; padding: 8px; } .dp-choice .thumb { aspect-ratio: 1; } .dp-choice .tick { top: 50%; margin-top: -13px; } }
+
+  .dp-group { display: grid; gap: 10px; }
+  .dp-group-label { font-size: .8125rem; font-weight: 500; }
+  .picks { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pick { position: relative; cursor: pointer; }
+  .pick input { position: absolute; opacity: 0; pointer-events: none; }
+  .pick span { display: inline-flex; align-items: center; gap: 6px; height: 42px; padding: 0 16px; border-radius: var(--r-pill); border: 1px solid var(--line-2); background: var(--surface); font-size: .9375rem; color: var(--text-2); transition: border-color var(--d-ui) ease, background-color var(--d-ui) ease, color var(--d-ui) ease, transform var(--d-press) var(--ease-out); }
+  .pick span i { font-size: 14px; width: 0; overflow: hidden; margin-right: -6px; transition: width 260ms var(--ease-out), margin 260ms var(--ease-out); }
+  .pick:active span { transform: scale(.96); }
+  .pick input:checked + span { border-color: var(--r-500); background: var(--signal-wash); color: var(--text); }
+  .pick input:checked + span i { width: 14px; margin-right: 0; color: var(--signal-ink); }
+  .pick input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
+  @media (hover: hover) { .pick:hover span { border-color: var(--text-3); color: var(--text); } }
+
+  .dp-nav { display: flex; align-items: center; gap: 16px; padding-top: 20px; border-top: 1px solid var(--line); }
+  .dp-nav [data-dp-next] { margin-left: auto; }
+  .dp-hint { font-size: .8125rem; color: var(--text-3); }
+  .dp-hint kbd { font-family: var(--font-mono); font-size: .75rem; padding: 2px 6px; border-radius: 6px; border: 1px solid var(--line-2); background: var(--surface-2); }
+  @media (hover: none) { .dp-hint { display: none; } }
+
+  .dp-done { display: grid; gap: 22px; align-content: center; justify-items: start; }
+  .dp-done[hidden] { display: none; }
+  .dp-done-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dp-veil { clip-path: none !important; transition: opacity 200ms ease; opacity: 0; }
+    .dp.is-open .dp-veil { opacity: 1; }
+    .dp.is-open .pass { animation: none; }
+  }
+</style>
+
+<script>
+  import { lockScroll, reduce, finePointer } from '../scripts/motion';
+  import { sendEnquiry, validate } from '../scripts/send';
+
+  const dp = document.querySelector<HTMLElement>('[data-dp]')!;
+  const form = dp.querySelector<HTMLFormElement>('[data-dp-form]')!;
+  const steps = [...dp.querySelectorAll<HTMLElement>('.dp-step')];
+  const dots = [...dp.querySelectorAll<HTMLElement>('.dp-steps li')];
+  const back = dp.querySelector<HTMLButtonElement>('[data-dp-back]')!;
+  const next = dp.querySelector<HTMLButtonElement>('[data-dp-next]')!;
+  const nextLabel = next.querySelector('span')!;
+  const done = dp.querySelector<HTMLElement>('[data-dp-done]')!;
+  const status = form.querySelector<HTMLElement>('.form-status')!;
+  const pass = dp.querySelector<HTMLElement>('[data-pass]')!;
+  const field = (k: string) => dp.querySelector<HTMLElement>(`[data-pass-field="${k}"]`)!;
+  let step = 0, openedAt = 0, opener: HTMLElement | null = null;
+
+  /* ---- Pass: mirrors the answers live ---- */
+  const setField = (k: string, value: string) => {
+    const el = field(k);
+    const text = value.trim() || el.dataset.empty || '';
+    if (el.textContent === text) return;
+    el.textContent = text;
+    el.classList.toggle('is-empty', !value.trim());
+    el.classList.remove('is-fresh'); void el.offsetWidth; el.classList.add('is-fresh');
+  };
+  const setProduct = (id: string) => {
+    const radio = form.querySelector<HTMLInputElement>(`input[name="product"][value="${CSS.escape(id)}"]`);
+    if (!radio) return;
+    radio.checked = true;
+    dp.querySelectorAll<HTMLElement>('.dp-choice').forEach(c => {
+      if (c.querySelector('input')!.value === 'Early access') c.hidden = id !== 'Early access';
+    });
+    field('product').textContent = id;
+    dp.querySelectorAll<HTMLElement>('[data-pass-img]').forEach(im => im.classList.toggle('is-on', im.dataset.passImg === id));
+    dp.querySelectorAll<HTMLElement>('[data-topics-for]').forEach(g => {
+      const on = g.dataset.topicsFor === id;
+      g.hidden = !on;
+      if (!on) g.querySelectorAll<HTMLInputElement>('input').forEach(i => (i.checked = false));
+    });
+    syncTopics();
+  };
+  const syncTopics = () => {
+    const box = dp.querySelector<HTMLElement>('[data-pass-topics]')!;
+    const picked = [...form.querySelectorAll<HTMLInputElement>('input[name="topic"]:checked')].map(i => i.value);
+    box.innerHTML = picked.length
+      ? picked.map(t => `<span class="chip chip--signal">${t.replace(/</g, '&lt;')}</span>`).join('')
+      : '<span class="pass-empty">Pick what you want to see</span>';
+  };
+  form.addEventListener('input', e => {
+    const t = e.target as HTMLInputElement;
+    if (t.name === 'name') setField('name', t.value);
+    if (t.name === 'company') setField('company', t.value);
+  });
+  form.addEventListener('change', e => {
+    const t = e.target as HTMLInputElement;
+    if (t.name === 'product') setProduct(t.value);
+    if (t.name === 'teamSize') setField('team', `${t.value} people`);
+    if (t.name === 'topic') syncTopics();
+  });
+
+  /* The pass tilts gently toward the pointer */
+  if (finePointer && !reduce) {
+    dp.addEventListener('pointermove', e => {
+      const r = pass.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+      pass.style.transform = `rotateY(${(x * 8).toFixed(2)}deg) rotateX(${(-y * 6).toFixed(2)}deg)`;
+    });
+  }
+
+  /* ---- Steps ---- */
+  const goTo = (n: number) => {
+    const from = steps[step], to = steps[n], dir = n > step ? 1 : -1;
+    step = n;
+    dots.forEach((d, i) => { d.classList.toggle('is-on', i === n); d.classList.toggle('is-done', i < n); });
+    back.hidden = n === 0;
+    nextLabel.textContent = n === steps.length - 1 ? 'Request demo' : 'Continue';
+    from.hidden = true; to.hidden = false;
+    if (!reduce) to.animate([{ opacity: 0, transform: `translateX(${dir * 28}px)` }, { opacity: 1, transform: 'none' }], { duration: 450, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
+    (to.querySelector<HTMLElement>('input:not([type="radio"]), input[type="radio"]:checked, textarea') || to.querySelector<HTMLElement>('input'))?.focus({ preventScroll: true });
+  };
+  back.addEventListener('click', () => goTo(step - 1));
+
+  /* Enter moves forward from any single-line field */
+  form.addEventListener('keydown', e => {
+    const t = e.target as HTMLElement;
+    if (e.key === 'Enter' && t.tagName !== 'TEXTAREA' && !(t instanceof HTMLButtonElement)) { e.preventDefault(); form.requestSubmit(); }
+  });
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (step === 1 && !validate(steps[1])) return;
+    if (step < steps.length - 1) { goTo(step + 1); return; }
+
+    const fd = new FormData(form);
+    const d = Object.fromEntries(fd.entries()) as Record<string, string>;
+    const focus = fd.getAll('topic') as string[];
+    next.setAttribute('aria-busy', 'true'); nextLabel.textContent = 'Sending';
+    status.textContent = ''; status.removeAttribute('data-state');
+    try {
+      await sendEnquiry({
+        name: d.name, email: d.email, company: d.company, phone: d.phone,
+        engagementModel: 'Product demo',
+        service: `Demo request: ${d.product}`,
+        message: `Product: ${d.product}\nTeam size: ${d.teamSize || 'Not specified'}\nShow us: ${focus.join(', ') || 'Not specified'}\n\n${d.message || 'No extra notes.'}`,
+        website: d.website || '', elapsed: Date.now() - openedAt,
+      });
+      pass.classList.add('is-stamped');
+      dots.forEach(dot => { dot.classList.remove('is-on'); dot.classList.add('is-done'); });
+      dp.querySelector('[data-dp-done-line]')!.textContent = `We'll write to ${d.email} within one business day to set up your ${d.product} demo. Your pass number is ${dp.querySelector('[data-pass-no]')!.textContent}.`;
+      form.hidden = true; done.hidden = false;
+      if (!reduce) done.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 600, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
+      done.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
+    } catch (err) {
+      status.dataset.state = 'error';
+      status.textContent = `${(err as Error).message} You can also write to gowtham@rapdfly.com.`;
+    } finally {
+      next.removeAttribute('aria-busy'); nextLabel.textContent = 'Request demo';
+    }
+  });
+
+  /* ---- Open and close: the page opens in a circle from the button pressed ---- */
+  const page = () => [document.querySelector('main'), document.querySelector('.nav'), document.querySelector('footer')].filter(Boolean) as HTMLElement[];
+  const reset = () => {
+    form.reset(); form.hidden = false; done.hidden = true;
+    pass.classList.remove('is-stamped');
+    form.querySelectorAll('[data-invalid]').forEach(f => f.removeAttribute('data-invalid'));
+    ['name', 'company', 'team'].forEach(k => setField(k, ''));
+    steps.forEach((s, i) => (s.hidden = i !== 0)); step = 0; goTo(0);
+  };
+  const open = (id: string, from: HTMLElement) => {
+    opener = from;
+    const r = from.getBoundingClientRect();
+    const cx = Math.min(innerWidth, Math.max(0, r.left + r.width / 2));
+    const cy = Math.min(innerHeight, Math.max(0, r.top + r.height / 2));
+    const radius = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy)) + 20;
+    dp.style.setProperty('--cx', `${cx}px`);
+    dp.style.setProperty('--cy', `${cy}px`);
+    dp.style.setProperty('--r', `${radius}px`);
+    reset(); setProduct(id || 'Business OS');
+    dp.querySelector('[data-pass-no]')!.textContent = `RF-${String(Math.floor(1000 + Math.random() * 9000))}`;
+    dp.querySelector('[data-pass-date]')!.textContent = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+    openedAt = Date.now();
+    dp.hidden = false;
+    page().forEach(el => (el.inert = true));
+    lockScroll(true);
+    dp.getBoundingClientRect(); // commit the closed circle so the reveal animates
+    dp.classList.add('is-open');
+    setTimeout(() => form.querySelector<HTMLElement>('input[name="product"]:checked')?.focus({ preventScroll: true }), 400);
+  };
+  const close = () => {
+    if (dp.hidden || dp.classList.contains('is-closing')) return;
+    dp.classList.add('is-closing'); dp.classList.remove('is-open');
+    page().forEach(el => (el.inert = false));
+    lockScroll(false);
+    setTimeout(() => { dp.hidden = true; dp.classList.remove('is-closing'); pass.style.transform = ''; opener?.focus({ preventScroll: true }); }, reduce ? 0 : 560);
+  };
+
+  document.addEventListener('click', e => {
+    const trigger = (e.target as HTMLElement).closest<HTMLElement>('[data-demo]');
+    if (trigger) { e.preventDefault(); open(trigger.dataset.demo || '', trigger); }
+  });
+  dp.querySelectorAll('[data-dp-close]').forEach(b => b.addEventListener('click', close));
+  addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+</script>
