@@ -14,6 +14,7 @@ const links = sections.filter(s => s.nav);
     <li class="nav-hover" aria-hidden="true"></li>
     {links.map(l => <li><a href={`/#${l.id}`} data-section={l.id}>{l.name}</a></li>)}
     <li><a href="/about.html">About</a></li>
+    <li><a href="/careers" data-page="careers">Careers</a></li>
   </ul>
   <div class="nav-actions">
     <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle theme"><i class="ph ph-moon"></i></button>
@@ -25,7 +26,7 @@ const links = sections.filter(s => s.nav);
 <div popover id="menu" class="menu-pop">
   {links.map(l => <a href={`/#${l.id}`} data-close-menu>{l.name}</a>)}
   <a href="/about.html">About</a>
-  <a href="/careers.html">Careers</a>
+  <a href="/careers">Careers</a>
   <a href={contact.businessOs} target="_blank" rel="noopener">Business OS</a>
   <a href="/#contact" data-close-menu class="menu-cta">Talk to us</a>
 </div>

@@ -1,123 +1,188 @@
 ---
+/* Services: every service visible at once as a four-column directory.
+   Choosing one opens its detail in a dialog, with previous / next inside its practice. */
 import { Image } from 'astro:assets';
-import { practices, cloud } from '../data/services';
+import { practices } from '../data/services';
+const svgs = import.meta.glob<string>('../assets/logos/*.svg', { query: '?raw', import: 'default', eager: true });
+const mark = (slug?: string) => (slug ? svgs[`../assets/logos/${slug}.svg`] : '');
+const total = practices.reduce((n, p) => n + p.services.length, 0);
 ---
-<section class="section" id="services" data-stop style="background:var(--bg-sunk)">
+<section class="section svc" id="services" data-stop>
   <div class="wrap">
-    <div class="svc-top">
-      <div class="section-head">
-        <span class="t-label" data-lift>Services</span>
-        <h2 class="t-h1" data-split>Four practices. <span class="t-quiet">One team that stays.</span></h2>
-      </div>
-      <div class="tabs" role="tablist" data-tabs aria-label="Practices" data-lift style="--i:2">
-        <span class="tabs-ind"></span>
-        {practices.map((p, i) => <button class="tab" type="button" role="tab" aria-selected={i === 0 ? 'true' : 'false'} aria-controls={`p-${p.id}`} id={`t-${p.id}`}>{p.name}</button>)}
-        <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="p-cloud" id="t-cloud">Cloud</button>
-      </div>
+    <div class="section-head svc-head">
+      <span class="t-label" data-lift>Services</span>
+      <h2 class="t-h1" data-split>Four practices. <span class="t-quiet">One team that stays.</span></h2>
+      <p class="t-body" data-lift style="--i:3">All {total} services on one screen. Open any of them to see what's included.</p>
     </div>
 
-    {practices.map((p, pi) => (
-      <div id={`p-${p.id}`} role="tabpanel" aria-labelledby={`t-${p.id}`} hidden={pi !== 0} data-explorer>
-        <div class="explorer">
-          <div class="ex-list" role="tablist" aria-orientation="vertical" aria-label={`${p.name} services`}>
-            {p.services.map((s, i) => (
-              <button class="ex-item" type="button" role="tab" aria-selected={i === 0 ? 'true' : 'false'} data-lift style={`--i:${i}`}>
-                <span class="ico"><i class={`ph-light ph-${s.icon}`}></i></span>
-                <b>{s.name}{s.isNew && <span class="chip chip--signal">New</span>}</b>
-                <i class="ph ph-arrow-right"></i>
-              </button>
-            ))}
+    <div class="dir">
+      {practices.map((p, pi) => (
+        <div class="dir-col" data-lift style={`--i:${pi}`}>
+          <div class="dir-head">
+            <h3>{p.name}</h3>
+            <span>{p.services.length}</span>
           </div>
-          <div class="ex-view bezel" data-lift style="--i:2"><div class="plate">
-            <div class="ex-media">
-              {p.services.map((s, i) => <Image src={s.image} alt="" width={960} class:list={[{ 'is-out': i !== 0 }]} loading="lazy" />)}
-            </div>
-            {p.services.map((s, i) => (
-              <div class:list={['ex-copy', { 'is-hidden': i !== 0 }]}>
-                <h3 class="t-h3">{s.name}</h3>
-                <p class="t-body">{s.description}</p>
-                <ul>{s.points.map(pt => <li><i class="ph ph-check"></i>{pt}</li>)}</ul>
-                <a class="link" href="#contact" data-service={s.name}>Discuss {s.name} <i class="ph ph-arrow-up-right"></i></a>
-              </div>
+          <ul class="dir-list">
+            {p.services.map((s, si) => (
+              <li>
+                <button class="dir-item" type="button" data-svc={`${p.id}-${si}`}>
+                  {s.logo ? <span class="dir-logo" set:html={mark(s.logo)} /> : <i class={`ph-light ph-${s.icon}`} aria-hidden="true"></i>}
+                  <span class="dir-name">{s.name}</span>
+                  {s.isNew && <span class="chip chip--signal">New</span>}
+                  <i class="ph ph-arrow-up-right dir-go" aria-hidden="true"></i>
+                </button>
+              </li>
             ))}
-          </div></div>
+          </ul>
         </div>
-      </div>
-    ))}
-
-    <div id="p-cloud" role="tabpanel" aria-labelledby="t-cloud" hidden>
-      <div class="cloud-panel">
-        {cloud.map((c, i) => (
-          <div class="cloud-card spot" data-lift style={`--i:${i}`}>
-            <span class="big"><span class="ico ico--signal"><i class="ph-light ph-cloud"></i></span>{c.name}</span>
-            <p class="t-body">{c.description}</p>
-            <ul>{c.points.map(pt => <li><i class="ph ph-check"></i>{pt}</li>)}</ul>
-          </div>
-        ))}
-        <div class="cloud-extra" data-lift style="--i:2"><i class="ph ph-arrows-left-right"></i>Also: migrations to Azure and Google Cloud, infrastructure as code, and cost optimisation on any cloud.</div>
-      </div>
+      ))}
     </div>
   </div>
+
+  <dialog class="svc-sheet" aria-labelledby="svc-sheet-title" data-svc-sheet>
+    {practices.map(p => p.services.map((s, si) => (
+      <article class="svc-card" data-card={`${p.id}-${si}`} hidden>
+        <div class="svc-card-media"><Image src={s.image} alt="" width={900} loading="lazy" /></div>
+        <div class="svc-card-body">
+          <span class="t-label">{p.name}</span>
+          <h3 class="t-h2" id={si === 0 && p.id === practices[0].id ? 'svc-sheet-title' : undefined}>{s.name}</h3>
+          <p class="t-body">{s.description}</p>
+          <ul class="svc-points">{s.points.map(pt => <li><i class="ph ph-check"></i>{pt}</li>)}</ul>
+          <div class="svc-actions">
+            <a class="btn btn--signal" href="#contact" data-service={s.name}>Discuss {s.name}<span class="btn-ico"><i class="ph ph-arrow-right"></i><i class="ph ph-arrow-right"></i></span></a>
+          </div>
+        </div>
+      </article>
+    )))}
+    <div class="svc-sheet-bar">
+      <button class="icon-btn" type="button" data-step="-1" aria-label="Previous service"><i class="ph ph-arrow-left"></i></button>
+      <span class="svc-sheet-pos" data-pos></span>
+      <button class="icon-btn" type="button" data-step="1" aria-label="Next service"><i class="ph ph-arrow-right"></i></button>
+      <button class="icon-btn svc-sheet-close" type="button" data-sheet-close aria-label="Close"><i class="ph ph-x"></i></button>
+    </div>
+  </dialog>
 </section>
 
+<style is:global>
+  .svc-head { margin-bottom: clamp(36px, 4.5vw, 64px); }
+
+  /* Directory: four columns, every service visible */
+  .dir { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--line); }
+  .dir-col { padding: 22px clamp(16px, 2vw, 28px) 8px; }
+  .dir-col:first-child { padding-left: 0; }
+  .dir-col + .dir-col { border-left: 1px solid var(--line); }
+  .dir-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .dir-head h3 { font-size: clamp(1.25rem, 1rem + .8vw, 1.625rem); letter-spacing: -.025em; }
+  .dir-head span { font-size: .8125rem; font-weight: 650; color: var(--text-3); font-variant-numeric: tabular-nums; }
+  .dir-list { list-style: none; margin: 0; padding: 0; }
+  .dir-item { position: relative; width: 100%; display: grid; grid-template-columns: 22px minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 11px 0; border: 0; background: none; color: var(--text-2); font-size: 1rem; text-align: left; cursor: pointer; transition: color var(--d-ui) ease; }
+  .dir-item > i:first-child { font-size: 19px; color: var(--text-3); transition: color var(--d-ui) ease; }
+  .dir-logo { display: inline-flex; height: 13px; color: var(--text-3); transition: color var(--d-ui) ease; }
+  .dir-logo svg { height: 100%; width: auto; max-width: 22px; }
+  .dir-name { font-weight: 550; }
+  .dir-item .chip { height: 20px; font-size: .6875rem; padding: 0 7px; }
+  .dir-go { font-size: 14px; opacity: 0; transform: translate(-4px, 4px); transition: opacity var(--d-ui) ease, transform var(--d-ui) var(--ease-out); color: var(--signal-ink); }
+  .dir-item::after { content: ""; position: absolute; left: 34px; right: 0; bottom: 4px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: 0 50%; transition: transform 420ms var(--ease-out); opacity: .35; }
+  @media (hover: hover) {
+    .dir-item:hover { color: var(--text); }
+    .dir-item:hover > i:first-child, .dir-item:hover .dir-logo { color: var(--signal-ink); }
+    .dir-item:hover .dir-go { opacity: 1; transform: none; }
+    .dir-item:hover::after { transform: scaleX(1); }
+  }
+  .dir-item:focus-visible { outline-offset: 2px; }
+  @media (max-width: 1100px) {
+    .dir { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dir-col:nth-child(3) { border-left: 0; padding-left: 0; }
+    .dir-col:nth-child(n+3) { border-top: 1px solid var(--line); }
+  }
+  @media (max-width: 640px) {
+    .dir { grid-template-columns: 1fr; }
+    .dir-col, .dir-col:nth-child(3) { padding: 20px 0 8px; border-left: 0 !important; }
+    .dir-col + .dir-col { border-top: 1px solid var(--line); }
+  }
+
+  /* Detail dialog */
+  .svc-sheet { width: min(920px, calc(100% - 24px)); max-width: none; max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--line); border-radius: 28px; background: var(--surface); color: var(--text); box-shadow: var(--shadow-2); overflow: hidden;
+    opacity: 1; transform: none; transition: opacity 260ms ease, transform 420ms var(--ease-out), overlay 420ms allow-discrete, display 420ms allow-discrete; }
+  .svc-sheet:not([open]) { opacity: 0; transform: translateY(12px) scale(.98); }
+  @starting-style { .svc-sheet[open] { opacity: 0; transform: translateY(16px) scale(.97); } }
+  .svc-sheet::backdrop { background: rgba(11, 13, 16, .55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); transition: opacity 260ms ease, overlay 420ms allow-discrete, display 420ms allow-discrete; }
+  .svc-sheet:not([open])::backdrop { opacity: 0; }
+  @starting-style { .svc-sheet[open]::backdrop { opacity: 0; } }
+  .svc-card { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); max-height: calc(100dvh - 110px); overflow-y: auto; }
+  .svc-card[hidden] { display: none; }
+  .svc-card-media { position: relative; min-height: 100%; background: var(--bg-sunk); }
+  .svc-card-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .svc-card-body { padding: clamp(24px, 3vw, 40px); display: grid; gap: 14px; align-content: start; }
+  .svc-points { list-style: none; margin: 6px 0 8px; padding: 0; display: grid; gap: 10px; }
+  .svc-points li { display: grid; grid-template-columns: 18px 1fr; gap: 10px; color: var(--text-2); }
+  .svc-points i { color: var(--signal-ink); margin-top: 4px; }
+  .svc-card.is-swap .svc-card-body > * { animation: svc-in 450ms var(--ease-out) both; }
+  .svc-card.is-swap .svc-card-body > *:nth-child(2) { animation-delay: 40ms; }
+  .svc-card.is-swap .svc-card-body > *:nth-child(3) { animation-delay: 80ms; }
+  .svc-card.is-swap .svc-card-body > *:nth-child(n+4) { animation-delay: 120ms; }
+  @keyframes svc-in { from { opacity: 0; transform: translateY(8px); } }
+  .svc-sheet-bar { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--line); }
+  .svc-sheet-pos { font-size: .8125rem; color: var(--text-3); font-variant-numeric: tabular-nums; }
+  .svc-sheet-close { margin-left: auto; }
+  @media (max-width: 760px) {
+    .svc-card { grid-template-columns: 1fr; }
+    .svc-card-media { min-height: 0; aspect-ratio: 16 / 9; }
+  }
+  @media (prefers-reduced-motion: reduce) { .svc-card.is-swap .svc-card-body > * { animation: none; } }
+</style>
+
 <script>
-  /* Practice tabs with a sliding indicator */
-  import { replay } from '../scripts/reveal';
-  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach(group => {
-    const tabs = [...group.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
-    const ind = group.querySelector<HTMLElement>('.tabs-ind');
-    const move = (t?: HTMLElement) => { if (ind && t) { ind.style.width = `${t.offsetWidth}px`; ind.style.transform = `translateX(${t.offsetLeft}px)`; } };
-    const select = (t: HTMLButtonElement, animate = true) => {
-      tabs.forEach(x => {
-        const on = x === t;
-        x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1;
-        const panel = document.getElementById(x.getAttribute('aria-controls')!);
-        if (panel) { panel.hidden = !on; if (on && animate) replay(panel); }
-      });
-      move(t);
-      if (animate) window.dispatchEvent(new Event('rf:layout'));
-    };
-    tabs.forEach((t, i) => {
-      t.addEventListener('click', () => select(t));
-      t.addEventListener('keydown', e => {
-        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-        if (d) { const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); select(n); }
-      });
-    });
-    const current = () => tabs.find(t => t.getAttribute('aria-selected') === 'true') || tabs[0];
-    select(current(), false);
-    document.fonts?.ready.then(() => move(current()));
-    addEventListener('resize', () => move(current()));
-  });
+  import { lockScroll, scrollToTarget } from '../scripts/motion';
 
-  /* Explorer: hovering or choosing a service swaps the preview */
-  const hover = matchMedia('(hover: hover)').matches;
-  document.querySelectorAll<HTMLElement>('[data-explorer]').forEach(panel => {
-    const items = [...panel.querySelectorAll<HTMLButtonElement>('.ex-item')];
-    const imgs = [...panel.querySelectorAll<HTMLImageElement>('.ex-media img')];
-    const copies = [...panel.querySelectorAll<HTMLElement>('.ex-copy')];
-    let cur = 0;
-    const show = (k: number) => {
-      if (k === cur) return;
-      items.forEach((b, j) => b.setAttribute('aria-selected', String(j === k)));
-      imgs.forEach((im, j) => { im.classList.toggle('is-out', j !== k); if (j === k) im.loading = 'eager'; });
-      copies[cur].classList.add('is-hidden');
-      copies[k].classList.remove('is-hidden');
-      cur = k;
-    };
-    items.forEach((b, k) => {
-      b.addEventListener('click', () => show(k));
-      if (hover) b.addEventListener('pointerenter', () => show(k));
-      b.addEventListener('keydown', e => {
-        const d = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
-        if (d) { e.preventDefault(); const n = (k + d + items.length) % items.length; items[n].focus(); show(n); }
-      });
-    });
-  });
+  const sheet = document.querySelector<HTMLDialogElement>('[data-svc-sheet]')!;
+  const cards = [...sheet.querySelectorAll<HTMLElement>('.svc-card')];
+  const pos = sheet.querySelector<HTMLElement>('[data-pos]')!;
+  let current = '';
 
-  /* "Discuss X" prefills the contact form's service */
-  document.querySelectorAll<HTMLElement>('[data-service]').forEach(a => a.addEventListener('click', () => {
+  /* Previous / next stay within the practice of the open service */
+  const siblings = (key: string) => cards.filter(c => c.dataset.card!.startsWith(key.replace(/-\d+$/, '-')));
+  const show = (key: string) => {
+    current = key;
+    cards.forEach(c => {
+      const on = c.dataset.card === key;
+      c.hidden = !on;
+      if (on) { c.classList.remove('is-swap'); void c.offsetWidth; c.classList.add('is-swap'); c.scrollTop = 0; }
+    });
+    const list = siblings(key);
+    const i = list.findIndex(c => c.dataset.card === key);
+    pos.textContent = `${i + 1} of ${list.length}`;
+    sheet.setAttribute('aria-labelledby', '');
+    const h = cards.find(c => c.dataset.card === key)!.querySelector('h3')!;
+    h.id = 'svc-sheet-title'; sheet.setAttribute('aria-labelledby', 'svc-sheet-title');
+  };
+  const move = (d: number) => {
+    const list = siblings(current);
+    const i = list.findIndex(c => c.dataset.card === current);
+    show(list[(i + d + list.length) % list.length].dataset.card!);
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-svc]').forEach(b => b.addEventListener('click', () => {
+    show(b.dataset.svc!);
+    sheet.showModal();
+    lockScroll(true);
+  }));
+  sheet.addEventListener('close', () => lockScroll(false));
+  sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); });
+  sheet.querySelectorAll<HTMLElement>('[data-step]').forEach(b => b.addEventListener('click', () => move(Number(b.dataset.step))));
+  sheet.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') move(1);
+    if (e.key === 'ArrowLeft') move(-1);
+  });
+  sheet.querySelectorAll('[data-sheet-close]').forEach(b => b.addEventListener('click', () => sheet.close()));
+
+  /* "Discuss X" closes the dialog, prefills the contact form and glides to it */
+  document.querySelectorAll<HTMLElement>('[data-service]').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault(); e.stopPropagation();
     const sel = document.querySelector<HTMLSelectElement>('#c-service');
     if (sel) sel.value = a.dataset.service!;
+    sheet.close(); lockScroll(false);
+    const target = document.getElementById('contact');
+    if (target) setTimeout(() => { scrollToTarget(target, -24); document.querySelector<HTMLElement>('#c-first')?.focus({ preventScroll: true }); }, 60);
   }));
 </script>

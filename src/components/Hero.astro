@@ -57,7 +57,7 @@ import { products } from '../data/products';
     <p>Cloud partner for provisioning, migration and managed operations.</p>
     <span class="partner"><i class="ph-light ph-cloud"></i>AWS</span>
     <span class="partner"><i class="ph-light ph-cloud"></i>IBM Cloud</span>
-    <a class="link" href="#services" data-open-tab="t-cloud">Cloud services <i class="ph ph-arrow-up-right"></i></a>
+    <a class="link" href="#services">Cloud services <i class="ph ph-arrow-up-right"></i></a>
   </div>
 </section>
 
@@ -143,6 +143,4 @@ import { products } from '../data/products';
   select(0, false);
   if (!reduce) { morph.replaceChildren(); setTimeout(() => setLine(lines[0]), 450); }
 
-  document.querySelectorAll<HTMLElement>('[data-open-tab]').forEach(a =>
-    a.addEventListener('click', () => document.getElementById(a.dataset.openTab!)?.click()));
 </script>

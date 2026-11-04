@@ -3,5 +3,12 @@
   "framework": "astro",
   "installCommand": "npm install",
   "buildCommand": "npm run build",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/careers.html",
+      "destination": "/careers",
+      "permanent": true
+    }
+  ]
 }

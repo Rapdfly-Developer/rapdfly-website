@@ -44,38 +44,12 @@ mm.add(MOTION, () => {
 });
 
 mm.add(WIDE, () => {
-  /* Products: each card pins under the nav and sinks back as the next arrives */
-  const items = gsap.utils.toArray<HTMLElement>('[data-stack] .stack-item');
-  items.forEach((item, i) => {
-    const next = items[i + 1];
-    if (!next) return;
-    gsap.to(item.querySelector('[data-stack-card]'), {
-      scale: 0.92, opacity: 0.55, ease: 'none',
-      scrollTrigger: { trigger: next, start: 'top bottom', end: () => `top ${parseFloat(getComputedStyle(next).top) + 8}px`, scrub: true },
+  /* Products: each card rises into its own space as it arrives. Nothing stacks
+     or overlaps; the photo drifts inside its frame (see the parallax scene). */
+  gsap.utils.toArray<HTMLElement>('[data-stack-card]').forEach(card => {
+    gsap.fromTo(card, { y: 90, scale: 0.94, opacity: 0.35 }, {
+      y: 0, scale: 1, opacity: 1, ease: 'none',
+      scrollTrigger: { trigger: card, start: 'top bottom', end: 'top 55%', scrub: true },
     });
   });
-
-  /* Case studies: vertical scroll moves the row sideways; cards lean with speed */
-  const pan = document.querySelector<HTMLElement>('[data-pan]');
-  const track = pan?.querySelector<HTMLElement>('[data-pan-track]');
-  const bar = pan?.querySelector<HTMLElement>('[data-pan-bar]');
-  if (pan && track) {
-    const cards = track.children;
-    const lean = gsap.quickTo(cards, 'skewX', { duration: 0.5, ease: 'power3' });
-    let rest = 0;
-    const distance = () => Math.max(0, track.scrollWidth - innerWidth);
-    gsap.to(track, {
-      x: () => -distance(), ease: 'none',
-      scrollTrigger: {
-        trigger: pan, start: 'top top', end: () => `+=${distance()}`,
-        pin: true, scrub: 0.8, invalidateOnRefresh: true, anticipatePin: 1,
-        onUpdate: self => {
-          if (bar) bar.style.transform = `scaleX(${self.progress})`;
-          lean(gsap.utils.clamp(-5, 5, self.getVelocity() / -350));
-          clearTimeout(rest);
-          rest = window.setTimeout(() => lean(0), 120);
-        },
-      },
-    });
-  }
 });

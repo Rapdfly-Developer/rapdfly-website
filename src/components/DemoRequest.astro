@@ -1,18 +1,23 @@
 ---
 /* Demo pass: a full-screen booking flow that opens from the button that was
-   pressed. Answers fill a ticket-style pass live; submitting stamps it. */
+   pressed. Each product has its own questions, agenda and meeting formats
+   (src/data/products.ts). Answers fill a ticket-style pass live. */
 import { Image } from 'astro:assets';
 import { products, earlyAccess } from '../data/products';
-const all = [...products, { ...earlyAccess, icon: 'package', alt: '' }];
-const teams = ['1 to 10', '11 to 50', '51 to 250', '250+'];
+const all = [
+  ...products.map(p => ({ id: p.id, name: p.name, type: p.type, image: p.image, demo: p.demo, hidden: false })),
+  { id: earlyAccess.id, name: earlyAccess.name, type: earlyAccess.type, image: earlyAccess.image, demo: earlyAccess.demo, hidden: true },
+];
+const plans = Object.fromEntries(all.map(p => [p.id, { title: p.demo.title, length: p.demo.length, agenda: p.demo.agenda, questions: p.demo.questions.map(q => ({ id: q.id, label: q.label, pass: q.pass, required: !!q.required })) }]));
+const timing = ['This week', 'Next week', 'Later this month', 'Flexible'];
 ---
 <div class="dp" id="demo" role="dialog" aria-modal="true" aria-labelledby="dp-title" hidden data-dp>
   <div class="dp-veil"></div>
   <div class="dp-shell">
     <header class="dp-head wrap">
-      <div class="dp-brand"><img src="/logo.svg" alt="" width="28" height="28"><span id="dp-title">Book a product demo</span></div>
+      <div class="dp-brand"><img src="/logo.svg" alt="" width="28" height="28"><span id="dp-title">Request a product demo</span></div>
       <ol class="dp-steps" aria-label="Progress">
-        <li class="is-on"><span>1</span>Product</li><li><span>2</span>You</li><li><span>3</span>Focus</li>
+        <li class="is-on"><span>1</span>Product</li><li><span>2</span>Your needs</li><li><span>3</span>You</li>
       </ol>
       <button class="icon-btn" type="button" data-dp-close aria-label="Close"><i class="ph ph-x"></i></button>
     </header>
@@ -22,22 +27,26 @@ const teams = ['1 to 10', '11 to 50', '51 to 250', '250+'];
         <div class="pass" data-pass>
           <div class="pass-media">
             {all.map((p, i) => <Image src={p.image} alt="" width={720} data-pass-img={p.id} class:list={[{ 'is-on': i === 0 }]} loading="lazy" />)}
-            <span class="pass-chip">30 min · online or on site</span>
+            <span class="pass-chip" data-pass-meta>{all[0].demo.length} · {all[0].demo.title}</span>
           </div>
           <div class="pass-main">
-            <div class="pass-row"><span class="t-label">Demo pass</span><span class="pass-no" data-pass-no>RF-0000</span></div>
+            <div class="pass-row"><span class="t-label">Your demo request</span></div>
             <b class="pass-product" data-pass-field="product">{all[0].name}</b>
             <dl class="pass-fields">
-              <div><dt>Guest</dt><dd data-pass-field="name" data-empty="Your name">Your name</dd></div>
-              <div><dt>Company</dt><dd data-pass-field="company" data-empty="Your company">Your company</dd></div>
-              <div><dt>Team</dt><dd data-pass-field="team" data-empty="Team size">Team size</dd></div>
-              <div><dt>Reply</dt><dd>Within 1 business day</dd></div>
+              <div><dt>Guest</dt><dd data-pass-field="name" data-empty="Your name" class="is-empty">Your name</dd></div>
+              <div><dt>Company</dt><dd data-pass-field="company" data-empty="Your company" class="is-empty">Your company</dd></div>
+              <div><dt>Format</dt><dd data-pass-field="format" data-empty="To be chosen" class="is-empty">To be chosen</dd></div>
+              <div><dt>When</dt><dd data-pass-field="when" data-empty="Flexible" class="is-empty">Flexible</dd></div>
             </dl>
-            <div class="pass-topics" data-pass-topics><span class="pass-empty">Pick what you want to see</span></div>
+            <dl class="pass-answers" data-pass-answers></dl>
+            <div class="pass-agenda">
+              <span class="pass-agenda-title">In this demo</span>
+              <ol data-pass-agenda>{all[0].demo.agenda.map(a => <li>{a}</li>)}</ol>
+            </div>
           </div>
           <div class="pass-tear"></div>
-          <div class="pass-foot"><span>Requested <span data-pass-date></span></span><span>rapdfly.com</span></div>
-          <div class="pass-stamp">Requested</div>
+          <div class="pass-foot"><span data-pass-date></span><span>Reply within 1 business day</span></div>
+          <div class="pass-stamp">Sent</div>
         </div>
       </aside>
 
@@ -49,10 +58,10 @@ const teams = ['1 to 10', '11 to 50', '51 to 250', '250+'];
             <h2 class="t-h2">Which product would you like to see?</h2>
             <div class="dp-choices">
               {all.map((p, i) => (
-                <label class="dp-choice" hidden={p.id === earlyAccess.id}>
+                <label class="dp-choice" hidden={p.hidden}>
                   <input type="radio" name="product" value={p.id} checked={i === 0}>
                   <span class="thumb"><Image src={p.image} alt="" width={360} loading="lazy" /></span>
-                  <span class="txt"><b>{p.name}</b><small>{p.type}</small></span>
+                  <span class="txt"><b>{p.name}</b><small>{p.demo.title}, {p.demo.length}</small></span>
                   <i class="ph ph-check tick"></i>
                 </label>
               ))}
@@ -60,6 +69,23 @@ const teams = ['1 to 10', '11 to 50', '51 to 250', '250+'];
           </section>
 
           <section class="dp-step" data-step="1" hidden>
+            {all.map((p, i) => (
+              <div class="dp-qs" data-qs-for={p.id} hidden={i !== 0}>
+                <h2 class="t-h2">Tell us a little, so the {p.demo.title} fits you.</h2>
+                {p.demo.questions.map(q => (
+                  <div class="dp-q" data-q={q.id} data-required={q.required ? '' : undefined}>
+                    <span class="dp-q-label">{q.label}{!q.required && <span class="t-quiet"> (optional)</span>}</span>
+                    {q.type === 'text'
+                      ? <input class="input" name={`${p.id}::${q.id}`} placeholder={q.placeholder} maxlength="120">
+                      : <div class="picks">{q.options!.map(o => <label class="pick"><input type={q.type === 'multi' ? 'checkbox' : 'radio'} name={`${p.id}::${q.id}`} value={o}><span><i class="ph ph-check"></i>{o}</span></label>)}</div>}
+                    <span class="dp-q-err">Choose at least one.</span>
+                  </div>
+                ))}
+              </div>
+            ))}
+          </section>
+
+          <section class="dp-step" data-step="2" hidden>
             <h2 class="t-h2">Who should we set it up for?</h2>
             <div class="form-grid">
               <div class="field"><label for="d-name">Full name</label><input class="input" id="d-name" name="name" required maxlength="120" autocomplete="name"><span class="err">Please add your name.</span></div>
@@ -67,19 +93,17 @@ const teams = ['1 to 10', '11 to 50', '51 to 250', '250+'];
               <div class="field"><label for="d-company">Company</label><input class="input" id="d-company" name="company" maxlength="160" autocomplete="organization"></div>
               <div class="field"><label for="d-phone">Phone <span class="t-quiet">(optional)</span></label><input class="input" id="d-phone" name="phone" type="tel" maxlength="40" autocomplete="tel"></div>
             </div>
-            <div class="dp-group"><span class="dp-group-label">Team size</span>
-              <div class="picks" role="radiogroup" aria-label="Team size">{teams.map(t => <label class="pick"><input type="radio" name="teamSize" value={t}><span><i class="ph ph-check"></i>{t}</span></label>)}</div>
-            </div>
-          </section>
-
-          <section class="dp-step" data-step="2" hidden>
-            <h2 class="t-h2">What should we show you?</h2>
             {all.map((p, i) => (
-              <div class="picks" data-topics-for={p.id} hidden={i !== 0}>
-                {p.demoTopics.map(t => <label class="pick"><input type="checkbox" name="topic" value={t}><span><i class="ph ph-check"></i>{t}</span></label>)}
+              <div class="dp-q" data-formats-for={p.id} hidden={i !== 0}>
+                <span class="dp-q-label">How would you like it?</span>
+                <div class="picks">{p.demo.formats.map((f, fi) => <label class="pick"><input type="radio" name={`${p.id}::format`} value={f} checked={fi === 0}><span><i class="ph ph-check"></i>{f}</span></label>)}</div>
               </div>
             ))}
-            <div class="field" style="margin-top:20px"><label for="d-msg">Anything else? <span class="t-quiet">(optional)</span></label><textarea class="textarea" id="d-msg" name="message" maxlength="4000" placeholder="Your setup, timeline, questions"></textarea></div>
+            <div class="dp-q">
+              <span class="dp-q-label">When suits you?</span>
+              <div class="picks">{timing.map(t => <label class="pick"><input type="radio" name="when" value={t}><span><i class="ph ph-check"></i>{t}</span></label>)}</div>
+            </div>
+            <div class="field"><label for="d-msg">Anything else? <span class="t-quiet">(optional)</span></label><textarea class="textarea" id="d-msg" name="message" maxlength="4000" placeholder="Your setup, timeline, questions"></textarea></div>
           </section>
 
           <p class="form-status" role="status" aria-live="polite"></p>
@@ -91,7 +115,7 @@ const teams = ['1 to 10', '11 to 50', '51 to 250', '250+'];
         </form>
 
         <div class="dp-done" hidden data-dp-done>
-          <h2 class="t-h1">You're booked in.</h2>
+          <h2 class="t-h1">Request sent.</h2>
           <p class="t-lead" data-dp-done-line></p>
           <div class="dp-done-actions">
             <button class="btn btn--signal" type="button" data-dp-close>Back to the site<span class="btn-ico"><i class="ph ph-arrow-right"></i><i class="ph ph-arrow-right"></i></span></button>
@@ -100,6 +124,7 @@ const teams = ['1 to 10', '11 to 50', '51 to 250', '250+'];
       </div>
     </div>
   </div>
+  <script type="application/json" id="dp-plans" set:html={JSON.stringify(plans)}></script>
 </div>
 
 <style is:global>
@@ -111,10 +136,11 @@ const teams = ['1 to 10', '11 to 50', '51 to 250', '250+'];
   .dp.is-closing .dp-veil { transition-duration: 550ms; }
   .dp-shell { position: absolute; inset: 0; display: grid; grid-template-rows: auto 1fr; overflow-y: auto; overscroll-behavior: contain; opacity: 0; transform: translateY(18px); transition: opacity 300ms ease, transform 600ms var(--ease-out); }
   .dp.is-open .dp-shell { opacity: 1; transform: none; transition-delay: 280ms; }
+  .dp-shell { background: var(--bg); }
   .dp.is-closing .dp-shell { opacity: 0; transition-delay: 0ms; transition-duration: 180ms; }
 
   .dp-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 18px; }
-  .dp-brand { display: flex; align-items: center; gap: 12px; font-weight: 600; font-family: var(--font-display); letter-spacing: -.01em; }
+  .dp-brand { display: flex; align-items: center; gap: 12px; font-weight: 750; font-family: var(--font-display); font-stretch: var(--display-stretch); letter-spacing: -.01em; }
   .dp-steps { display: flex; gap: 6px; list-style: none; margin: 0; padding: 4px; border-radius: var(--r-pill); background: var(--surface-2); border: 1px solid var(--line); }
   .dp-steps li { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px 0 6px; border-radius: var(--r-pill); font-size: .8125rem; color: var(--text-3); transition: background-color var(--d-ui) ease, color var(--d-ui) ease; }
   .dp-steps li span { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-mono); font-size: .6875rem; border: 1px solid var(--line-2); transition: background-color var(--d-ui) ease, color var(--d-ui) ease, border-color var(--d-ui) ease; }
@@ -138,7 +164,7 @@ const teams = ['1 to 10', '11 to 50', '51 to 250', '250+'];
   .pass-main { padding: 20px 24px 22px; display: grid; gap: 14px; }
   .pass-row { display: flex; justify-content: space-between; align-items: center; }
   .pass-no { font-family: var(--font-mono); font-size: .75rem; color: var(--text-3); letter-spacing: .06em; }
-  .pass-product { font-family: var(--font-display); font-size: clamp(1.75rem, 1.4rem + 1vw, 2.25rem); font-weight: 600; letter-spacing: -.035em; line-height: 1; }
+  .pass-product { font-family: var(--font-display); font-stretch: var(--display-stretch); font-size: clamp(1.75rem, 1.4rem + 1vw, 2.25rem); font-weight: 750; letter-spacing: -.035em; line-height: 1; }
   .pass-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; margin: 0; }
   .pass-fields dt { font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
   .pass-fields dd { margin: 2px 0 0; font-weight: 500; min-height: 1.5em; overflow-wrap: anywhere; transition: color var(--d-ui) ease; }
@@ -214,11 +240,37 @@ const teams = ['1 to 10', '11 to 50', '51 to 250', '250+'];
     .dp.is-open .dp-veil { opacity: 1; }
     .dp.is-open .pass { animation: none; }
   }
+
+  /* Tailored questions and pass details */
+  .dp-qs { display: grid; gap: 26px; }
+  .dp-qs h2 { max-width: 22ch; }
+  .dp-q { display: grid; gap: 10px; }
+  .dp-q[hidden] { display: none; }
+  .dp-q-label { font-size: .9375rem; font-weight: 650; }
+  .dp-q-err { display: none; font-size: .8125rem; color: var(--signal-ink); }
+  .dp-q[data-invalid] .dp-q-err { display: block; }
+  .dp-q[data-invalid] .pick span { border-color: color-mix(in oklab, var(--r-500) 55%, var(--line-2)); }
+  .dp-step[data-step="2"] { gap: 22px; }
+  .pass-answers { display: grid; gap: 6px; margin: 0; }
+  .pass-answers:empty { display: none; }
+  .pass-answers div { display: grid; grid-template-columns: 76px 1fr; gap: 10px; font-size: .8125rem; animation: pass-tick 400ms var(--ease-out); }
+  .pass-answers dt { color: var(--text-3); font-weight: 650; text-transform: uppercase; letter-spacing: .1em; font-size: .6875rem; padding-top: 2px; }
+  .pass-answers dd { margin: 0; color: var(--text); font-weight: 600; }
+  .pass-agenda { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .pass-agenda-title { font-size: .6875rem; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; color: var(--text-3); }
+  .pass-agenda ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; counter-reset: ag; }
+  .pass-agenda li { counter-increment: ag; display: grid; grid-template-columns: 20px 1fr; gap: 8px; font-size: .8125rem; color: var(--text-2); line-height: 1.4; }
+  .pass-agenda li::before { content: counter(ag); width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: .625rem; font-weight: 700; color: var(--signal-ink); background: var(--signal-wash); }
+  .pass-media { aspect-ratio: 16 / 8; }
+  @media (max-width: 960px) { .pass-answers, .pass-agenda { display: none; } }
 </style>
 
 <script>
   import { lockScroll, reduce, finePointer } from '../scripts/motion';
   import { sendEnquiry, validate } from '../scripts/send';
+
+  type Plan = { title: string; length: string; agenda: string[]; questions: { id: string; label: string; pass?: string; required: boolean }[] };
+  const plans: Record<string, Plan> = JSON.parse(document.getElementById('dp-plans')!.textContent || '{}');
 
   const dp = document.querySelector<HTMLElement>('[data-dp]')!;
   const form = dp.querySelector<HTMLFormElement>('[data-dp-form]')!;
@@ -231,7 +283,15 @@ const teams = ['1 to 10', '11 to 50', '51 to 250', '250+'];
   const status = form.querySelector<HTMLElement>('.form-status')!;
   const pass = dp.querySelector<HTMLElement>('[data-pass]')!;
   const field = (k: string) => dp.querySelector<HTMLElement>(`[data-pass-field="${k}"]`)!;
-  let step = 0, openedAt = 0, opener: HTMLElement | null = null;
+  const esc = (v: string) => v.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+  let step = 0, openedAt = 0, product = Object.keys(plans)[0], opener: HTMLElement | null = null;
+
+  /* Answers for the chosen product, keyed by question id */
+  const answers = () => {
+    const fd = new FormData(form);
+    return plans[product].questions.map(q => ({ ...q, value: (fd.getAll(`${product}::${q.id}`) as string[]).map(v => v.trim()).filter(Boolean) }));
+  };
+  const chosenFormat = () => (new FormData(form).get(`${product}::format`) as string) || '';
 
   /* ---- Pass: mirrors the answers live ---- */
   const setField = (k: string, value: string) => {
@@ -242,49 +302,49 @@ const teams = ['1 to 10', '11 to 50', '51 to 250', '250+'];
     el.classList.toggle('is-empty', !value.trim());
     el.classList.remove('is-fresh'); void el.offsetWidth; el.classList.add('is-fresh');
   };
+  const syncPass = () => {
+    dp.querySelector<HTMLElement>('[data-pass-answers]')!.innerHTML = answers()
+      .filter(a => a.pass && a.value.length)
+      .map(a => `<div><dt>${esc(a.pass!)}</dt><dd>${esc(a.value.join(', '))}</dd></div>`).join('');
+    setField('format', chosenFormat());
+  };
   const setProduct = (id: string) => {
-    const radio = form.querySelector<HTMLInputElement>(`input[name="product"][value="${CSS.escape(id)}"]`);
-    if (!radio) return;
+    if (!plans[id]) id = Object.keys(plans)[0];
+    product = id;
+    const radio = form.querySelector<HTMLInputElement>(`input[name="product"][value="${CSS.escape(id)}"]`)!;
     radio.checked = true;
     dp.querySelectorAll<HTMLElement>('.dp-choice').forEach(c => {
       if (c.querySelector('input')!.value === 'Early access') c.hidden = id !== 'Early access';
     });
+    const plan = plans[id];
     field('product').textContent = id;
+    dp.querySelector('[data-pass-meta]')!.textContent = `${plan.length} · ${plan.title}`;
+    dp.querySelector('[data-pass-agenda]')!.innerHTML = plan.agenda.map(a => `<li>${esc(a)}</li>`).join('');
     dp.querySelectorAll<HTMLElement>('[data-pass-img]').forEach(im => im.classList.toggle('is-on', im.dataset.passImg === id));
-    dp.querySelectorAll<HTMLElement>('[data-topics-for]').forEach(g => {
-      const on = g.dataset.topicsFor === id;
-      g.hidden = !on;
-      if (!on) g.querySelectorAll<HTMLInputElement>('input').forEach(i => (i.checked = false));
-    });
-    syncTopics();
+    dp.querySelectorAll<HTMLElement>('[data-qs-for]').forEach(g => (g.hidden = g.dataset.qsFor !== id));
+    dp.querySelectorAll<HTMLElement>('[data-formats-for]').forEach(g => (g.hidden = g.dataset.formatsFor !== id));
+    syncPass();
   };
-  const syncTopics = () => {
-    const box = dp.querySelector<HTMLElement>('[data-pass-topics]')!;
-    const picked = [...form.querySelectorAll<HTMLInputElement>('input[name="topic"]:checked')].map(i => i.value);
-    box.innerHTML = picked.length
-      ? picked.map(t => `<span class="chip chip--signal">${t.replace(/</g, '&lt;')}</span>`).join('')
-      : '<span class="pass-empty">Pick what you want to see</span>';
-  };
+
   form.addEventListener('input', e => {
     const t = e.target as HTMLInputElement;
     if (t.name === 'name') setField('name', t.value);
-    if (t.name === 'company') setField('company', t.value);
+    else if (t.name === 'company') setField('company', t.value);
+    else if (t.name.includes('::')) syncPass();
   });
   form.addEventListener('change', e => {
     const t = e.target as HTMLInputElement;
     if (t.name === 'product') setProduct(t.value);
-    if (t.name === 'teamSize') setField('team', `${t.value} people`);
-    if (t.name === 'topic') syncTopics();
+    else if (t.name === 'when') setField('when', t.value);
+    else if (t.name.includes('::')) { syncPass(); t.closest('.dp-q')?.removeAttribute('data-invalid'); }
   });
 
   /* The pass tilts gently toward the pointer */
-  if (finePointer && !reduce) {
-    dp.addEventListener('pointermove', e => {
-      const r = pass.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-      pass.style.transform = `rotateY(${(x * 8).toFixed(2)}deg) rotateX(${(-y * 6).toFixed(2)}deg)`;
-    });
-  }
+  if (finePointer && !reduce) dp.addEventListener('pointermove', e => {
+    const r = pass.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+    pass.style.transform = `rotateY(${(x * 6).toFixed(2)}deg) rotateX(${(-y * 4).toFixed(2)}deg)`;
+  });
 
   /* ---- Steps ---- */
   const goTo = (n: number) => {
@@ -294,10 +354,24 @@ const teams = ['1 to 10', '11 to 50', '51 to 250', '250+'];
     back.hidden = n === 0;
     nextLabel.textContent = n === steps.length - 1 ? 'Request demo' : 'Continue';
     from.hidden = true; to.hidden = false;
-    if (!reduce) to.animate([{ opacity: 0, transform: `translateX(${dir * 28}px)` }, { opacity: 1, transform: 'none' }], { duration: 450, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
-    (to.querySelector<HTMLElement>('input:not([type="radio"]), input[type="radio"]:checked, textarea') || to.querySelector<HTMLElement>('input'))?.focus({ preventScroll: true });
+    dp.querySelector('.dp-shell')!.scrollTo({ top: 0 });
+    if (!reduce && from !== to) to.animate([{ opacity: 0, transform: `translateX(${dir * 28}px)` }, { opacity: 1, transform: 'none' }], { duration: 450, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
+    const focusable = n === 0 ? to.querySelector<HTMLElement>('input:checked') : to.querySelector<HTMLElement>(':scope :not([hidden]) > input, :scope :not([hidden]) .picks input');
+    focusable?.focus({ preventScroll: true });
   };
   back.addEventListener('click', () => goTo(step - 1));
+
+  /* Required tailored questions need an answer before moving on */
+  const checkNeeds = () => {
+    let ok = true;
+    answers().forEach(a => {
+      const box = dp.querySelector<HTMLElement>(`[data-qs-for="${CSS.escape(product)}"] [data-q="${a.id}"]`)!;
+      const bad = a.required && !a.value.length;
+      box.toggleAttribute('data-invalid', bad);
+      if (bad && ok) { box.querySelector<HTMLElement>('input')?.focus(); ok = false; }
+    });
+    return ok;
+  };
 
   /* Enter moves forward from any single-line field */
   form.addEventListener('keydown', e => {
@@ -307,25 +381,31 @@ const teams = ['1 to 10', '11 to 50', '51 to 250', '250+'];
 
   form.addEventListener('submit', async e => {
     e.preventDefault();
-    if (step === 1 && !validate(steps[1])) return;
+    if (step === 1 && !checkNeeds()) return;
     if (step < steps.length - 1) { goTo(step + 1); return; }
+    if (!validate(steps[2])) return;
 
-    const fd = new FormData(form);
-    const d = Object.fromEntries(fd.entries()) as Record<string, string>;
-    const focus = fd.getAll('topic') as string[];
+    const d = Object.fromEntries(new FormData(form).entries()) as Record<string, string>;
+    const plan = plans[product];
+    const lines = answers().filter(a => a.value.length).map(a => `${a.label} ${a.value.join(', ')}`);
     next.setAttribute('aria-busy', 'true'); nextLabel.textContent = 'Sending';
     status.textContent = ''; status.removeAttribute('data-state');
     try {
       await sendEnquiry({
         name: d.name, email: d.email, company: d.company, phone: d.phone,
         engagementModel: 'Product demo',
-        service: `Demo request: ${d.product}`,
-        message: `Product: ${d.product}\nTeam size: ${d.teamSize || 'Not specified'}\nShow us: ${focus.join(', ') || 'Not specified'}\n\n${d.message || 'No extra notes.'}`,
+        service: `Demo request: ${product}`,
+        message: [
+          `${plan.title} (${plan.length})`,
+          `Format: ${chosenFormat() || 'Not specified'}`,
+          `When: ${d.when || 'Flexible'}`,
+          '', ...lines, '', d.message || 'No extra notes.',
+        ].join('\n'),
         website: d.website || '', elapsed: Date.now() - openedAt,
       });
       pass.classList.add('is-stamped');
       dots.forEach(dot => { dot.classList.remove('is-on'); dot.classList.add('is-done'); });
-      dp.querySelector('[data-dp-done-line]')!.textContent = `We'll write to ${d.email} within one business day to set up your ${d.product} demo. Your pass number is ${dp.querySelector('[data-pass-no]')!.textContent}.`;
+      dp.querySelector('[data-dp-done-line]')!.textContent = `Your request for a ${plan.title} has gone to our team by email. We'll reply to ${d.email} within one business day to arrange it.`;
       form.hidden = true; done.hidden = false;
       if (!reduce) done.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 600, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
       done.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
@@ -337,13 +417,13 @@ const teams = ['1 to 10', '11 to 50', '51 to 250', '250+'];
     }
   });
 
-  /* ---- Open and close: the page opens in a circle from the button pressed ---- */
+  /* ---- Open and close: the screen opens in a circle from the button pressed ---- */
   const page = () => [document.querySelector('main'), document.querySelector('.nav'), document.querySelector('footer')].filter(Boolean) as HTMLElement[];
   const reset = () => {
     form.reset(); form.hidden = false; done.hidden = true;
     pass.classList.remove('is-stamped');
     form.querySelectorAll('[data-invalid]').forEach(f => f.removeAttribute('data-invalid'));
-    ['name', 'company', 'team'].forEach(k => setField(k, ''));
+    ['name', 'company', 'when'].forEach(k => setField(k, ''));
     steps.forEach((s, i) => (s.hidden = i !== 0)); step = 0; goTo(0);
   };
   const open = (id: string, from: HTMLElement) => {
@@ -355,9 +435,8 @@ const teams = ['1 to 10', '11 to 50', '51 to 250', '250+'];
     dp.style.setProperty('--cx', `${cx}px`);
     dp.style.setProperty('--cy', `${cy}px`);
     dp.style.setProperty('--r', `${radius}px`);
-    reset(); setProduct(id || 'Business OS');
-    dp.querySelector('[data-pass-no]')!.textContent = `RF-${String(Math.floor(1000 + Math.random() * 9000))}`;
-    dp.querySelector('[data-pass-date]')!.textContent = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+    reset(); setProduct(id);
+    dp.querySelector('[data-pass-date]')!.textContent = `Today, ${new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}`;
     openedAt = Date.now();
     dp.hidden = false;
     page().forEach(el => (el.inert = true));

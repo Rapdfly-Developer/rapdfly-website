@@ -17,24 +17,35 @@ On localhost the forms simulate a successful send, because the mail function onl
 
 | What | File |
 |---|---|
-| Products (hero panel, product cards, demo form) | `src/data/products.ts` |
+| Products, and each product's demo questions, agenda and formats | `src/data/products.ts` |
 | Services and the contact form's service list | `src/data/services.ts` |
-| Case studies, process steps, team models | `src/data/work.ts` |
+| Process steps, team models | `src/data/work.ts` |
+| Careers: open roles (empty = no openings), usual roles, life here | `src/data/careers.ts` |
+| Platform logos (Simple Icons marks) | `src/assets/logos/` and `platforms` in `src/data/site.ts` |
 | Contact details, nav sections, numbers, platforms | `src/data/site.ts` |
 | Page sections | `src/components/*.astro` |
 | Demo request ("demo pass") | `src/components/DemoRequest.astro` |
+| Careers page | `src/pages/careers.astro` |
 | Design tokens and shared components | `src/styles/system.css` |
-| Scroll scenes (stack, pinned case studies, timeline) | `src/scripts/scenes.ts` |
+| Scroll scenes (product cards, timeline, footer) | `src/scripts/scenes.ts` |
 | Smooth scroll, reveals, navbar | `src/scripts/motion.ts`, `reveal.ts`, `nav.ts` |
 
 ## Adding a product
 
 1. Put its photo in `src/assets/images/`.
-2. Add an entry to `products` in `src/data/products.ts` (name, line for the hero headline, facts, demo topics).
+2. Add an entry to `products` in `src/data/products.ts` (name, line for the hero headline, facts, and its `demo` plan: questions, agenda, formats).
 
 It then appears in the hero panel, the products section and the demo form.
 
 ## Old pages
 
-`about`, `services`, `projects`, `team`, `careers` and `collaborate` are served unchanged from `public/` until they are rebuilt in Astro.
+`about`, `services`, `projects`, `team` and `collaborate` are served unchanged from `public/` until they are rebuilt in Astro.
 The originals in the project root and the `design-system/` reference pages are not part of the build.
+
+## Adding a job opening
+
+Add it to `openRoles` in `src/data/careers.ts`. With the list empty, the careers page shows "0 open roles" and the roles you usually hire for.
+
+## Forms and data
+
+There is no database. Contact, demo and careers forms each send one email through `api/contact.js`; that email is the only record.

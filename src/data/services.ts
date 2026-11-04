@@ -3,7 +3,7 @@ import type { ImageMetadata } from 'astro';
 const img = import.meta.glob<{ default: ImageMetadata }>('../assets/images/services/*.png', { eager: true });
 const pic = (name: string) => img[`../assets/images/services/${name}.png`].default;
 
-export interface Service { name: string; icon: string; image: ImageMetadata; description: string; points: string[]; isNew?: boolean }
+export interface Service { name: string; icon: string; image: ImageMetadata; description: string; points: string[]; isNew?: boolean; logo?: string }
 export interface Practice { id: string; name: string; services: Service[] }
 
 export const practices: Practice[] = [
@@ -43,15 +43,18 @@ export const practices: Practice[] = [
       { name: 'Website development', icon: 'browser', image: pic('website-development'), description: 'Websites that carry your brand and values, fast and responsive on every device.', points: ['UI/UX design', 'Responsive build', 'CMS integration', 'SEO and performance'] },
     ],
   },
-];
-
-export const cloud = [
-  { name: 'AWS', description: 'Accounts, landing zones and workloads provisioned through Rapdfly, then migrated, secured and run by the same team.', points: ['Provisioning and billing through us', 'Migration and modernisation', '24/7 monitoring and monthly cost reviews'] },
-  { name: 'IBM Cloud', description: 'IBM Cloud capacity for regulated and hybrid workloads, set up and managed end to end.', points: ['Provisioning and billing through us', 'Hybrid and on-premise connectivity', 'Compliance-ready architecture'] },
+  {
+    id: 'cloud',
+    name: 'Cloud',
+    services: [
+      { name: 'AWS', icon: 'cloud', logo: 'amazonwebservices', image: pic('cloud-solutions'), description: 'Accounts, landing zones and workloads provisioned through Rapdfly, then migrated, secured and run by the same team.', points: ['Provisioning and billing through us', 'Migration and modernisation', '24/7 monitoring', 'Monthly cost reviews'] },
+      { name: 'IBM Cloud', icon: 'cloud', logo: 'ibm', image: pic('cloud-solutions'), description: 'IBM Cloud capacity for regulated and hybrid workloads, set up and managed end to end.', points: ['Provisioning and billing through us', 'Hybrid and on-premise connectivity', 'Compliance-ready architecture', 'Managed operations'] },
+      { name: 'Azure and Google Cloud', icon: 'arrows-left-right', image: pic('cloud-solutions'), description: 'Migrations to Microsoft Azure or Google Cloud when that is the right home for a workload.', points: ['Migration strategy', 'Lift and shift or re-platform', 'Data migration', 'Cut-over planning'] },
+      { name: 'Infrastructure as code', icon: 'code', image: pic('cloud-solutions'), description: 'Repeatable environments defined in code and reviewed like any other change.', points: ['Terraform and CloudFormation', 'CI/CD pipelines', 'Environment parity', 'Change review'] },
+      { name: 'Cost optimisation', icon: 'coins', image: pic('cloud-solutions'), description: 'Find and cut waste across any cloud, without slowing teams down.', points: ['Usage and spend audit', 'Rightsizing', 'Reserved capacity planning', 'Budget alerts'] },
+    ],
+  },
 ];
 
 /** Grouped list for the contact form's service dropdown. */
-export const serviceOptions = [
-  ...practices.map(p => ({ group: p.name, options: p.services.map(s => s.name) })),
-  { group: 'Cloud', options: ['AWS', 'IBM Cloud', 'Cloud migration (Azure, GCP)'] },
-];
+export const serviceOptions = practices.map(p => ({ group: p.name, options: p.services.map(s => s.name) }));

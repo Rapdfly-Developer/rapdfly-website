@@ -9,6 +9,24 @@ import outdoor from '../assets/images/rfpower-outdoor.png';
 import medical from '../assets/images/rfpower-medical.png';
 
 export interface Fact { value?: string; count?: number; unit?: string; label: string }
+
+/** A question in a product's demo request. `pick` = one answer, `multi` = any number. */
+export interface DemoQuestion {
+  id: string;
+  label: string;
+  type: 'pick' | 'multi' | 'text';
+  options?: string[];
+  placeholder?: string;
+  required?: boolean;
+  pass?: string;          // short label when the answer is shown on the demo pass
+}
+export interface DemoPlan {
+  title: string;          // what the session is called
+  length: string;
+  formats: string[];      // how the demo can happen for this product
+  agenda: string[];       // what we will show
+  questions: DemoQuestion[];
+}
 export interface Product {
   id: string;            // also the demo form value
   name: string;
@@ -26,7 +44,7 @@ export interface Product {
   features?: string[];
   live?: boolean;
   links: { label: string; href: string; external?: boolean }[];
-  demoTopics: string[];
+  demo: DemoPlan;
 }
 
 export const products: Product[] = [
@@ -38,17 +56,34 @@ export const products: Product[] = [
     image: bosImg,
     alt: 'Operations team using Rapdfly Business OS dashboards',
     heroLine: 'that runs as one.',
-    short: 'Customers, operations and reporting in one workspace.',
+    short: 'Run the whole business from one login.',
     description:
-      'Our operating system for growing companies: customers, operations and reporting in one place, built from what we learned delivering ERP and CRM for others.',
+      'CRM, projects, licenses and a client portal under one role-aware roof. Built from what we learned delivering ERP and CRM for others, and used every day at Rapdfly.',
     heroFacts: [
       { value: 'CRM', label: 'Sales and customers' },
-      { value: 'Ops', label: 'Day-to-day operations' },
-      { value: 'Live', label: 'app.rapdfly.com' },
+      { value: 'Projects', label: 'Work and delivery' },
+      { value: 'Portal', label: 'For your clients' },
     ],
     live: true,
     links: [{ label: 'Sign in', href: 'https://app.rapdfly.com/', external: true }],
-    demoTopics: ['CRM and sales', 'Operations', 'Reporting', 'Integrations', 'Pricing'],
+    demo: {
+      title: 'Business OS walkthrough',
+      length: '30 min',
+      formats: ['Video call', 'At your office'],
+      agenda: [
+        'Your sales pipeline in the CRM, from lead to deal',
+        'Projects and tasks for delivery teams',
+        'License tracking and renewals',
+        "The client portal, from your customer's side",
+        'Roles and access for each team',
+      ],
+      questions: [
+        { id: 'industry', label: 'What does your business do?', type: 'pick', required: true, pass: 'Business', options: ['IT services', 'Manufacturing', 'Healthcare', 'Retail', 'Professional services', 'Something else'] },
+        { id: 'modules', label: 'Which parts matter most to you?', type: 'multi', pass: 'Focus', options: ['CRM', 'Projects', 'Licenses', 'Client portal', 'Roles and access'] },
+        { id: 'tools', label: 'What do you run on today?', type: 'multi', options: ['Spreadsheets', 'Zoho', 'Salesforce', 'Tally', 'Another tool', 'Nothing yet'] },
+        { id: 'users', label: 'How many people would log in?', type: 'pick', pass: 'Users', options: ['1 to 10', '11 to 50', '51 to 250', '250+'] },
+      ],
+    },
   },
   {
     id: 'RF Power',
@@ -79,7 +114,25 @@ export const products: Product[] = [
       { image: medical, label: 'Medical field stations' },
     ],
     links: [{ label: 'Full specifications', href: '/projects.html' }],
-    demoTopics: ['Runtime and loads', 'On-site trial', 'Bulk orders', 'Charging', 'Pricing'],
+    demo: {
+      title: 'RF Power trial',
+      length: '45 min',
+      formats: ['On-site trial', 'At our Bangalore office', 'Video call'],
+      agenda: [
+        'A live run with the equipment you actually use',
+        'Runtime estimate for your loads',
+        'Charging, recharge time and swapping units',
+        'Safety: IEC Class II, no fumes, no grounding',
+        'Pricing, warranty and bulk orders',
+      ],
+      questions: [
+        { id: 'use', label: 'Where would RF Power work for you?', type: 'pick', required: true, pass: 'Use', options: ['Food truck or catering', 'Construction site', 'Outdoor events', 'Medical field station', 'Something else'] },
+        { id: 'loads', label: 'What would you plug in?', type: 'multi', pass: 'Loads', options: ['Lights', 'Cooking equipment', 'Power tools', 'Speakers and screens', 'Medical devices', 'Laptops and charging'] },
+        { id: 'hours', label: 'How long does it need to run?', type: 'pick', options: ['Up to 4 hours', '4 to 8 hours', 'A full day or more'] },
+        { id: 'units', label: 'How many units are you thinking of?', type: 'pick', pass: 'Units', options: ['1 unit', '2 to 5', '6 to 20', 'More than 20'] },
+        { id: 'city', label: 'Which city would it be used in?', type: 'text', placeholder: 'For example, Bangalore' },
+      ],
+    },
   },
   {
     id: 'Husk Wood Platform',
@@ -111,7 +164,24 @@ export const products: Product[] = [
       'Earns verified carbon credits',
     ],
     links: [{ label: 'How it works', href: '/projects.html' }],
-    demoTopics: ['Process walkthrough', 'Output quality', 'Plant setup', 'Carbon credits', 'Pricing'],
+    demo: {
+      title: 'Husk Wood process tour',
+      length: '45 min',
+      formats: ['Plant visit', 'Video call'],
+      agenda: [
+        'How husk becomes board, step by step',
+        'Live sensor and AI quality-control dashboards',
+        'Output grades and test results',
+        'Plant sizing: farm, co-op or industrial',
+        'Traceability and carbon credits',
+      ],
+      questions: [
+        { id: 'role', label: 'Which best describes you?', type: 'pick', required: true, pass: 'You are', options: ['Farmer or co-op', 'Board or furniture maker', 'Agri processor', 'Investor', 'Government or NGO'] },
+        { id: 'residue', label: 'Which residue do you have?', type: 'multi', pass: 'Residue', options: ['Rice husk', 'Coconut husk', 'Groundnut shell', 'Mixed biomass', 'Not sure yet'] },
+        { id: 'volume', label: 'Roughly how much a month?', type: 'pick', pass: 'Volume', options: ['Under 10 tonnes', '10 to 100 tonnes', '100 to 1,000 tonnes', 'Over 1,000 tonnes', 'Not sure'] },
+        { id: 'scale', label: 'What scale are you planning?', type: 'pick', options: ['Farm', 'Co-op', 'Industrial', 'Still deciding'] },
+      ],
+    },
   },
 ];
 
@@ -122,5 +192,14 @@ export const earlyAccess = {
   type: 'Coming soon',
   image: earlyImg,
   short: 'An early look at what we are building next.',
-  demoTopics: ['Product roadmap', 'Pilot programme', 'Partnership'],
+  demo: {
+    title: 'Early access call',
+    length: '20 min',
+    formats: ['Video call'],
+    agenda: ['What we are building next', 'Pilot programmes and timelines', 'How partners work with us'],
+    questions: [
+      { id: 'interest', label: 'What are you interested in?', type: 'multi', required: true, pass: 'Interest', options: ['Product roadmap', 'Pilot programme', 'Partnership', 'Investment'] },
+      { id: 'area', label: 'Which area?', type: 'pick', options: ['Software', 'Clean energy', 'Agri-tech', 'Anything new'] },
+    ],
+  } as DemoPlan,
 };

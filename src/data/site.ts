@@ -25,7 +25,6 @@ export const sections = [
   { id: 'top', name: 'Home' },
   { id: 'products', name: 'Products', nav: true },
   { id: 'services', name: 'Services', nav: true },
-  { id: 'work', name: 'Case studies', nav: true },
   { id: 'process', name: 'How we work', nav: true },
   { id: 'certifications', name: 'Certifications' },
   { id: 'contact', name: 'Contact' },
@@ -34,8 +33,22 @@ export const sections = [
 export const stats = [
   { value: '2018', label: 'Founded in Bangalore' },
   { count: 50, suffix: '+', label: 'Projects delivered' },
-  { count: 19, label: 'Services across four practices' },
+  { count: 23, label: 'Services across four practices' },
   { count: 99, suffix: '%', label: 'Client satisfaction' },
 ];
 
-export const platforms = ['AWS', 'IBM Cloud', 'Microsoft Azure', 'Google Cloud', 'Salesforce', 'SAP S/4HANA', 'Zoho', 'Odoo', 'UiPath', 'Power BI'];
+/** Platforms strip. `logo` is a file in src/assets/logos (official Simple Icons marks).
+    `label` adds the product name beside marks that are a symbol only.
+    `scale` evens out optical size between wide wordmarks and square symbols. */
+export const platforms = [
+  { name: 'Amazon Web Services', logo: 'amazonwebservices', color: '#FF9900', scale: 1.15 },
+  { name: 'IBM Cloud', logo: 'ibm', color: '#0F62FE', scale: 0.9, label: 'Cloud' },
+  { name: 'Microsoft Azure', logo: 'microsoftazure', color: '#0078D4', scale: 0.85, label: 'Microsoft Azure' },
+  { name: 'Google Cloud', logo: 'googlecloud', color: '#4285F4', scale: 0.85, label: 'Google Cloud' },
+  { name: 'Salesforce', logo: 'salesforce', color: '#00A1E0', scale: 1, label: 'Salesforce' },
+  { name: 'SAP', logo: 'sap', color: '#0FAAFF', scale: 1 },
+  { name: 'Zoho', logo: 'zoho', color: '#E42527', scale: 0.95 },
+  { name: 'Odoo', logo: 'odoo', color: '#714B67', scale: 0.8 },
+  { name: 'UiPath', logo: 'uipath', color: '#FA4616', scale: 0.85 },
+  { name: 'Power BI', logo: 'powerbi', color: '#F2C811', scale: 0.85, label: 'Power BI' },
+];
