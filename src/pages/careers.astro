@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { openRoles, usualRoles, truths } from '../data/careers';
+import { openRoles, usualRoles, life } from '../data/careers';
 import '../styles/home.css';
 
 const hiring = openRoles.length > 0;
@@ -31,21 +31,21 @@ const roleOptions = [...new Set([...roles.map(r => r.title), 'Something else'])]
     </div>
   </section>
 
-  <section class="section cr-truths" data-stop id="life">
+  <section class="section cr-life" data-stop id="life">
     <div class="wrap">
       <div class="section-head">
-        <span class="t-label" data-lift>Life here</span>
-        <h2 class="t-h1" data-split>Six things that are true here.</h2>
+        <span class="t-label" data-lift>Life at Rapdfly</span>
+        <h2 class="t-h1" data-split>A small team where your work <span class="t-quiet">moves the needle.</span></h2>
       </div>
-      <div class="tr" data-truths>
-        <div class="tr-words" role="tablist" aria-label="What working here is like">
-          {truths.map((t, i) => <button type="button" role="tab" class="tr-word" aria-selected={i === 0 ? 'true' : 'false'} aria-controls={`tr-${i}`} id={`trw-${i}`}>{t.word}</button>)}
-        </div>
-        <div class="tr-lines">
-          {truths.map((t, i) => <p class="tr-line" role="tabpanel" id={`tr-${i}`} aria-labelledby={`trw-${i}`} hidden={i !== 0}>{t.line}</p>)}
-          <span class="tr-progress" aria-hidden="true"><span></span></span>
-        </div>
-      </div>
+      <ul class="cr-life-grid">
+        {life.map((l, i) => (
+          <li class="cr-life-item spot" data-lift style={`--i:${i}`}>
+            <span class="ico"><i class={`ph-light ph-${l.icon}`}></i></span>
+            <h3 class="t-h3">{l.title}</h3>
+            <p class="t-small">{l.text}</p>
+          </li>
+        ))}
+      </ul>
     </div>
   </section>
 
@@ -53,19 +53,24 @@ const roleOptions = [...new Set([...roles.map(r => r.title), 'Something else'])]
     <div class="wrap">
       <div class="section-head">
         <span class="t-label" data-lift>{hiring ? 'Open roles' : 'Roles we hire for'}</span>
-        <h2 class="t-h1" data-split>{hiring ? 'Where you could start.' : 'Not open right now. Ask to hear first.'}</h2>
-        {!hiring && <p class="t-body" data-lift style="--i:3">These are the roles we fill most often. Tell us which one is yours and you'll hear from us before it's posted anywhere.</p>}
+        <h2 class="t-h1" data-split>{hiring ? 'Current openings.' : 'Roles we hire for.'} <span class="t-quiet">{hiring ? 'Freshers welcome.' : 'Be the first to hear.'}</span></h2>
+        {!hiring && <p class="t-body" data-lift style="--i:3">None of these is open today. They are the roles we fill most often; ask to be notified and you'll hear from us before a role is posted anywhere.</p>}
       </div>
       <div class="cr-role-grid">
         {roles.map((r, i) => (
-          <article class:list={['cr-role spot', { 'is-closed': !hiring }]} data-lift style={`--i:${i}`}>
-            {!hiring && <span class="cr-role-stamp">Not open right now</span>}
-            <span class="t-label">{r.type}</span>
+          <article class="cr-role spot" data-lift style={`--i:${i}`}>
+            <div class="cr-role-top">
+              <div class="cr-tags"><span class="chip">Full-time</span><span class="chip">Freshers and experienced</span><span class="chip chip--signal"><i class="ph ph-sparkle"></i>AI advantage</span></div>
+              <span class:list={['cr-state', { 'is-open': hiring }]}><span class="cr-state-dot" aria-hidden="true"></span>{hiring ? 'Open' : 'Not open right now'}</span>
+            </div>
             <h3 class="t-h2">{r.title}</h3>
             <p class="t-body">{r.summary}</p>
-            <ul class="cr-skills">{r.skills.map(s => <li>{s}</li>)}</ul>
-            <p class="cr-ai"><i class="ph ph-sparkle"></i><span><b>AI skills, a plus:</b> {r.aiPlus}</span></p>
-            <a class="btn btn--sm btn--ghost" href="#note" data-role={r.title}>{hiring ? 'Apply' : 'Tell me when it opens'}<span class="btn-ico"><i class="ph ph-arrow-down"></i><i class="ph ph-arrow-down"></i></span></a>
+            <div class="cr-req">
+              <span class="cr-req-title">What you will bring</span>
+              <ul>{r.skills.map(sk => <li><i class="ph ph-check"></i>{sk}</li>)}</ul>
+            </div>
+            <p class="cr-ai"><i class="ph ph-sparkle"></i><span><b>AI skills, added advantage:</b> {r.aiPlus}</span></p>
+            <a class="btn btn--sm" href="#note" data-role={r.title}>{hiring ? 'Apply now' : 'Notify me when it opens'}<span class="btn-ico"><i class="ph ph-arrow-down"></i><i class="ph ph-arrow-down"></i></span></a>
           </article>
         ))}
       </div>
@@ -120,32 +125,32 @@ const roleOptions = [...new Set([...roles.map(r => r.title), 'Something else'])]
   .cr-updated { font-size: .75rem; color: var(--text-3); margin-top: 6px; }
   @media (max-width: 960px) { .cr-hero-grid { grid-template-columns: 1fr; } .cr-hero { min-height: 0; } }
 
-  /* Six truths: big words choose the line */
-  .tr { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: clamp(32px, 5vw, 96px); align-items: center; margin-top: clamp(36px, 5vw, 64px); }
-  .tr-words { display: flex; flex-wrap: wrap; gap: .1em .45em; }
-  .tr-word { border: 0; background: none; padding: 0; cursor: pointer; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(2.25rem, 1.3rem + 3.6vw, 5rem); letter-spacing: -.04em; line-height: 1.05; color: var(--text-3); opacity: .45; transition: color 400ms var(--ease-out), opacity 400ms var(--ease-out); }
-  .tr-word[aria-selected="true"] { color: var(--text); opacity: 1; }
-  .tr-word[aria-selected="true"]::after { content: "."; color: var(--r-500); }
-  @media (hover: hover) { .tr-word:hover { opacity: .85; } }
-  .tr-lines { position: relative; display: grid; gap: 22px; }
-  .tr-line { font-size: clamp(1.125rem, 1rem + .4vw, 1.375rem); line-height: 1.55; color: var(--text-2); max-width: 36ch; animation: tr-in 600ms var(--ease-out); }
-  @keyframes tr-in { from { opacity: 0; transform: translateY(10px); } }
-  .tr-progress { display: block; width: 120px; height: 2px; border-radius: 2px; background: var(--line); overflow: hidden; }
-  .tr-progress span { display: block; height: 100%; background: var(--r-500); transform-origin: 0 50%; transform: scaleX(0); }
-  .tr.is-running .tr-progress span { animation: tr-fill 4200ms linear forwards; }
-  @keyframes tr-fill { to { transform: scaleX(1); } }
-  @media (max-width: 860px) { .tr { grid-template-columns: 1fr; } }
-  @media (prefers-reduced-motion: reduce) { .tr-line { animation: none; } .tr-progress { display: none; } }
+  /* Life at Rapdfly: six things in a clean grid with hairlines */
+  .cr-life-grid { list-style: none; margin: clamp(36px, 5vw, 56px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+  .cr-life-item { display: grid; gap: 12px; align-content: start; padding: clamp(22px, 2.4vw, 34px); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); transition: background-color var(--d-ui) ease; }
+  .cr-life-item .ico { transition: background-color var(--d-ui) ease, color var(--d-ui) ease, transform 500ms var(--ease-out); }
+  .cr-life-item p { max-width: 38ch; }
+  @media (hover: hover) { .cr-life-item:hover { background: var(--surface); } .cr-life-item:hover .ico { background: var(--r-500); color: #fff; border-color: transparent; transform: translateY(-2px); } }
+  @media (max-width: 960px) { .cr-life-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .cr-life-grid { grid-template-columns: 1fr; } }
 
   /* Roles */
   .cr-role-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: clamp(36px, 5vw, 56px); }
-  .cr-role { position: relative; display: grid; gap: 14px; align-content: start; padding: clamp(22px, 2.4vw, 32px); border-radius: var(--r-surface); background: var(--surface); border: 1px solid var(--line); }
-  .cr-role.is-closed { border-style: dashed; border-color: var(--line-2); }
+  .cr-role { position: relative; display: grid; gap: 16px; align-content: start; padding: clamp(22px, 2.4vw, 32px); border-radius: var(--r-surface); background: var(--surface); border: 1px solid var(--line); }
   .cr-role h3 { font-size: clamp(1.5rem, 1.2rem + .9vw, 2rem); }
-  .cr-role-stamp { position: absolute; top: 18px; right: 18px; padding: 5px 10px; border: 1.5px solid var(--text-3); border-radius: 8px; font-size: .6875rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--text-3); transform: rotate(4deg); }
-  .cr-skills { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-  .cr-skills li { padding: 5px 10px; border-radius: var(--r-chip); border: 1px solid var(--line); font-size: .8125rem; color: var(--text-2); }
-  .cr-ai { display: grid; grid-template-columns: 18px 1fr; gap: 10px; font-size: .875rem; color: var(--text-2); padding-top: 12px; border-top: 1px solid var(--line); }
+  .cr-role-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+  .cr-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cr-tags .chip { height: 26px; font-size: .75rem; }
+  .cr-state { display: inline-flex; align-items: center; gap: 8px; height: 26px; padding: 0 10px; border-radius: var(--r-pill); background: var(--surface-2); border: 1px solid var(--line); font-size: .75rem; font-weight: 650; color: var(--text-3); white-space: nowrap; }
+  .cr-state-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-3); }
+  .cr-state.is-open { color: var(--ok-500); }
+  .cr-state.is-open .cr-state-dot { background: var(--ok-500); }
+  .cr-req { display: grid; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .cr-req-title { font-size: .6875rem; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; color: var(--text-3); }
+  .cr-req ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .cr-req li { display: grid; grid-template-columns: 18px 1fr; gap: 8px; font-size: .9375rem; color: var(--text-2); line-height: 1.45; }
+  .cr-req li i { color: var(--signal-ink); margin-top: 3px; }
+  .cr-ai { display: grid; grid-template-columns: 18px 1fr; gap: 10px; font-size: .875rem; color: var(--text-2); padding: 12px 14px; border-radius: 12px; background: var(--signal-wash); }
   .cr-ai i { color: var(--signal-ink); margin-top: 3px; }
   .cr-role .btn { justify-self: start; margin-top: 4px; }
   @media (max-width: 960px) { .cr-role-grid { grid-template-columns: 1fr; } }
@@ -177,27 +182,6 @@ const roleOptions = [...new Set([...roles.map(r => r.title), 'Something else'])]
 <script>
   import { reduce, scrollToTarget } from '../scripts/motion';
   import { sendEnquiry } from '../scripts/send';
-
-  /* Six truths: cycle every few seconds until someone chooses one */
-  const tr = document.querySelector<HTMLElement>('[data-truths]');
-  if (tr) {
-    const words = [...tr.querySelectorAll<HTMLButtonElement>('.tr-word')];
-    const lines = [...tr.querySelectorAll<HTMLElement>('.tr-line')];
-    const bar = tr.querySelector<HTMLElement>('.tr-progress span');
-    let i = 0, manual = false;
-    const pick = (n: number) => {
-      i = (n + words.length) % words.length;
-      words.forEach((w, k) => w.setAttribute('aria-selected', String(k === i)));
-      lines.forEach((l, k) => (l.hidden = k !== i));
-      if (bar && !manual) { tr.classList.remove('is-running'); void bar.offsetWidth; tr.classList.add('is-running'); }
-    };
-    words.forEach((w, k) => {
-      w.addEventListener('click', () => { manual = true; tr.classList.remove('is-running'); pick(k); });
-      w.addEventListener('pointerenter', () => { if (matchMedia('(hover: hover)').matches) { manual = true; tr.classList.remove('is-running'); pick(k); } });
-    });
-    bar?.addEventListener('animationend', () => { if (!manual) pick(i + 1); });
-    if (!reduce) new IntersectionObserver(([e]) => { if (e.isIntersecting && !manual) pick(i); }, { threshold: 0.4 }).observe(tr);
-  }
 
   /* Role buttons preselect the role in the letter */
   const letter = document.querySelector<HTMLFormElement>('#letter')!;

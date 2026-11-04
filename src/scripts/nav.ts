@@ -1,9 +1,10 @@
 /* Island navigation, theme toggle and mobile menu */
 import { reduce, ScrollTrigger } from './motion';
 
-/* Theme: system by default, a manual choice is remembered */
+/* Theme: light by default, a manual choice is remembered */
 const root = document.documentElement;
-const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
+/* Light by default, whatever the system setting; dark only when chosen */
+const isDark = () => root.dataset.theme === 'dark';
 const syncTheme = () => document.querySelectorAll<HTMLElement>('[data-theme-toggle]').forEach(b => {
   const i = b.querySelector('i'); if (i) i.className = isDark() ? 'ph ph-sun' : 'ph ph-moon';
   b.setAttribute('aria-label', isDark() ? 'Switch to light theme' : 'Switch to dark theme');

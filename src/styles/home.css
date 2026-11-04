@@ -141,11 +141,17 @@
   .show.is-away .show-tab .bar { animation-play-state: paused; }
   .show-tab .tab-text { min-width: 0; }
 
-  /* Products: cards in normal flow, one after another, never overlapping */
+  /* Products: a deck. Cards share one height so the card on top always covers
+     the one beneath; the covered card's content fades out, so nothing mixes.
+     Without room for a full card (or without JS) they sit one after another. */
   .stack { display: grid; gap: clamp(32px, 4vw, 56px); }
   .stack-item { position: relative; }
-  [data-stack-card] { transform-origin: 50% 100%; will-change: transform; }
-  .pcard--slot { background: var(--bg-sunk); }
+  .stack.is-stacked { gap: 28px; }
+  .stack.is-stacked .stack-item { position: sticky; top: calc(96px + var(--si, 0) * 14px); }
+  [data-stack-card] { position: relative; transform-origin: 50% 0; will-change: transform; }
+  [data-stack-card]::after { content: ""; position: absolute; inset: 0; z-index: 5; border-radius: inherit; background: var(--surface); opacity: var(--dim, 0); pointer-events: none; }
+  .stack.is-stacked [data-stack-card] .pcard-body { overflow: hidden; }
+  .pcard--slot { background: var(--bg-sunk); margin-top: clamp(32px, 4vw, 56px); }
   @media (max-width: 860px) { .stack-item { position: static; } }
 
   /* Contact form layout */

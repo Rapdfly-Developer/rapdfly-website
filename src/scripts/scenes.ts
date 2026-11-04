@@ -43,13 +43,48 @@ mm.add(MOTION, () => {
   });
 });
 
-mm.add(WIDE, () => {
-  /* Products: each card rises into its own space as it arrives. Nothing stacks
-     or overlaps; the photo drifts inside its frame (see the parallax scene). */
-  gsap.utils.toArray<HTMLElement>('[data-stack-card]').forEach(card => {
-    gsap.fromTo(card, { y: 90, scale: 0.94, opacity: 0.35 }, {
-      y: 0, scale: 1, opacity: 1, ease: 'none',
-      scrollTrigger: { trigger: card, start: 'top bottom', end: 'top 55%', scrub: true },
-    });
-  });
-});
+/* The deck measures card heights, so wait for the fonts to settle first */
+document.fonts.ready.then(() => mm.add(WIDE, () => {
+  /* Products: a sticky deck. All cards get the height of the tallest so the
+     card on top covers the one beneath completely; as a card is covered it
+     shrinks a little and a solid shade fades its content out, so no text or
+     photo ever shows through. If a full card can't fit the screen, the deck
+     is skipped and the cards simply rise into place one after another. */
+  const stack = document.querySelector<HTMLElement>('[data-stack]');
+  if (stack) {
+    const items = [...stack.querySelectorAll<HTMLElement>('.stack-item')];
+    const cards = items.map(it => it.querySelector<HTMLElement>('[data-stack-card]')!);
+    cards.forEach(c => (c.style.height = ''));
+    const tallest = Math.max(...cards.map(c => c.offsetHeight));
+    const room = innerHeight - 96 - (items.length - 1) * 14 - 24;
+
+    if (tallest <= room) {
+      stack.classList.add('is-stacked');
+      cards.forEach(c => (c.style.height = `${tallest}px`));
+      items.forEach((item, i) => {
+        const next = items[i + 1];
+        if (!next) return;
+        const covered = { trigger: next, start: 'top bottom', end: `top ${96 + (i + 1) * 14}px`, scrub: true };
+        gsap.to(cards[i], { scale: 0.94, ease: 'none', scrollTrigger: covered });
+        gsap.to(cards[i], { '--dim': 1, ease: 'power1.in', scrollTrigger: covered });
+      });
+    } else {
+      cards.forEach(card => gsap.fromTo(card, { y: 90, scale: 0.94, opacity: 0.35 }, {
+        y: 0, scale: 1, opacity: 1, ease: 'none',
+        scrollTrigger: { trigger: card, start: 'top bottom', end: 'top 55%', scrub: true },
+      }));
+    }
+    /* Keep the shared height right when the window is resized */
+    const refit = () => {
+      if (!stack.classList.contains('is-stacked')) return;
+      cards.forEach(c => (c.style.height = ''));
+      const h = Math.max(...cards.map(c => c.offsetHeight));
+      cards.forEach(c => (c.style.height = `${h}px`));
+      ScrollTrigger.refresh();
+    };
+    let t = 0;
+    const onResize = () => { clearTimeout(t); t = window.setTimeout(refit, 200); };
+    addEventListener('resize', onResize);
+    return () => { removeEventListener('resize', onResize); stack.classList.remove('is-stacked'); cards.forEach(c => (c.style.height = '')); };
+  }
+}));

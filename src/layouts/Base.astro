@@ -25,7 +25,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <meta property="og:title" content={title}>
   <meta property="og:description" content={description}>
   <meta property="og:url" content={canonical}>
-  <meta name="theme-color" content="#0B0D10">
+  <meta name="theme-color" content="#F6F7F8">
   <!-- Apply the saved theme before paint so there is no flash -->
   <script is:inline>
     try { const t = localStorage.getItem('rf-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}

@@ -34,11 +34,11 @@ export const usualRoles: Role[] = [
 ];
 
 /** What working at Rapdfly is like, from the current careers page. */
-export const truths = [
-  { word: 'Real work', line: 'No make-work tasks. Freshers and veterans alike work on live enterprise systems for real clients from the first week.' },
-  { word: 'AI-first', line: 'Every role uses AI tools. We help you learn the latest AI-assisted ways of working, so you grow faster.' },
-  { word: 'Mentors', line: 'Learn directly from the founders and senior engineers, with knowledge sessions, certifications and hands-on guidance.' },
-  { word: 'Flat team', line: 'Open communication and shared accountability. Your ideas are heard and your wins are celebrated as a team.' },
-  { word: 'Flexible', line: 'Outcomes over hours. Flexible timings with a focus on delivery, so you can do your best work without burning out.' },
-  { word: 'Range', line: 'ERP, cloud, CRM and AI integrations for mid-to-large enterprises: experience that sets a career apart.' },
+export const life = [
+  { icon: 'briefcase', title: 'Real projects from day one', text: 'No make-work tasks. Freshers and veterans alike work on live enterprise systems for real clients.' },
+  { icon: 'sparkle', title: 'AI-first culture', text: 'Every role uses AI tools. We help you learn the latest AI-assisted ways of working, so you grow faster.' },
+  { icon: 'chalkboard-teacher', title: 'Mentorship and growth', text: 'Learn directly from the founders and senior engineers, with knowledge sessions, certifications and hands-on guidance.' },
+  { icon: 'users-three', title: 'A collaborative team', text: 'Flat hierarchy and open communication. Your ideas are heard and your wins are celebrated as a team.' },
+  { icon: 'clock-countdown', title: 'Flexible working', text: 'Outcomes over hours. Flexible timings with a focus on delivery, so you can do your best work without burning out.' },
+  { icon: 'buildings', title: 'Enterprise exposure', text: 'ERP, cloud, CRM and AI integrations for mid-to-large enterprises: experience that sets a career apart.' },
 ];

@@ -110,28 +110,8 @@
   --grain-opacity: .035;
 }
 
-/* Night ("Nightfall") */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --bg:        var(--n-950);
-    --bg-sunk:   #08090B;
-    --surface:   var(--n-900);
-    --surface-2: var(--n-800);
-    --line:      color-mix(in oklab, var(--n-25) 9%, transparent);
-    --line-2:    color-mix(in oklab, var(--n-25) 15%, transparent);
-    --text:      #ECEEF1;
-    --text-2:    #A3AAB4;
-    --text-3:    #8A929D;
-    --signal-ink:#FF6A5F;
-    --signal-wash: color-mix(in oklab, var(--r-400) 12%, transparent);
-    --invert-bg: var(--n-25);
-    --invert-text: var(--n-900);
-    --shadow-1: 0 1px 0 rgba(255,255,255,.05) inset, 0 10px 30px -12px rgba(0,0,0,.6);
-    --shadow-2: 0 1px 0 rgba(255,255,255,.06) inset, 0 32px 80px -24px rgba(0,0,0,.75);
-    --grain-opacity: .05;
-  }
-}
+
+/* Light is the default for everyone; dark only when chosen with the toggle */
 :root[data-theme="dark"] {
   color-scheme: dark;
   --bg:        var(--n-950);
