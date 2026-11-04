@@ -1,6 +1,9 @@
 ---
 import { sections, contact } from '../data/site';
 const links = sections.filter(s => s.nav);
+/* Mark the page link for the page being viewed */
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const page = (href: string) => (path === href ? 'is-on' : undefined);
 ---
 <header class="nav" data-nav>
   <a class="nav-brand" href="/#top" aria-label="Rapdfly home">
@@ -13,8 +16,8 @@ const links = sections.filter(s => s.nav);
   <ul class="nav-links">
     <li class="nav-hover" aria-hidden="true"></li>
     {links.map(l => <li><a href={`/#${l.id}`} data-section={l.id}>{l.name}</a></li>)}
-    <li><a href="/about.html">About</a></li>
-    <li><a href="/careers" data-page="careers">Careers</a></li>
+    <li><a href="/about" class={page('/about')} data-page>About</a></li>
+    <li><a href="/careers" class={page('/careers')} data-page>Careers</a></li>
   </ul>
   <div class="nav-actions">
     <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle theme"><i class="ph ph-moon"></i></button>
@@ -25,7 +28,7 @@ const links = sections.filter(s => s.nav);
 </header>
 <div popover id="menu" class="menu-pop">
   {links.map(l => <a href={`/#${l.id}`} data-close-menu>{l.name}</a>)}
-  <a href="/about.html">About</a>
+  <a href="/about">About</a>
   <a href="/careers">Careers</a>
   <a href={contact.businessOs} target="_blank" rel="noopener">Business OS</a>
   <a href="/#contact" data-close-menu class="menu-cta">Talk to us</a>

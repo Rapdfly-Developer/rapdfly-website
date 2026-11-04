@@ -22,7 +22,8 @@ if (nav) {
   const ul = nav.querySelector<HTMLElement>('.nav-links')!;
   const pill = ul.querySelector<HTMLElement>('.nav-hover');
   const links = [...ul.querySelectorAll<HTMLAnchorElement>('a')];
-  let active: HTMLAnchorElement | null = null;
+  const pageLink = links.find(a => a.hasAttribute('data-page') && a.classList.contains('is-on')) || null;
+  let active: HTMLAnchorElement | null = pageLink;
 
   /* The pill sits on the section being read; hovering borrows it for a moment */
   const place = (a: HTMLAnchorElement | null) => {
@@ -49,7 +50,7 @@ if (nav) {
   const sections = [...document.querySelectorAll<HTMLElement>('[data-stop]')];
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return;
-    active = links.find(a => a.dataset.section === e.target.id) || null;
+    active = links.find(a => a.dataset.section === e.target.id) || pageLink;
     links.forEach(a => a.classList.toggle('is-on', a === active));
     if (!ul.matches(':hover')) place(active);
   }), { rootMargin: '-40% 0px -55% 0px' });

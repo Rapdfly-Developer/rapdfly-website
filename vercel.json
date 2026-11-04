@@ -9,6 +9,16 @@
       "source": "/careers.html",
       "destination": "/careers",
       "permanent": true
+    },
+    {
+      "source": "/about.html",
+      "destination": "/about",
+      "permanent": true
+    },
+    {
+      "source": "/team.html",
+      "destination": "/about#team",
+      "permanent": true
     }
   ]
 }
