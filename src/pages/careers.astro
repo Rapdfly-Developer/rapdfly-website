@@ -7,6 +7,15 @@ const hiring = openRoles.length > 0;
 const roles = hiring ? openRoles : usualRoles;
 const updated = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
 const roleOptions = [...new Set([...roles.map(r => r.title), 'Something else'])];
+const byTitle = Object.fromEntries(life.map(l => [l.title, l]));
+const day = [
+  { when: 'Morning', moment: 'Stand-up together', item: byTitle['A collaborative team'] },
+  { when: 'Late morning', moment: 'Heads down on client work', item: byTitle['Real projects from day one'] },
+  { when: 'Midday', moment: 'A learning session', item: byTitle['Mentorship and growth'] },
+  { when: 'Afternoon', moment: 'Building with AI tools', item: byTitle['AI-first culture'] },
+  { when: 'Late afternoon', moment: 'Review with an enterprise client', item: byTitle['Enterprise exposure'] },
+  { when: 'Whenever suits', moment: 'Your hours, your rhythm', item: byTitle['Flexible working'] },
+].filter(d => d.item);
 ---
 <Base title="Careers | Rapdfly" description="Work at Rapdfly in Bangalore: real enterprise projects from day one. No open roles today, but we read every note.">
   <section class="cr-hero" id="top" data-stop>
@@ -14,39 +23,56 @@ const roleOptions = [...new Set([...roles.map(r => r.title), 'Something else'])]
       <div class="cr-hero-copy">
         <span class="t-label" data-lift>Careers at Rapdfly</span>
         {hiring
-          ? <h1 class="t-display" data-split>We're hiring. <span class="t-quiet">Come build with us.</span></h1>
-          : <h1 class="t-display" data-split>No open roles today. <span class="t-quiet">The door is still open.</span></h1>}
+          ? <h1 class="cr-title" data-split>We're hiring. <span class="t-quiet">Come build with us.</span></h1>
+          : <h1 class="cr-title" data-split>No open roles today. <span class="t-quiet">The door is still open.</span></h1>}
         <p class="t-lead" data-lift style="--i:4">We hire a few people at a time, when the right work and the right person meet. Freshers are as welcome as veterans, and AI skills are an advantage, never a requirement.</p>
         <div class="hero-actions" data-lift style="--i:5">
           <a class="btn btn--signal" href="#note">Write to us<span class="btn-ico"><i class="ph ph-arrow-down"></i><i class="ph ph-arrow-down"></i></span></a>
           <a class="btn btn--ghost" href="#roles">{hiring ? 'See open roles' : 'Roles we hire for'}<span class="btn-ico"><i class="ph ph-arrow-down"></i><i class="ph ph-arrow-down"></i></span></a>
         </div>
       </div>
-      <div class="cr-counter" data-lift style="--i:3">
-        <span class="cr-zero" data-count={openRoles.length}>{openRoles.length}</span>
-        <span class="cr-zero-label">{openRoles.length === 1 ? 'open role' : 'open roles'} right now</span>
-        <span class="cr-status"><span class="cr-dot" aria-hidden="true"></span>{hiring ? 'Applications open' : 'Notes still read, every one'}</span>
-        <span class="cr-updated">Updated {updated}</span>
-      </div>
+
+      <aside class="board" data-lift style="--i:3" aria-label="Hiring board">
+        <header class="board-head">
+          <span class="board-title"><i class="ph ph-clipboard-text"></i>Hiring board</span>
+          <span class="board-date">Updated {updated}</span>
+        </header>
+        <ul class="board-list">
+          {roles.map(r => (
+            <li>
+              <span class="board-role">{r.title}<small>{r.type}</small></span>
+              <span class:list={['board-state', { 'is-open': hiring }]}><span aria-hidden="true"></span>{hiring ? 'Open' : 'Not open'}</span>
+              <a class="board-go" href="#note" data-role={r.title} aria-label={hiring ? `Apply for ${r.title}` : `Get notified about ${r.title}`}><i class={`ph ph-${hiring ? 'arrow-right' : 'bell-simple'}`}></i></a>
+            </li>
+          ))}
+        </ul>
+        <footer class="board-foot">
+          <span class="cr-dot" aria-hidden="true"></span>
+          <span><b>Open applications are always read.</b> Write to us and a founder replies when there is a fit.</span>
+        </footer>
+      </aside>
     </div>
   </section>
 
-  <section class="section cr-life" data-stop id="life">
-    <div class="wrap cr-life-wrap">
-      <div class="section-head cr-life-head">
+  <section class="section cr-day" id="life" data-stop>
+    <div class="wrap">
+      <div class="section-head">
         <span class="t-label" data-lift>Life at Rapdfly</span>
-        <h2 class="t-h1" data-split>A small team where your work <span class="t-quiet">moves the needle.</span></h2>
-        <p class="t-body" data-lift style="--i:3">Six things people tell us they did not expect to find at a company our size.</p>
+        <h2 class="t-h1" data-split>A typical day, <span class="t-quiet">and why it works.</span></h2>
+        <p class="t-body" data-lift style="--i:3">A small team where your work moves the needle. Here is how a day tends to go.</p>
       </div>
-      <ul class="cr-life-list">
-        {life.map((l, i) => (
-          <li class="cr-life-row" data-lift style={`--i:${i}`}>
-            <span class="ico"><i class={`ph-light ph-${l.icon}`}></i></span>
-            <h3>{l.title}</h3>
-            <p>{l.text}</p>
+      <ol class="day" data-day>
+        <span class="day-line" aria-hidden="true"><span class="day-fill"></span></span>
+        {day.map((d, i) => (
+          <li class="day-step" data-lift style={`--i:${i}`}>
+            <span class="day-dot" aria-hidden="true"><i class={`ph ph-${d.item.icon}`}></i></span>
+            <span class="day-when">{d.when}</span>
+            <span class="day-moment">{d.moment}</span>
+            <h3>{d.item.title}</h3>
+            <p>{d.item.text}</p>
           </li>
         ))}
-      </ul>
+      </ol>
     </div>
   </section>
 
@@ -57,23 +83,35 @@ const roleOptions = [...new Set([...roles.map(r => r.title), 'Something else'])]
         <h2 class="t-h1" data-split>{hiring ? 'Current openings.' : 'Roles we hire for.'} <span class="t-quiet">{hiring ? 'Freshers welcome.' : 'Be the first to hear.'}</span></h2>
         {!hiring && <p class="t-body" data-lift style="--i:3">None of these is open today. They are the roles we fill most often; ask to be notified and you'll hear from us before a role is posted anywhere.</p>}
       </div>
-      <div class="cr-role-grid">
-        {roles.map((r, i) => (
-          <article class="cr-role spot" data-lift style={`--i:${i}`}>
-            <div class="cr-role-top">
-              <div class="cr-tags"><span class="chip">Full-time</span><span class="chip">Freshers and experienced</span><span class="chip chip--signal"><i class="ph ph-sparkle"></i>AI advantage</span></div>
-              <span class:list={['cr-state', { 'is-open': hiring }]}><span class="cr-state-dot" aria-hidden="true"></span>{hiring ? 'Open' : 'Not open right now'}</span>
-            </div>
-            <h3 class="t-h2">{r.title}</h3>
-            <p class="t-body">{r.summary}</p>
-            <div class="cr-req">
-              <span class="cr-req-title">What you will bring</span>
-              <ul>{r.skills.map(sk => <li><i class="ph ph-check"></i>{sk}</li>)}</ul>
-            </div>
-            <p class="cr-ai"><i class="ph ph-sparkle"></i><span><b>AI skills, added advantage:</b> {r.aiPlus}</span></p>
-            <a class="btn btn--sm" href="#note" data-role={r.title}>{hiring ? 'Apply now' : 'Notify me when it opens'}<span class="btn-ico"><i class="ph ph-arrow-down"></i><i class="ph ph-arrow-down"></i></span></a>
-          </article>
-        ))}
+      <div class="rx" data-rx>
+        <div class="rx-tabs" role="tablist" aria-label="Roles" data-lift>
+          {roles.map((r, i) => (
+            <button class="rx-tab" type="button" role="tab" id={`rx-t-${i}`} aria-controls={`rx-p-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-title={r.title}>
+              <span class="rx-tab-name">{r.title}</span>
+              <span class:list={['rx-tab-state', { 'is-open': hiring }]}>{hiring ? 'Open' : 'Not open right now'}</span>
+              <i class="ph ph-arrow-right" aria-hidden="true"></i>
+            </button>
+          ))}
+        </div>
+        <div class="rx-panels" data-lift style="--i:2">
+          {roles.map((r, i) => (
+            <article class="rx-panel" role="tabpanel" id={`rx-p-${i}`} aria-labelledby={`rx-t-${i}`} hidden={i !== 0}>
+              <div class="rx-top">
+                <h3>{r.title}</h3>
+                <div class="cr-tags"><span class="chip">Full-time</span><span class="chip">Freshers and experienced</span><span class="chip chip--signal"><i class="ph ph-sparkle"></i>AI advantage</span></div>
+              </div>
+              <p class="rx-summary">{r.summary}</p>
+              <div class="rx-cols">
+                <div class="cr-req">
+                  <span class="cr-req-title">What you will bring</span>
+                  <ul>{r.skills.map(sk => <li><i class="ph ph-check"></i>{sk}</li>)}</ul>
+                </div>
+                <p class="cr-ai"><i class="ph ph-sparkle"></i><span><b>AI skills, added advantage.</b> {r.aiPlus}</span></p>
+              </div>
+              <a class="btn btn--signal" href="#note" data-role={r.title}>{hiring ? 'Apply now' : 'Notify me when it opens'}<span class="btn-ico"><i class="ph ph-arrow-down"></i><i class="ph ph-arrow-down"></i></span></a>
+            </article>
+          ))}
+        </div>
       </div>
     </div>
   </section>
@@ -112,61 +150,100 @@ const roleOptions = [...new Set([...roles.map(r => r.title), 'Something else'])]
 
 <style>
   /* Hero */
-  .cr-hero { position: relative; min-height: min(100dvh, 900px); display: grid; align-items: center; padding: clamp(112px, 14vh, 150px) 0 clamp(56px, 8vh, 96px); }
-  .cr-hero-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
-  .cr-hero-copy { display: grid; gap: 26px; }
-  .cr-hero-copy .t-display { font-size: clamp(2.5rem, 1.2rem + 3.6vw, 5.25rem); }
-  .cr-counter { position: relative; display: grid; justify-items: start; gap: 6px; padding: clamp(28px, 3vw, 44px); border-radius: 32px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-2); overflow: hidden; }
-  .cr-counter::before { content: ""; position: absolute; right: -80px; top: -80px; width: 260px; height: 260px; border-radius: 50%; border: 1px dashed var(--line-2); }
-  .cr-zero { font-family: var(--font-display); font-stretch: 75%; font-weight: 800; font-size: clamp(9rem, 6rem + 12vw, 17rem); line-height: .8; letter-spacing: -.06em; color: transparent; -webkit-text-stroke: 2px var(--text); font-variant-numeric: tabular-nums; }
-  .cr-zero-label { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 700; font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem); letter-spacing: -.02em; }
-  .cr-status { display: inline-flex; align-items: center; gap: 10px; margin-top: 14px; padding: 8px 14px; border-radius: var(--r-pill); background: var(--surface-2); border: 1px solid var(--line); font-size: .875rem; color: var(--text-2); }
-  .cr-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok-500); box-shadow: 0 0 0 0 color-mix(in oklab, var(--ok-500) 50%, transparent); animation: cr-pulse 2.4s ease-out infinite; }
+  .cr-hero { position: relative; padding: clamp(120px, 15vh, 168px) 0 clamp(64px, 8vw, 112px); }
+  .cr-hero-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(32px, 5vw, 88px); align-items: center; }
+  .cr-hero-copy { display: grid; gap: 24px; }
+  .cr-title { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(2.75rem, 1.2rem + 4.6vw, 5.75rem); letter-spacing: -.045em; line-height: .98; text-wrap: balance; }
+  .cr-hero-copy .t-lead { margin: 0; max-width: 50ch; color: var(--text-2); }
+
+  /* The hiring board: a small live status card */
+  .board { border-radius: 28px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-2); overflow: hidden; }
+  .board-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 20px 24px; border-bottom: 1px solid var(--line); }
+  .board-title { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: 1.125rem; letter-spacing: -.02em; }
+  .board-title i { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--r-500); color: #fff; font-size: 17px; }
+  .board-date { font-size: .8125rem; color: var(--text-3); }
+  .board-list { list-style: none; margin: 0; padding: 6px 12px; }
+  .board-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto 40px; gap: 14px; align-items: center; padding: 14px 12px; border-bottom: 1px solid var(--line); }
+  .board-list li:last-child { border-bottom: 0; }
+  .board-role { display: grid; gap: 2px; font-weight: 650; font-size: 1.0313rem; letter-spacing: -.01em; }
+  .board-role small { font-weight: 400; font-size: .8125rem; color: var(--text-3); }
+  .board-state { display: inline-flex; align-items: center; gap: 7px; height: 26px; padding: 0 10px; border-radius: var(--r-pill); background: var(--surface-2); border: 1px solid var(--line); font-size: .75rem; font-weight: 650; color: var(--text-3); white-space: nowrap; }
+  .board-state > span { width: 7px; height: 7px; border-radius: 50%; background: var(--text-3); }
+  .board-state.is-open { color: var(--ok-500); }
+  .board-state.is-open > span { background: var(--ok-500); }
+  .board-go { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line-2); color: var(--text-2); font-size: 17px; transition: background-color var(--d-ui) ease, color var(--d-ui) ease, border-color var(--d-ui) ease, transform 400ms var(--ease-out); }
+  @media (hover: hover) { .board-go:hover { background: var(--r-500); border-color: transparent; color: #fff; transform: rotate(-12deg); } }
+  .board-foot { display: grid; grid-template-columns: 10px 1fr; gap: 12px; align-items: baseline; padding: 16px 24px 20px; background: var(--surface-2); border-top: 1px solid var(--line); font-size: .875rem; color: var(--text-2); line-height: 1.5; }
+  .board-foot b { color: var(--text); font-weight: 650; }
+  .cr-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok-500); box-shadow: 0 0 0 0 color-mix(in oklab, var(--ok-500) 50%, transparent); animation: cr-pulse 2.4s ease-out infinite; transform: translateY(-1px); }
   @keyframes cr-pulse { 70% { box-shadow: 0 0 0 8px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
-  .cr-updated { font-size: .75rem; color: var(--text-3); margin-top: 6px; }
-  @media (max-width: 960px) { .cr-hero-grid { grid-template-columns: 1fr; } .cr-hero { min-height: 0; } }
+  @media (max-width: 960px) { .cr-hero-grid { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 480px) { .board-list li { grid-template-columns: minmax(0, 1fr) 40px; } .board-state { grid-column: 1; grid-row: 2; justify-self: start; } .board-go { grid-column: 2; grid-row: 1 / span 2; } }
 
-  /* Life at Rapdfly: sticky heading beside a ledger of aligned rows */
-  .cr-life-wrap { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(32px, 6vw, 112px); align-items: start; }
-  .cr-life-head { position: sticky; top: 120px; margin: 0; }
-  .cr-life-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-  .cr-life-row { position: relative; isolation: isolate; display: grid; grid-template-columns: 44px minmax(0, .85fr) minmax(0, 1.15fr); gap: 8px clamp(16px, 2vw, 32px); align-items: center; padding: clamp(20px, 2.2vw, 28px) clamp(4px, 1vw, 16px); border-bottom: 1px solid var(--line); }
-  .cr-life-row::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--surface); opacity: 0; transition: opacity var(--d-ui) ease; }
-  .cr-life-row .ico { width: 44px; height: 44px; transition: background-color var(--d-ui) ease, color var(--d-ui) ease, transform 500ms var(--ease-out); }
-  .cr-life-row h3 { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(1.25rem, 1rem + .7vw, 1.625rem); letter-spacing: -.025em; line-height: 1.15; text-wrap: balance; transition: transform 500ms var(--ease-out); }
-  .cr-life-row p { margin: 0; font-size: .9688rem; line-height: 1.55; color: var(--text-2); max-width: 48ch; }
-  @media (hover: hover) {
-    .cr-life-row:hover::before { opacity: 1; }
-    .cr-life-row:hover .ico { background: var(--r-500); color: #fff; border-color: transparent; transform: rotate(-6deg); }
-    .cr-life-row:hover h3 { transform: translateX(6px); }
+  /* A typical day: one line across, the day's moments hang from it */
+  .day { position: relative; list-style: none; margin: clamp(44px, 6vw, 72px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px; }
+  .day-line { position: absolute; left: 0; right: 0; top: 21px; height: 2px; border-radius: 2px; background: var(--line-2); }
+  .day-fill { position: absolute; inset: 0; border-radius: inherit; background: var(--r-500); transform-origin: 0 50%; transform: scaleX(var(--dp, 1)); }
+  .day-step { position: relative; display: grid; gap: 8px; align-content: start; }
+  .day-dot { position: relative; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 10px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line-2); color: var(--text-2); font-size: 20px; transition: background-color 400ms ease, color 400ms ease, border-color 400ms ease, transform 500ms var(--ease-out); }
+  .day-step.is-lit .day-dot { background: var(--r-500); color: #fff; border-color: transparent; transform: rotate(-6deg); }
+  .day-when { font-size: .75rem; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; color: var(--signal-ink); }
+  .day-moment { font-size: .875rem; color: var(--text-3); }
+  .day-step h3 { margin: 4px 0 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(1.125rem, 1rem + .4vw, 1.375rem); letter-spacing: -.025em; line-height: 1.15; text-wrap: balance; }
+  .day-step p { margin: 0; font-size: .9063rem; line-height: 1.55; color: var(--text-2); }
+  @media (max-width: 1200px) and (min-width: 861px) { .day { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 48px; } .day-line { display: none; } }
+  @media (max-width: 860px) {
+    .day { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-left: 60px; }
+    .day-line { left: 21px; right: auto; top: 0; bottom: 0; width: 2px; height: auto; }
+    .day-fill { transform-origin: 50% 0; transform: scaleY(var(--dp, 1)); }
+    .day-dot { position: absolute; left: -60px; top: 0; margin: 0; }
   }
-  @media (max-width: 1100px) {
-    .cr-life-row { grid-template-columns: 44px minmax(0, 1fr); align-items: start; }
-    .cr-life-row h3 { align-self: center; }
-    .cr-life-row p { grid-column: 2; }
-  }
-  @media (max-width: 860px) { .cr-life-wrap { grid-template-columns: minmax(0, 1fr); } .cr-life-head { position: static; } }
 
-  /* Roles */
-  .cr-role-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: clamp(36px, 5vw, 56px); }
-  .cr-role { position: relative; display: grid; gap: 16px; align-content: start; padding: clamp(22px, 2.4vw, 32px); border-radius: var(--r-surface); background: var(--surface); border: 1px solid var(--line); }
-  .cr-role h3 { font-size: clamp(1.5rem, 1.2rem + .9vw, 2rem); }
-  .cr-role-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+  /* Roles: a list on the left, the chosen role's details on the right */
+  .rx { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(20px, 3vw, 48px); margin-top: clamp(36px, 5vw, 56px); align-items: start; }
+  .rx-tabs { display: grid; border-top: 1px solid var(--text); }
+  .rx-tab { display: grid; grid-template-columns: minmax(0, 1fr) 20px; gap: 4px 12px; align-items: center; padding: 22px 8px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--text-2); font: inherit; text-align: left; cursor: pointer; transition: color var(--d-ui) ease; }
+  .rx-tab-name { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(1.375rem, 1.1rem + .9vw, 2rem); letter-spacing: -.03em; line-height: 1.1; transition: transform 500ms var(--ease-out); }
+  .rx-tab-state { grid-row: 2; font-size: .8125rem; color: var(--text-3); }
+  .rx-tab-state.is-open { color: var(--ok-500); }
+  .rx-tab i { grid-row: 1 / span 2; grid-column: 2; font-size: 18px; color: var(--signal-ink); opacity: 0; transform: translateX(-8px); transition: opacity var(--d-ui) ease, transform 400ms var(--ease-out); }
+  .rx-tab[aria-selected="true"] { color: var(--text); }
+  .rx-tab[aria-selected="true"] .rx-tab-name { transform: translateX(6px); }
+  .rx-tab[aria-selected="true"] i { opacity: 1; transform: none; }
+  @media (hover: hover) { .rx-tab:hover { color: var(--text); } }
+  .rx-tab:focus-visible { outline: 2px solid var(--r-500); outline-offset: -2px; border-radius: 8px; }
+  .rx-panel { display: grid; gap: 20px; padding: clamp(24px, 3vw, 40px); border-radius: 28px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-1); }
+  .rx-panel[hidden] { display: none; }
+  .rx-panel.is-new > * { animation: rx-in 480ms var(--ease-out) both; }
+  .rx-panel.is-new > :nth-child(2) { animation-delay: 40ms; }
+  .rx-panel.is-new > :nth-child(3) { animation-delay: 80ms; }
+  .rx-panel.is-new > :nth-child(4) { animation-delay: 120ms; }
+  @keyframes rx-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .rx-top { display: grid; gap: 14px; }
+  .rx-top h3 { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.75rem); letter-spacing: -.04em; line-height: 1.02; }
+  .rx-summary { margin: 0; font-size: var(--fs-lead); line-height: 1.55; color: var(--text-2); max-width: 56ch; }
+  .rx-cols { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 20px; align-items: start; }
   .cr-tags { display: flex; flex-wrap: wrap; gap: 6px; }
   .cr-tags .chip { height: 26px; font-size: .75rem; }
-  .cr-state { display: inline-flex; align-items: center; gap: 8px; height: 26px; padding: 0 10px; border-radius: var(--r-pill); background: var(--surface-2); border: 1px solid var(--line); font-size: .75rem; font-weight: 650; color: var(--text-3); white-space: nowrap; }
-  .cr-state-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-3); }
-  .cr-state.is-open { color: var(--ok-500); }
-  .cr-state.is-open .cr-state-dot { background: var(--ok-500); }
   .cr-req { display: grid; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
   .cr-req-title { font-size: .6875rem; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; color: var(--text-3); }
   .cr-req ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
   .cr-req li { display: grid; grid-template-columns: 18px 1fr; gap: 8px; font-size: .9375rem; color: var(--text-2); line-height: 1.45; }
   .cr-req li i { color: var(--signal-ink); margin-top: 3px; }
-  .cr-ai { display: grid; grid-template-columns: 18px 1fr; gap: 10px; font-size: .875rem; color: var(--text-2); padding: 12px 14px; border-radius: 12px; background: var(--signal-wash); }
+  .cr-ai { display: grid; grid-template-columns: 18px 1fr; gap: 10px; margin: 0; font-size: .875rem; line-height: 1.5; color: var(--text-2); padding: 16px; border-radius: 16px; background: var(--signal-wash); }
+  .cr-ai b { color: var(--text); }
   .cr-ai i { color: var(--signal-ink); margin-top: 3px; }
-  .cr-role .btn { justify-self: start; margin-top: 4px; }
-  @media (max-width: 960px) { .cr-role-grid { grid-template-columns: 1fr; } }
+  .rx-panel .btn { justify-self: start; }
+  @media (max-width: 960px) {
+    .rx { grid-template-columns: minmax(0, 1fr); }
+    .rx-tabs { grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); overflow-x: auto; border-top: 0; border-bottom: 1px solid var(--line); scrollbar-width: none; }
+    .rx-tab { border-bottom: 2px solid transparent; padding: 14px 16px 12px; }
+    .rx-tab[aria-selected="true"] { border-bottom-color: var(--r-500); }
+    .rx-tab-name { font-size: 1.125rem; }
+    .rx-tab-state, .rx-tab i { display: none; }
+    .rx-tab[aria-selected="true"] .rx-tab-name { transform: none; }
+  }
+  @media (max-width: 640px) { .rx-cols { grid-template-columns: minmax(0, 1fr); } }
 
   /* The letter */
   .letter { margin-top: clamp(32px, 4vw, 56px); padding: clamp(24px, 4vw, 56px); display: grid; gap: 32px; }
@@ -182,7 +259,7 @@ const roleOptions = [...new Set([...roles.map(r => r.title), 'Something else'])]
   }
   .blank input, .blank select { font: inherit; font-weight: 650; color: var(--text); background: transparent; border: 0; border-bottom: 2px solid var(--line-2); border-radius: 0; padding: 0 4px 2px; min-width: 7ch; field-sizing: content; transition: border-color var(--d-ui) ease; }
   .blank--wide input { min-width: 14ch; }
-  .blank select { appearance: none; cursor: pointer; padding-right: 1.1em; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23D92A23' stroke-width='1.6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 2px center; background-size: .5em; }
+  .blank select { appearance: none; cursor: pointer; padding-right: 1.1em; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23E81A1A' stroke-width='1.6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 2px center; background-size: .5em; }
   .blank select option { color: initial; }
   .blank input::placeholder { color: var(--text-3); font-weight: 400; font-style: italic; }
   .blank input:focus, .blank select:focus { outline: none; border-bottom-color: var(--r-500); }
@@ -193,7 +270,7 @@ const roleOptions = [...new Set([...roles.map(r => r.title), 'Something else'])]
 </style>
 
 <script>
-  import { reduce, scrollToTarget } from '../scripts/motion';
+  import { reduce, scrollToTarget, ScrollTrigger } from '../scripts/motion';
   import { sendEnquiry } from '../scripts/send';
 
   /* Role buttons preselect the role in the letter */
@@ -204,6 +281,44 @@ const roleOptions = [...new Set([...roles.map(r => r.title), 'Something else'])]
     scrollToTarget(document.getElementById('note')!, -24);
     setTimeout(() => letter.querySelector<HTMLInputElement>('[name="name"]')?.focus({ preventScroll: true }), 700);
   }));
+
+  /* Roles: tabs with arrow-key support */
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('.rx-tab')];
+  const pick = (t: HTMLButtonElement, focus = false) => {
+    tabs.forEach(x => {
+      const on = x === t, panel = document.getElementById(x.getAttribute('aria-controls')!)!;
+      x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1;
+      panel.hidden = !on;
+      panel.classList.toggle('is-new', on && !reduce);
+    });
+    if (focus) t.focus();
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => pick(t));
+    t.addEventListener('keydown', e => {
+      const d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
+      if (!d) return;
+      e.preventDefault(); pick(tabs[(i + d + tabs.length) % tabs.length], true);
+    });
+  });
+  /* Hiring board links open the matching role too */
+  document.querySelectorAll<HTMLElement>('.board-go[data-role]').forEach(a => a.addEventListener('click', () => {
+    const t = tabs.find(x => x.dataset.title === a.dataset.role); if (t) pick(t);
+  }));
+
+  /* The day line fills as you scroll; each moment lights as the line reaches it */
+  const dayEl = document.querySelector<HTMLElement>('[data-day]');
+  if (dayEl && !reduce) {
+    const steps = [...dayEl.querySelectorAll<HTMLElement>('.day-step')];
+    dayEl.style.setProperty('--dp', '0');
+    ScrollTrigger.create({
+      trigger: dayEl, start: 'top 75%', end: 'bottom 60%', scrub: true,
+      onUpdate: self => {
+        dayEl.style.setProperty('--dp', self.progress.toFixed(4));
+        steps.forEach((s, i) => s.classList.toggle('is-lit', self.progress >= i / steps.length + 0.02));
+      },
+    });
+  } else dayEl?.querySelectorAll('.day-step').forEach(s => s.classList.add('is-lit'));
 
   /* The letter goes to the same /api/contact function as every other form */
   const renderedAt = Date.now();

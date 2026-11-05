@@ -1,12 +1,20 @@
 ---
-/* A product's picture: its photo, or a visual drawn in code when it has one. */
+/* A product's picture. Every product is drawn in code (src/components/visuals):
+   software is shown as a framed screen on a backdrop tinted with the product's
+   colour; hardware and other scenes fill the frame. A photo is only a fallback. */
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import RFHealthVisual from './visuals/RFHealthVisual.astro';
+import BusinessOSVisual from './visuals/BusinessOSVisual.astro';
+import RFPowerVisual from './visuals/RFPowerVisual.astro';
+import HuskWoodVisual from './visuals/HuskWoodVisual.astro';
+import EarlyAccessVisual from './visuals/EarlyAccessVisual.astro';
+
+export type Visual = 'rf-health' | 'business-os' | 'rf-power' | 'husk-wood' | 'early-access';
 
 interface Props {
   image?: ImageMetadata;
-  visual?: 'rf-health';
+  visual?: Visual;
   alt?: string;
   width?: number;
   widths?: number[];
@@ -17,7 +25,15 @@ interface Props {
   [key: string]: unknown;
 }
 const { image, visual, alt = '', width, widths, sizes, loading = 'lazy', fetchpriority, class: cls, ...rest } = Astro.props;
+
+const components = { 'rf-health': RFHealthVisual, 'business-os': BusinessOSVisual, 'rf-power': RFPowerVisual, 'husk-wood': HuskWoodVisual, 'early-access': EarlyAccessVisual };
+/* Screens get a stage in their own colour; anything not listed fills the frame */
+const stage: Partial<Record<Visual, string>> = { 'rf-health': '#13877A', 'business-os': '#3A4C80', 'husk-wood': '#8A5A2B' };
+const V = visual ? components[visual] : null;
+const tint = visual ? stage[visual] : undefined;
 ---
-{visual === 'rf-health'
-  ? <RFHealthVisual class={cls} {...rest} />
+{V
+  ? tint
+    ? <div class:list={['pv-stage', cls]} style={`--acc:${tint}`} {...rest}><span class="pv-glow" aria-hidden="true"></span><V class="pv pv--screen" /></div>
+    : <V class:list={['pv', 'pv--scene', cls]} {...rest} />
   : image && <Image src={image} alt={alt} width={width} widths={widths} sizes={sizes} loading={loading} fetchpriority={fetchpriority} class={cls} {...rest} />}

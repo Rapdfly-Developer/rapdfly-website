@@ -1,12 +1,5 @@
 import type { ImageMetadata } from 'astro';
-import bosImg from '../assets/images/hero-built-for-enterprise.webp';
-import powerImg from '../assets/images/rfpower-hero.png';
-import huskImg from '../assets/images/husk-wood-hero.png';
-import earlyImg from '../assets/images/hero-connected-everything.webp';
-import foodtruck from '../assets/images/rfpower-foodtruck.png';
-import construction from '../assets/images/rfpower-construction.png';
-import outdoor from '../assets/images/rfpower-outdoor.png';
-import medical from '../assets/images/rfpower-medical.png';
+import type { Visual } from '../components/ProductMedia.astro';
 
 export interface Fact { value?: string; count?: number; unit?: string; label: string }
 
@@ -38,7 +31,7 @@ export interface Product {
   icon: string;          // Phosphor icon name
   image?: ImageMetadata;
   /** A visual drawn in code instead of a photo (src/components/visuals). */
-  visual?: 'rf-health';
+  visual?: Visual;
   alt: string;
   heroLine: string;      // completes "We build technology ..."
   short: string;
@@ -46,7 +39,7 @@ export interface Product {
   heroFacts: Fact[];
   facts?: Fact[];
   specs?: string[];
-  uses?: { image: ImageMetadata; label: string }[];
+  uses?: { icon: string; label: string }[];
   features?: string[];
   live?: boolean;
   links: { label: string; href: string; external?: boolean }[];
@@ -57,11 +50,11 @@ export const products: Product[] = [
   {
     id: 'Business OS',
     slug: 'business-os',
-    accent: '#D92A23',
+    accent: '#E81A1A',
     name: 'Business OS',
     type: 'Software',
     icon: 'app-window',
-    image: bosImg,
+    visual: 'business-os',
     alt: 'Operations team using Rapdfly Business OS dashboards',
     heroLine: 'that runs as one.',
     short: 'Run the whole business from one login.',
@@ -150,7 +143,7 @@ export const products: Product[] = [
     name: 'RF Power',
     type: 'Clean energy hardware',
     icon: 'lightning',
-    image: powerImg,
+    visual: 'rf-power',
     alt: "RF Power unit powering a survey team's equipment in the field",
     heroLine: 'that powers the field.',
     short: 'Silent 240V power that replaces the diesel generator.',
@@ -168,10 +161,10 @@ export const products: Product[] = [
     ],
     specs: ['1000W rated, 2000W peak', '5-hour recharge', 'Full workday runtime', '10-year battery life', '4-year warranty', 'IEC Class II'],
     uses: [
-      { image: foodtruck, label: 'Food trucks' },
-      { image: construction, label: 'Construction sites' },
-      { image: outdoor, label: 'Outdoor events' },
-      { image: medical, label: 'Medical field stations' },
+      { icon: 'van', label: 'Food trucks' },
+      { icon: 'hard-hat', label: 'Construction sites' },
+      { icon: 'tent', label: 'Outdoor events' },
+      { icon: 'first-aid-kit', label: 'Medical field stations' },
     ],
     links: [{ label: 'Full specifications', href: '/projects.html' }],
     demo: {
@@ -203,7 +196,7 @@ export const products: Product[] = [
     name: 'Husk Wood Platform',
     type: 'Agri-tech and IoT',
     icon: 'plant',
-    image: huskImg,
+    visual: 'husk-wood',
     alt: 'Boards pressed from agricultural husk on a factory line',
     heroLine: 'that turns waste into wood.',
     short: 'Agricultural husk in, wood-grade boards out.',
@@ -255,12 +248,12 @@ export const products: Product[] = [
 export const earlyAccess = {
   id: 'Early access',
   slug: 'early-access',
-  accent: '#D92A23',
+  accent: '#E81A1A',
   icon: 'package',
   alt: '',
   name: 'Early access',
   type: 'Coming soon',
-  image: earlyImg,
+  visual: 'early-access' as Visual,
   short: 'An early look at what we are building next.',
   demo: {
     headline: 'Get an early look at what is next.',

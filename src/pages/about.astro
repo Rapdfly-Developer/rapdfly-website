@@ -1,6 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import { story, mission, vision, values, journey, founders, expertise, industries } from '../data/about';
+import { practices } from '../data/services';
+import { products } from '../data/products';
 import { contact, site } from '../data/site';
 import '../styles/home.css';
 
@@ -10,108 +12,120 @@ const facts = [
   { count: industries.length, label: 'Industries served' },
   { count: 99, suffix: '%', label: 'Client satisfaction' },
 ];
-const [lede, ...rest] = story;
+const practiceIcon: Record<string, string> = { enterprise: 'buildings', tech: 'cpu', consult: 'compass', cloud: 'cloud' };
+const inner = practices.map(p => ({ label: p.name, icon: practiceIcon[p.id] ?? 'circle' }));
+const outer = products.map(p => ({ label: p.name, icon: p.icon }));
+const half = Math.ceil(expertise.length / 2);
+const rowA = expertise.slice(0, half), rowB = expertise.slice(half);
 ---
 <Base title="About | Rapdfly" description="Rapdfly is a value-adding technology partner from HSR Layout, Bangalore, founded in 2018. Our story, values, journey and founders.">
-  <!-- Hero: one statement, then the numbers on a single rail -->
+
+  <!-- Hero: the statement on the left; what Rapdfly does orbits the RF square on the right -->
   <section class="ab-hero" id="top" data-stop>
-    <div class="wrap">
-      <span class="t-label" data-lift>About Rapdfly</span>
-      <h1 class="ab-title" data-split>Where purpose <span class="t-quiet">meets precision.</span></h1>
-      <div class="ab-hero-foot">
-        <div class="ab-hero-copy">
-          <p class="t-lead" data-lift style="--i:4">A one-stop technology partner, built on the belief that every business deserves rapid, meaningful value, delivered with integrity, expertise and real care for your growth.</p>
-          <p class="ab-address" data-lift style="--i:5"><i class="ph ph-map-pin"></i>{contact.address}</p>
-        </div>
-        <dl class="ab-rail" data-lift style="--i:5">
-          {facts.map(f => (
-            <div>
-              <dd>{f.count !== undefined ? <span data-count={f.count}>0</span> : f.value}{f.suffix && <small>{f.suffix}</small>}</dd>
-              <dt>{f.label}</dt>
-            </div>
-          ))}
-        </dl>
+    <div class="wrap ab-hero-grid">
+      <div class="ab-hero-copy">
+        <span class="t-label" data-lift>About Rapdfly</span>
+        <h1 class="ab-title" data-split>Where purpose <span class="t-quiet">meets precision.</span></h1>
+        <p class="t-lead" data-lift style="--i:4">A one-stop technology partner, built on the belief that every business deserves rapid, meaningful value, delivered with integrity, expertise and real care for your growth.</p>
+        <p class="ab-address" data-lift style="--i:5"><i class="ph ph-map-pin"></i>{contact.address}</p>
       </div>
+
+      <div class="orbit" data-lift style="--i:3" role="img" aria-label="Rapdfly at the centre of four practices and four products">
+        <span class="orbit-ring orbit-ring--a" aria-hidden="true"></span>
+        <span class="orbit-ring orbit-ring--b" aria-hidden="true"></span>
+        <div class="orbit-core" aria-hidden="true"><img src="/logo.svg" alt="" width="96" height="96" /></div>
+        <ul class="orbit-set orbit-set--a" aria-hidden="true">
+          {inner.map((c, i) => <li style={`--a:${(360 / inner.length) * i + 20}deg`}><span class="orbit-chip"><i class={`ph ph-${c.icon}`}></i>{c.label}</span></li>)}
+        </ul>
+        <ul class="orbit-set orbit-set--b" aria-hidden="true">
+          {outer.map((c, i) => <li style={`--a:${(360 / outer.length) * i + 65}deg`}><span class="orbit-chip orbit-chip--product"><i class={`ph ph-${c.icon}`}></i><span class="orbit-label">{c.label}</span></span></li>)}
+        </ul>
+        <span class="orbit-key" aria-hidden="true"><b></b>Practices<b class="is-p"></b>Products</span>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <dl class="ab-rail" data-lift style="--i:6">
+        {facts.map(f => (
+          <div>
+            <dd>{f.count !== undefined ? <span data-count={f.count}>0</span> : f.value}{f.suffix && <small>{f.suffix}</small>}</dd>
+            <dt>{f.label}</dt>
+          </div>
+        ))}
+      </dl>
     </div>
   </section>
 
-  <!-- Story: the year holds the left side while the story reads on the right -->
-  <section class="section ab-story" id="story" data-stop>
-    <div class="wrap ab-story-grid">
-      <div class="ab-story-side">
-        <span class="ab-year-big" aria-hidden="true">{site.founded}</span>
-        <span class="t-label" data-lift>Our story</span>
-        <h2 class="t-h1" data-split>From a bold idea to a <span class="t-quiet">full-spectrum partner.</span></h2>
+  <!-- Story and journey together: on wide screens the chapters slide past as you scroll -->
+  <section class="ab-chapters" id="story" data-stop data-chapters>
+    <div class="ab-chapters-pin">
+      <div class="ab-track" data-track>
+        <article class="chap chap--intro">
+          <span class="t-label">Our story</span>
+          <h2 class="t-h1">From a bold idea to a <span class="t-quiet">full-spectrum partner.</span></h2>
+          <p class="chap-lede">{story[0]}</p>
+          <p class="chap-hint" aria-hidden="true"><i class="ph ph-arrow-right"></i>Keep scrolling</p>
+        </article>
+        {journey.map((j, i) => (
+          <article class="chap">
+            <span class="chap-year">{j.year}</span>
+            <div class="chap-body">
+              <span class="chap-step">Milestone {i + 1} of {journey.length}</span>
+              <h3>{j.title}</h3>
+              <p>{j.text}</p>
+              {i === 1 && <p class="chap-extra">{story[1]}</p>}
+              {i === journey.length - 1 && <p class="chap-extra">{story[2]}</p>}
+            </div>
+          </article>
+        ))}
       </div>
-      <div class="ab-story-text">
-        <p class="ab-lede" data-lift>{lede}</p>
-        {rest.map((p, i) => <p class="t-body" data-lift style={`--i:${i + 1}`}>{p}</p>)}
-      </div>
+      <div class="wrap ab-progress" aria-hidden="true"><span><i data-progress></i></span></div>
     </div>
+  </section>
+
+  <!-- Principle, mission and vision on one inverted band -->
+  <section class="ab-purpose" id="purpose" data-stop>
     <div class="wrap">
       <blockquote class="ab-quote" data-lift>
         <i class="ph-fill ph-quotes" aria-hidden="true"></i>
-        <p>Add real value, <span class="t-quiet">every time.</span></p>
-        <cite>The one principle behind every engagement</cite>
+        <p>Add real value, <span>every time.</span></p>
       </blockquote>
-    </div>
-  </section>
-
-  <!-- Mission and vision on an inverted band -->
-  <section class="ab-purpose" id="purpose" data-stop>
-    <div class="wrap ab-purpose-grid">
-      <div class="ab-purpose-item" data-lift>
-        <span class="ab-purpose-tag"><i class="ph ph-target"></i>Our mission</span>
-        <p>{mission}</p>
-      </div>
-      <div class="ab-purpose-item" data-lift style="--i:1">
-        <span class="ab-purpose-tag"><i class="ph ph-binoculars"></i>Our vision</span>
-        <p>{vision}</p>
+      <div class="ab-purpose-grid">
+        <div class="ab-purpose-item" data-lift style="--i:1">
+          <span class="ab-purpose-tag"><i class="ph ph-target"></i>Our mission</span>
+          <p>{mission}</p>
+        </div>
+        <div class="ab-purpose-item" data-lift style="--i:2">
+          <span class="ab-purpose-tag"><i class="ph ph-binoculars"></i>Our vision</span>
+          <p>{vision}</p>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- Values: one aligned row each -->
+  <!-- Values: four panels; the one you point at opens up -->
   <section class="section ab-values" id="values" data-stop>
     <div class="wrap">
       <div class="section-head">
         <span class="t-label" data-lift>What drives us</span>
         <h2 class="t-h1" data-split>Four values <span class="t-quiet">we work by.</span></h2>
       </div>
-      <ul class="ab-ledger">
+      <ul class="vals" data-vals>
         {values.map((v, i) => (
-          <li data-lift style={`--i:${i}`}>
-            <span class="ico"><i class={`ph-light ph-${v.icon}`}></i></span>
-            <h3>{v.title}</h3>
-            <p>{v.text}</p>
+          <li class:list={['val', { 'is-on': i === 0 }]} tabindex="0" data-lift style={`--i:${i}`}>
+            <i class={`ph-light ph-${v.icon} val-icon`} aria-hidden="true"></i>
+            <div class="val-copy">
+              <h3>{v.title}</h3>
+              <p>{v.text}</p>
+            </div>
           </li>
         ))}
       </ul>
     </div>
   </section>
 
-  <section class="section ab-journey" id="journey" data-stop style="background:var(--bg-sunk)">
-    <div class="wrap">
-      <div class="section-head">
-        <span class="t-label" data-lift>Our journey</span>
-        <h2 class="t-h1" data-split>Built milestone <span class="t-quiet">by milestone.</span></h2>
-      </div>
-      <ol class="ab-line" data-journey>
-        <span class="ab-line-track" aria-hidden="true"><span class="ab-line-fill"></span></span>
-        {journey.map((j, i) => (
-          <li class="ab-step" data-lift style={`--i:${i}`}>
-            <span class="ab-dot" aria-hidden="true"></span>
-            <span class="ab-year">{j.year}</span>
-            <h3 class="t-h3">{j.title}</h3>
-            <p class="t-small">{j.text}</p>
-          </li>
-        ))}
-      </ol>
-    </div>
-  </section>
-
-  <!-- Founders: no cards, just the people -->
-  <section class="section ab-team" id="team" data-stop>
+  <!-- Founders: each gets their own RF-style square -->
+  <section class="section ab-team" id="team" data-stop style="background:var(--bg-sunk)">
     <div class="wrap">
       <div class="section-head">
         <span class="t-label" data-lift>The people behind Rapdfly</span>
@@ -120,11 +134,11 @@ const [lede, ...rest] = story;
       <div class="ab-founders">
         {founders.map((f, i) => (
           <article class="ab-founder" data-lift style={`--i:${i}`}>
-            <span class="ab-mono" aria-hidden="true">{f.initials}</span>
+            <span class="ab-mono" aria-hidden="true"><span class="ab-mono-bar"></span>{f.initials}</span>
             <div class="ab-founder-copy">
               <span class="ab-role">{f.role}</span>
               <h3>{f.name}</h3>
-              <p class="t-body">{f.bio}</p>
+              <p>{f.bio}</p>
               <a class="link" href={f.linkedin} target="_blank" rel="noopener"><i class="ph ph-linkedin-logo"></i>LinkedIn <i class="ph ph-arrow-up-right"></i></a>
             </div>
           </article>
@@ -133,17 +147,23 @@ const [lede, ...rest] = story;
     </div>
   </section>
 
-  <!-- Expertise reads as one line of type; industries as a short index -->
-  <section class="section ab-skills" id="expertise" data-stop style="background:var(--bg-sunk)">
-    <div class="wrap ab-skills-grid">
-      <div class="ab-skills-know">
+  <!-- Expertise drifts past in two rows; industries sit below as one line -->
+  <section class="section ab-skills" id="expertise" data-stop>
+    <div class="wrap">
+      <div class="section-head">
         <span class="t-label" data-lift>Team expertise</span>
-        <p class="ab-know" data-lift style="--i:1">{expertise.map((e, i) => <><span>{e}</span>{i < expertise.length - 1 && <i aria-hidden="true">/</i>} </>)}</p>
+        <h2 class="t-h1" data-split>What we know well, <span class="t-quiet">and where.</span></h2>
       </div>
-      <div>
-        <span class="t-label" data-lift>Industries served</span>
-        <ul class="ab-industries" data-lift style="--i:2">{industries.map(n => <li><span class="ico"><i class={`ph-light ph-${n.icon}`}></i></span>{n.name}</li>)}</ul>
-      </div>
+    </div>
+    <ul class="sr-only">{expertise.map(e => <li>{e}</li>)}</ul>
+    <div class="ab-drift" aria-hidden="true">
+      <div class="marquee"><div class="marquee-track">{[...rowA, ...rowA, ...rowA, ...rowA].map(e => <span class="marquee-item ab-skill">{e}</span>)}</div></div>
+      <div class="marquee"><div class="marquee-track" data-reverse>{[...rowB, ...rowB, ...rowB, ...rowB].map(e => <span class="marquee-item ab-skill">{e}</span>)}</div></div>
+    </div>
+    <div class="wrap">
+      <ul class="ab-industries" data-lift>
+        {industries.map(n => <li><i class={`ph-light ph-${n.icon}`}></i>{n.name}</li>)}
+      </ul>
     </div>
   </section>
 
@@ -165,134 +185,176 @@ const [lede, ...rest] = story;
 </Base>
 
 <style>
-  /* Hero */
-  .ab-hero { padding: clamp(120px, 16vh, 176px) 0 clamp(40px, 6vw, 88px); }
-  .ab-hero .wrap { display: grid; gap: clamp(20px, 2.4vw, 32px); }
-  .ab-title { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(3rem, 1.2rem + 6vw, 7.5rem); letter-spacing: -.045em; line-height: .95; max-width: 14ch; text-wrap: balance; }
-  .ab-hero-foot { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(28px, 5vw, 96px); align-items: end; margin-top: clamp(8px, 2vw, 24px); }
-  .ab-hero-copy { display: grid; gap: 14px; }
-  .ab-hero-foot .t-lead { max-width: 50ch; color: var(--text-2); margin: 0; }
+  /* ---------- Hero ---------- */
+  .ab-hero { padding: clamp(112px, 14vh, 160px) 0 clamp(48px, 6vw, 88px); }
+  .ab-hero-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(32px, 5vw, 88px); align-items: center; }
+  .ab-hero-copy { display: grid; gap: 22px; align-content: center; }
+  .ab-title { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(2.75rem, 1.2rem + 5vw, 6rem); letter-spacing: -.045em; line-height: .98; text-wrap: balance; }
+  .ab-hero-copy .t-lead { margin: 0; max-width: 48ch; color: var(--text-2); }
   .ab-address { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: .875rem; color: var(--text-3); }
   .ab-address i { color: var(--signal-ink); font-size: 16px; margin-top: 2px; }
-  .ab-rail { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--text); }
-  .ab-rail > div { display: grid; gap: 6px; align-content: start; padding: 18px clamp(10px, 1.4vw, 20px) 0; border-left: 1px solid var(--line); }
-  .ab-rail > div:first-child { border-left: 0; padding-left: 0; }
-  .ab-rail dd { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(2rem, 1.4rem + 1.8vw, 3.25rem); letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
-  .ab-rail dd small { font-size: .5em; color: var(--signal-ink); margin-left: 2px; }
-  .ab-rail dt { font-size: .8125rem; color: var(--text-3); line-height: 1.35; }
 
+  /* The orbit: RF square at the centre, practices on the inner ring, products on the outer */
+  .orbit { position: relative; justify-self: center; width: min(100%, 600px); aspect-ratio: 1; container-type: inline-size; }
+  .orbit-ring { position: absolute; border-radius: 50%; border: 1px dashed var(--line-2); }
+  .orbit-ring--a { inset: 22%; }
+  .orbit-ring--b { inset: 4%; border-style: solid; border-color: var(--line-2); }
+  .orbit-core { position: absolute; inset: 39%; display: grid; place-items: center; border-radius: 26%; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-2); }
+  .orbit-core img { width: 62%; height: auto; }
+  .orbit-core::after { content: ""; position: absolute; inset: -40%; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in oklab, var(--r-500) 14%, transparent), transparent); z-index: -1; }
+  .orbit-set { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; animation: orbit-spin 90s linear infinite; }
+  .orbit-set--b { animation-duration: 140s; animation-direction: reverse; }
+  .orbit-set li { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: rotate(var(--a)) translateX(var(--r)) rotate(calc(-1 * var(--a))); }
+  .orbit-set--a li { --r: 28cqw; }
+  .orbit-set--b li { --r: 46cqw; }
+  .orbit-chip { position: absolute; left: 0; top: 0; translate: -50% -50%; display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px 6px 7px; border-radius: var(--r-pill); background: var(--surface); border: 1px solid var(--line-2); box-shadow: var(--shadow-1); font-size: clamp(.6875rem, .5rem + .6cqw, .875rem); font-weight: 650; white-space: nowrap; color: var(--text); animation: orbit-spin 90s linear infinite reverse; }
+  .orbit-set--b .orbit-chip { animation-duration: 140s; animation-direction: normal; }
+  .orbit-chip i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; background: var(--surface-2); color: var(--text-2); font-size: 13px; }
+  .orbit-chip--product i { background: var(--r-500); color: #fff; }
+  .orbit-key { position: absolute; left: 0; bottom: 0; display: inline-flex; align-items: center; gap: 8px; font-size: .75rem; color: var(--text-3); }
+  .orbit-key b { width: 10px; height: 10px; border-radius: 3px; background: var(--surface-2); border: 1px solid var(--line-2); }
+  .orbit-key b.is-p { margin-left: 8px; background: var(--r-500); border-color: transparent; }
+  @keyframes orbit-spin { to { rotate: 360deg; } }
+  @media (hover: hover) { .orbit:hover .orbit-set, .orbit:hover .orbit-chip { animation-play-state: paused; } }
+  @media (prefers-reduced-motion: reduce) { .orbit-set, .orbit-chip { animation: none; } }
+
+  .ab-rail { margin: clamp(40px, 5vw, 72px) 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--text); }
+  .ab-rail > div { display: grid; gap: 6px; align-content: start; padding: 20px clamp(12px, 2vw, 28px) 0; border-left: 1px solid var(--line); }
+  .ab-rail > div:first-child { border-left: 0; padding-left: 0; }
+  .ab-rail dd { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(2.25rem, 1.4rem + 2.4vw, 4rem); letter-spacing: -.045em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .ab-rail dd small { font-size: .5em; color: var(--signal-ink); margin-left: 2px; }
+  .ab-rail dt { font-size: .875rem; color: var(--text-3); line-height: 1.35; }
   @media (max-width: 960px) {
-    .ab-hero-foot { grid-template-columns: minmax(0, 1fr); }
-    .ab-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 22px; }
+    .ab-hero-grid { grid-template-columns: minmax(0, 1fr); }
+    .orbit { width: min(100%, 460px); margin-top: 8px; }
+    .ab-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 24px; }
     .ab-rail > div:nth-child(3) { border-left: 0; padding-left: 0; }
   }
+  @media (max-width: 640px) { .orbit-chip--product .orbit-label { display: none; } .orbit-chip--product { padding: 5px; } }
+  @media (max-width: 480px) { .orbit-chip { padding: 4px 9px 4px 5px; gap: 5px; } .orbit-chip.orbit-chip--product { padding: 4px; } .orbit-chip i { width: 18px; height: 18px; font-size: 11px; } }
 
-  /* Story */
-  .ab-story-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(32px, 6vw, 112px); align-items: start; }
-  .ab-story-side { position: sticky; top: 120px; display: grid; gap: 18px; }
-  .ab-year-big { font-family: var(--font-display); font-stretch: 75%; font-weight: 800; font-size: clamp(5rem, 3rem + 7vw, 10rem); line-height: .8; letter-spacing: -.05em; color: transparent; -webkit-text-stroke: 1.5px var(--line-2); margin-bottom: 8px; font-variant-numeric: tabular-nums; }
-  .ab-story-text { display: grid; gap: 22px; padding-top: clamp(0px, 4vw, 64px); }
-  .ab-lede { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 600; font-size: clamp(1.25rem, 1rem + .9vw, 1.75rem); letter-spacing: -.02em; line-height: 1.4; color: var(--text); max-width: 34ch; }
-  .ab-story-text .t-body { margin: 0; max-width: 62ch; color: var(--text-2); font-size: 1.0625rem; line-height: 1.65; }
-  .ab-quote { margin: clamp(64px, 9vw, 128px) 0 0; display: grid; gap: 18px; justify-items: start; }
+  /* ---------- Chapters ---------- */
+  .ab-chapters { background: var(--bg-sunk); padding: clamp(72px, 8vw, 120px) 0; overflow: hidden; }
+  .ab-chapters.is-pinned { padding: 0; }
+  .ab-chapters.is-pinned .ab-chapters-pin { height: 100vh; align-content: center; }
+  .ab-chapters-pin { display: grid; gap: clamp(28px, 3vw, 44px); }
+  .ab-track { display: grid; grid-auto-flow: column; gap: 16px; padding-inline: var(--gutter); width: max-content; will-change: transform; }
+  .chap { position: relative; display: grid; align-content: space-between; gap: 32px; width: clamp(320px, 32vw, 500px); min-height: clamp(380px, 56vh, 520px); padding: clamp(24px, 2.6vw, 40px); border-radius: 28px; background: var(--surface); border: 1px solid var(--line); }
+  .chap--intro { width: clamp(340px, 42vw, 660px); background: none; border: 0; padding-left: 0; align-content: center; gap: 22px; }
+  .chap--intro .t-h1 { margin: 0; }
+  .chap-lede { margin: 0; font-size: var(--fs-lead); line-height: 1.6; color: var(--text-2); max-width: 52ch; }
+  .chap-hint { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: .875rem; font-weight: 600; color: var(--text-3); }
+  .chap-hint i { color: var(--signal-ink); animation: hint 1.8s var(--ease-inout) infinite; }
+  @keyframes hint { 50% { transform: translateX(6px); } }
+  .chap-year { font-family: var(--font-display); font-stretch: 75%; font-weight: 800; font-size: clamp(4.5rem, 2.5rem + 5vw, 8rem); line-height: .82; letter-spacing: -.05em; color: transparent; -webkit-text-stroke: 1.5px var(--r-500); font-variant-numeric: tabular-nums; }
+  .chap:last-child .chap-year { font-size: clamp(3rem, 1.8rem + 3.2vw, 5.25rem); }
+  .chap-body { display: grid; gap: 10px; }
+  .chap-step { font-size: .75rem; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; color: var(--text-3); }
+  .chap-body h3 { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(1.5rem, 1.1rem + 1vw, 2.125rem); letter-spacing: -.035em; line-height: 1.05; }
+  .chap-body p { margin: 0; color: var(--text-2); line-height: 1.55; }
+  .chap-body .chap-extra { padding-top: 12px; border-top: 1px solid var(--line); font-size: .9375rem; color: var(--text-3); }
+  .ab-progress span { position: relative; display: block; height: 2px; border-radius: 2px; background: var(--line-2); overflow: hidden; }
+  .ab-progress i { position: absolute; inset: 0; background: var(--r-500); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); }
+  /* Without the sideways scene (phones, reduced motion) the chapters simply stack */
+  .ab-chapters:not(.is-pinned) .ab-track { width: auto; grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+  .ab-chapters:not(.is-pinned) .chap { width: auto; min-height: 0; }
+  .ab-chapters:not(.is-pinned) .chap--intro { grid-column: 1 / -1; }
+  .ab-chapters:not(.is-pinned) .chap-hint, .ab-chapters:not(.is-pinned) .ab-progress { display: none; }
+
+  /* ---------- Principle, mission and vision ---------- */
+  .ab-purpose { padding: clamp(80px, 10vw, 152px) 0; background: var(--invert-bg); color: var(--invert-text); }
+  .ab-quote { margin: 0 0 clamp(56px, 7vw, 104px); display: grid; gap: 14px; justify-items: start; }
   .ab-quote i { font-size: clamp(2.5rem, 2rem + 2vw, 4rem); color: var(--r-500); line-height: 1; }
-  .ab-quote p { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(2.5rem, 1.2rem + 5vw, 6rem); letter-spacing: -.045em; line-height: 1; text-wrap: balance; }
-  .ab-quote cite { font-style: normal; font-size: .9375rem; color: var(--text-3); }
-  @media (max-width: 860px) { .ab-story-grid { grid-template-columns: minmax(0, 1fr); } .ab-story-side { position: static; } .ab-story-text { padding-top: 0; } }
-
-  /* Mission and vision: inverted band */
-  .ab-purpose { padding: clamp(72px, 9vw, 136px) 0; background: var(--text); color: var(--bg); }
+  .ab-quote p { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(2.75rem, 1.2rem + 5.4vw, 6.5rem); letter-spacing: -.045em; line-height: 1; text-wrap: balance; }
+  .ab-quote p span { font-weight: 400; font-style: italic; opacity: .6; padding-right: .1em; }
   .ab-purpose-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 112px); }
-  .ab-purpose-item { display: grid; gap: 20px; align-content: start; padding-top: 22px; border-top: 1px solid color-mix(in oklab, var(--bg) 22%, transparent); }
-  .ab-purpose-tag { display: inline-flex; align-items: center; gap: 10px; font-size: .8125rem; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; color: color-mix(in oklab, var(--bg) 66%, transparent); }
-  .ab-purpose-tag i { font-size: 18px; color: var(--r-400); }
-  .ab-purpose-item p { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 600; font-size: clamp(1.375rem, 1rem + 1.2vw, 2.125rem); letter-spacing: -.025em; line-height: 1.3; max-width: 30ch; text-wrap: pretty; }
+  .ab-purpose-item { display: grid; gap: 18px; align-content: start; padding-top: 22px; border-top: 1px solid color-mix(in oklab, currentColor 22%, transparent); }
+  .ab-purpose-tag { display: inline-flex; align-items: center; gap: 10px; font-size: .8125rem; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; opacity: .7; }
+  .ab-purpose-tag i { font-size: 18px; color: var(--r-500); }
+  .ab-purpose-item p { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 600; font-size: clamp(1.25rem, 1rem + .9vw, 1.875rem); letter-spacing: -.02em; line-height: 1.35; max-width: 34ch; text-wrap: pretty; }
   @media (max-width: 760px) { .ab-purpose-grid { grid-template-columns: minmax(0, 1fr); } }
 
-  /* Values: ledger rows that line up */
-  .ab-ledger { list-style: none; margin: clamp(36px, 5vw, 56px) 0 0; padding: 0; border-top: 1px solid var(--text); }
-  .ab-ledger li { position: relative; isolation: isolate; display: grid; grid-template-columns: 48px minmax(0, .9fr) minmax(0, 1.1fr); gap: 10px clamp(16px, 3vw, 48px); align-items: center; padding: clamp(22px, 2.6vw, 34px) clamp(4px, 1vw, 16px); border-bottom: 1px solid var(--line); }
-  .ab-ledger li::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--surface); opacity: 0; transition: opacity var(--d-ui) ease; }
-  .ab-ledger .ico { width: 48px; height: 48px; transition: background-color var(--d-ui) ease, color var(--d-ui) ease, transform 500ms var(--ease-out); }
-  .ab-ledger h3 { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.375rem); letter-spacing: -.035em; line-height: 1.05; transition: transform 500ms var(--ease-out); }
-  .ab-ledger p { margin: 0; color: var(--text-2); line-height: 1.55; max-width: 52ch; }
-  @media (hover: hover) {
-    .ab-ledger li:hover::before { opacity: 1; }
-    .ab-ledger li:hover .ico { background: var(--r-500); color: #fff; border-color: transparent; transform: rotate(-6deg); }
-    .ab-ledger li:hover h3 { transform: translateX(8px); }
-  }
+  /* ---------- Values: expanding panels ---------- */
+  .vals { list-style: none; margin: clamp(36px, 5vw, 56px) 0 0; padding: 0; display: flex; gap: 12px; height: clamp(340px, 46vh, 440px); }
+  .val { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; padding: clamp(22px, 2.4vw, 32px); border-radius: 26px; background: var(--surface); border: 1px solid var(--line); overflow: hidden; outline: none; transition: flex-grow 700ms var(--ease-out), background-color 400ms ease, color 400ms ease, border-color 400ms ease; }
+  .val.is-on { flex-grow: 2.4; background: var(--r-500); border-color: transparent; color: #fff; }
+  .val:focus-visible { box-shadow: 0 0 0 3px color-mix(in oklab, var(--r-500) 45%, transparent); }
+  .val-icon { font-size: clamp(2.5rem, 2rem + 1.6vw, 3.75rem); color: var(--text-3); transition: color 400ms ease, transform 700ms var(--ease-out); }
+  .val.is-on .val-icon { color: #fff; transform: rotate(-8deg) scale(1.08); }
+  .val-copy { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
+  .val h3 { margin: 0; text-wrap: balance; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(1.25rem, 1rem + .9vw, 1.875rem); letter-spacing: -.03em; line-height: 1.1; }
+  .val p { margin: 0; width: min(24vw, 380px); line-height: 1.5; opacity: 0; transform: translateY(8px); transition: opacity 250ms ease, transform 500ms var(--ease-out); color: rgb(255 255 255 / .92); }
+  .val.is-on p { opacity: 1; transform: none; transition-delay: 240ms; }
   @media (max-width: 860px) {
-    .ab-ledger li { grid-template-columns: 48px minmax(0, 1fr); align-items: start; }
-    .ab-ledger h3 { align-self: center; }
-    .ab-ledger p { grid-column: 2; }
+    .vals { flex-direction: column; height: auto; }
+    .val { flex: none; gap: 18px; }
+    .val, .val.is-on { background: var(--surface); border-color: var(--line); color: var(--text); }
+    .val .val-icon, .val.is-on .val-icon { color: var(--signal-ink); transform: none; font-size: 2.25rem; }
+    .val p, .val.is-on p { opacity: 1; transform: none; color: var(--text-2); width: auto; }
+    .val-copy { width: auto; }
   }
 
-  /* Journey: a line that fills as you scroll, dots light as it reaches them */
-  .ab-line { position: relative; list-style: none; margin: clamp(44px, 6vw, 72px) 0 0; padding: 34px 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
-  .ab-line-track { position: absolute; left: 0; right: 0; top: 7px; height: 2px; border-radius: 2px; background: var(--line-2); }
-  .ab-line-fill { position: absolute; inset: 0; border-radius: inherit; background: var(--r-500); transform-origin: 0 50%; transform: scaleX(var(--jp, 1)); }
-  .ab-step { position: relative; display: grid; gap: 8px; align-content: start; }
-  .ab-step p { max-width: 34ch; }
-  .ab-dot { position: absolute; top: -34px; left: 0; width: 16px; height: 16px; border-radius: 50%; background: var(--bg-sunk); border: 2px solid var(--r-500); transition: background-color 400ms ease, transform 500ms var(--ease-out); }
-  .ab-step.is-lit .ab-dot { background: var(--r-500); transform: scale(1.1); }
-  .ab-year { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem); letter-spacing: -.035em; line-height: 1; color: var(--signal-ink); }
-  @media (max-width: 860px) {
-    .ab-line { grid-template-columns: minmax(0, 1fr); padding: 0 0 0 36px; gap: 32px; }
-    .ab-line-track { left: 7px; right: auto; top: 4px; bottom: 4px; width: 2px; height: auto; }
-    .ab-line-fill { transform-origin: 50% 0; transform: scaleY(var(--jp, 1)); }
-    .ab-dot { top: 2px; left: -36px; }
-  }
-
-  /* Founders */
-  .ab-founders { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 5vw, 96px); margin-top: clamp(36px, 5vw, 56px); }
-  .ab-founder { display: grid; gap: 24px; align-content: start; padding-top: 28px; border-top: 1px solid var(--text); }
-  .ab-mono { font-family: var(--font-display); font-stretch: 75%; font-weight: 800; font-size: clamp(5rem, 3rem + 6vw, 9rem); line-height: .8; letter-spacing: -.05em; color: transparent; -webkit-text-stroke: 1.5px var(--r-500); transition: color 500ms var(--ease-out); }
-  @media (hover: hover) { .ab-founder:hover .ab-mono { color: var(--r-500); } }
+  /* ---------- Founders ---------- */
+  .ab-founders { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: clamp(36px, 5vw, 56px); }
+  .ab-founder { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(20px, 2.4vw, 36px); align-items: start; padding: clamp(24px, 3vw, 40px); border-radius: 28px; background: var(--surface); border: 1px solid var(--line); }
+  .ab-mono { position: relative; display: grid; place-items: center; width: clamp(88px, 7vw, 116px); aspect-ratio: 1; border-radius: 24%; background: var(--r-500); color: #fff; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 800; font-size: clamp(1.875rem, 1.4rem + 1.3vw, 2.75rem); letter-spacing: -.04em; line-height: 1; padding-top: .2em; transition: transform 600ms var(--ease-out); }
+  .ab-mono-bar { position: absolute; top: 17%; left: 24%; right: 24%; height: 6%; border-radius: 99px; background: rgb(255 255 255 / .5); }
+  @media (hover: hover) { .ab-founder:hover .ab-mono { transform: rotate(-5deg); } }
   .ab-founder-copy { display: grid; gap: 10px; min-width: 0; }
-  .ab-founder-copy h3 { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(1.625rem, 1.2rem + 1.2vw, 2.375rem); letter-spacing: -.035em; line-height: 1.05; }
-  .ab-founder-copy .t-body { margin: 4px 0 0; color: var(--text-2); max-width: 56ch; line-height: 1.6; }
   .ab-role { font-size: .75rem; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; color: var(--signal-ink); }
+  .ab-founder-copy h3 { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(1.5rem, 1.2rem + 1vw, 2.125rem); letter-spacing: -.035em; line-height: 1.05; }
+  .ab-founder-copy p { margin: 4px 0 0; color: var(--text-2); line-height: 1.6; max-width: 58ch; }
   .ab-founder-copy .link { justify-self: start; margin-top: 6px; }
-  @media (max-width: 860px) { .ab-founders { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 1100px) { .ab-founders { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 520px) { .ab-founder { grid-template-columns: minmax(0, 1fr); } }
 
-  /* Expertise and industries */
-  .ab-skills-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: clamp(32px, 6vw, 112px); }
-  .ab-skills-grid > div { display: grid; gap: 18px; align-content: start; }
-  .ab-know { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 700; font-size: clamp(1.625rem, 1.1rem + 1.6vw, 2.75rem); letter-spacing: -.035em; line-height: 1.25; color: var(--text); text-wrap: pretty; }
-  .ab-know span { transition: color var(--d-ui) ease; }
-  .ab-know i { font-style: normal; font-weight: 400; color: var(--r-500); margin: 0 .12em; }
-  @media (hover: hover) { .ab-know:hover span { color: var(--text-3); } .ab-know span:hover { color: var(--text); } }
-  .ab-industries { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--text); }
-  .ab-industries li { display: grid; grid-template-columns: 40px 1fr; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); font-weight: 600; }
-  @media (max-width: 860px) { .ab-skills-grid { grid-template-columns: minmax(0, 1fr); } }
+  /* ---------- Expertise and industries ---------- */
+  .ab-drift { display: grid; gap: 6px; margin-top: clamp(28px, 4vw, 48px); }
+  .ab-skill { font-weight: 700; font-stretch: var(--display-stretch); font-size: clamp(1.75rem, 1.1rem + 2.4vw, 3.5rem); letter-spacing: -.035em; color: var(--text); padding: 4px 26px; }
+  .ab-drift .marquee:nth-child(2) .ab-skill { color: var(--text-3); }
+  .ab-industries { list-style: none; margin: clamp(32px, 4vw, 56px) 0 0; padding: 22px 0 0; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 12px 32px; }
+  .ab-industries li { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; color: var(--text-2); }
+  .ab-industries i { font-size: 22px; color: var(--signal-ink); }
 
-  /* Closing panel */
-  .ab-cta { padding: clamp(56px, 7vw, 112px) 0 clamp(72px, 9vw, 136px); }
+  /* ---------- Closing panel ---------- */
+  .ab-cta { padding: 0 0 clamp(72px, 9vw, 136px); }
   .ab-cta-panel { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(28px, 5vw, 80px); align-items: end; padding: clamp(32px, 5vw, 80px); border-radius: 36px; background: var(--r-500); color: #fff; overflow: hidden; }
   .ab-cta-title { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(2.5rem, 1.2rem + 4.4vw, 5.5rem); letter-spacing: -.045em; line-height: .98; }
-  .ab-cta-title .t-quiet { color: rgb(255 255 255 / .72); }
+  .ab-cta-title .t-quiet { color: rgb(255 255 255 / .75); }
   .ab-cta-side { display: grid; gap: 22px; }
-  .ab-cta-side p { margin: 0; font-size: var(--fs-lead); line-height: 1.5; color: rgb(255 255 255 / .9); max-width: 40ch; }
-  .ab-btn-light { background: #fff; color: var(--r-700); }
-  .ab-btn-line { background: transparent; color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .55); }
+  .ab-cta-side p { margin: 0; font-size: var(--fs-lead); line-height: 1.5; color: rgb(255 255 255 / .92); max-width: 40ch; }
+  .ab-btn-light { background: #fff; color: var(--r-600); }
+  .ab-btn-line { background: transparent; color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .6); }
   @media (hover: hover) { .ab-btn-line:hover { background: rgb(255 255 255 / .12); } }
   @media (max-width: 860px) { .ab-cta-panel { grid-template-columns: minmax(0, 1fr); border-radius: 26px; } }
 </style>
 
 <script>
-  import { ScrollTrigger, reduce } from '../scripts/motion';
+  import { gsap, ScrollTrigger, reduce } from '../scripts/motion';
 
-  /* Journey line fills with scroll; each milestone lights when the line reaches it */
-  const line = document.querySelector<HTMLElement>('[data-journey]');
-  if (line && !reduce) {
-    const steps = [...line.querySelectorAll<HTMLElement>('.ab-step')];
-    line.style.setProperty('--jp', '0');
-    ScrollTrigger.create({
-      trigger: line, start: 'top 75%', end: 'bottom 55%', scrub: true,
-      onUpdate: self => {
-        line.style.setProperty('--jp', self.progress.toFixed(4));
-        steps.forEach((s, i) => s.classList.toggle('is-lit', self.progress >= i / steps.length));
-      },
+  /* Chapters: on wide screens the track slides sideways while the section is pinned */
+  const chapters = document.querySelector<HTMLElement>('[data-chapters]');
+  const track = chapters?.querySelector<HTMLElement>('[data-track]');
+  const bar = chapters?.querySelector<HTMLElement>('[data-progress]');
+  if (chapters && track && !reduce) {
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 961px) and (min-height: 600px)', () => {
+      chapters.classList.add('is-pinned');
+      const distance = () => Math.max(0, track.scrollWidth - document.documentElement.clientWidth);
+      const tween = gsap.to(track, {
+        x: () => -distance(), ease: 'none',
+        scrollTrigger: {
+          trigger: chapters, start: 'top top', end: () => `+=${distance()}`, pin: true, scrub: 0.6, invalidateOnRefresh: true,
+          onUpdate: self => bar?.style.setProperty('--p', self.progress.toFixed(4)),
+        },
+      });
+      return () => { tween.scrollTrigger?.kill(); tween.kill(); gsap.set(track, { clearProps: 'transform' }); chapters.classList.remove('is-pinned'); };
     });
-  } else line?.querySelectorAll('.ab-step').forEach(s => s.classList.add('is-lit'));
+    document.fonts.ready.then(() => ScrollTrigger.refresh());
+  }
+
+  /* Values: pointing at or focusing a panel opens it */
+  const vals = [...document.querySelectorAll<HTMLElement>('[data-vals] .val')];
+  const open = (v: HTMLElement) => vals.forEach(x => x.classList.toggle('is-on', x === v));
+  vals.forEach(v => { v.addEventListener('pointerenter', () => open(v)); v.addEventListener('focus', () => open(v)); v.addEventListener('click', () => open(v)); });
 </script>

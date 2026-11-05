@@ -173,7 +173,7 @@ const passQs = plan.questions.filter((q: any) => q.pass);
   .dm .btn--signal { --_bg: var(--acc-ink); }
   @media (hover: hover) { .dm .btn--signal:hover { --_bg: color-mix(in oklab, var(--acc) 65%, black); } }
   .dm-media-in { position: relative; aspect-ratio: 16 / 10.5; overflow: hidden; border-radius: var(--r-inner); }
-  .dm-media-in > img, .dm-media-in > .rfh { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .dm-media-in > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   @media (max-width: 960px) { .dm-hero-grid { grid-template-columns: 1fr; } }
 
   /* Agenda */
@@ -216,7 +216,7 @@ const passQs = plan.questions.filter((q: any) => q.pass);
   /* The live request card */
   .pass { position: relative; overflow: clip; border-radius: 26px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-2); }
   .pass-media { position: relative; aspect-ratio: 16 / 9; margin: 8px 8px 0; border-radius: 19px; overflow: hidden; background: var(--bg-sunk); }
-  .pass-media > img, .pass-media > .rfh { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .pass-media > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .pass-main { padding: 20px 24px 22px; display: grid; gap: 14px; }
   .pass-product { font-family: var(--font-display); font-stretch: var(--display-stretch); font-size: clamp(1.75rem, 1.4rem + 1vw, 2.25rem); font-weight: 750; letter-spacing: -.035em; line-height: 1; }
   .pass-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; margin: 0; }

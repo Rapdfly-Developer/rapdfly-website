@@ -1,0 +1,224 @@
+---
+/* Rapdfly Business OS product visual, drawn in code in the real app's look
+   (deep navy, glass panels, peach accent). Sized in em off a font size tied
+   to the box width (cqw), so it is one picture at any size. Sample data. */
+interface Props { class?: string; [key: string]: unknown }
+const { class: cls, ...rest } = Astro.props;
+const nav = [
+  ['squares-four', 'Dashboard'], ['handshake', 'CRM'], ['kanban', 'Projects'], ['key', 'Licenses'],
+  ['globe-hemisphere-east', 'Client portal'], ['users-three', 'Team'], ['gear-six', 'Settings'],
+];
+const kpis = [
+  { icon: 'currency-inr', n: '₹48.2L', label: 'Open deals', note: '+12% this month', up: true },
+  { icon: 'kanban', n: '12', label: 'Active projects', note: '3 due this week' },
+  { icon: 'key', n: '7', label: 'Licenses renewing', note: 'In the next 30 days' },
+  { icon: 'chat-circle-dots', n: '3', label: 'Portal tickets', note: 'Open, none overdue' },
+];
+const pipeline = [
+  { stage: 'Lead', n: 4, deals: [{ who: 'Sunrise Textiles', v: '₹6.4L', fresh: true }, { who: 'Nandi Agro Foods', v: '₹3.1L' }] },
+  { stage: 'Qualified', n: 3, deals: [{ who: 'Kaveri Logistics', v: '₹9.8L' }, { who: 'Bluebell Clinics', v: '₹4.2L' }] },
+  { stage: 'Proposal', n: 2, deals: [{ who: 'Orion Steel', v: '₹14.5L' }, { who: 'Mysore Silk', v: '₹5.6L' }] },
+  { stage: 'Won', n: 5, deals: [{ who: 'Greenleaf Pharma', v: '₹7.9L', won: true }, { who: 'Deccan Motors', v: '₹11.2L', won: true }] },
+];
+const revenue = [42, 55, 49, 63, 71, 86];
+const months = ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'];
+const projects = [
+  { name: 'Kaveri ERP roll-out', who: 'Kaveri Logistics', p: 72 },
+  { name: 'Client portal, phase 2', who: 'Greenleaf Pharma', p: 45 },
+  { name: 'Zoho CRM migration', who: 'Nandi Agro Foods', p: 88 },
+  { name: 'Clinic booking app', who: 'Bluebell Clinics', p: 30 },
+];
+const licenses = [
+  { name: 'Microsoft 365, 40 seats', who: 'Orion Steel Works', due: '4 days', hot: true },
+  { name: 'AWS reserved capacity', who: 'Kaveri Logistics', due: '12 days' },
+  { name: 'Zoho One, 25 users', who: 'Bluebell Clinics', due: '26 days' },
+  { name: 'SSL certificates, 6 domains', who: 'Deccan Motors', due: '41 days' },
+];
+---
+<div class:list={['bos', cls]} role="img" aria-label="Rapdfly Business OS dashboard: deals, projects, license renewals and client tickets in one view" {...rest}>
+  <div class="bos-ui" aria-hidden="true">
+    <div class="bos-chrome">
+      <span class="bos-dots"><i></i><i></i><i></i></span>
+      <span class="bos-url"><i class="ph ph-lock-simple"></i>app.rapdfly.com/dashboard</span>
+    </div>
+
+    <div class="bos-app">
+      <aside class="bos-side">
+        <div class="bos-brand"><span class="bos-rf">RF</span><span><b>Business OS</b><small>Rapdfly</small></span></div>
+        <ul>{nav.map(([icon, label], i) => <li class:list={[{ on: i === 0 }]}><i class={`ph ph-${icon}`}></i>{label}</li>)}</ul>
+        <div class="bos-org"><i class="ph ph-buildings"></i><span><b>Rapdfly Technologies</b><small>Admin</small></span></div>
+      </aside>
+
+      <main class="bos-main">
+        <div class="bos-top">
+          <span class="bos-search"><i class="ph ph-magnifying-glass"></i>Search deals, projects, clients...<kbd>Ctrl K</kbd></span>
+          <i class="ph ph-bell bos-bell"><em></em></i>
+          <span class="bos-me"><span>MS</span><b>Meera S.</b></span>
+        </div>
+
+        <section class="bos-hello">
+          <div><b>Good morning, Meera</b><small>Here's your business at a glance, Tuesday 4 November</small></div>
+          <span class="bos-cta"><i class="ph ph-plus"></i>New deal</span>
+        </section>
+
+        <section class="bos-kpis">
+          {kpis.map(k => (
+            <div class="bos-kpi">
+              <span class="bos-ico"><i class={`ph ph-${k.icon}`}></i></span>
+              <small>{k.label}</small>
+              <b>{k.n}</b>
+              <span class:list={['bos-note', { up: k.up }]}>{k.up && <i class="ph ph-trend-up"></i>}{k.note}</span>
+            </div>
+          ))}
+        </section>
+
+        <section class="bos-grid">
+          <div class="bos-panel bos-pipe">
+            <div class="bos-h"><i class="ph ph-handshake"></i>Sales pipeline<span>₹48.2L open</span></div>
+            <div class="bos-cols">
+              {pipeline.map(c => (
+                <div class="bos-col">
+                  <div class="bos-stage">{c.stage}<span>{c.n}</span></div>
+                  {c.deals.map(d => (
+                    <div class:list={['bos-deal', { won: d.won }]}>
+                      <b>{d.who}</b>
+                      <span>{d.v}{d.fresh && <em class="bos-newdot">New</em>}{d.won && <i class="ph ph-check-circle"></i>}</span>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+            <div class="bos-rev">
+              <div class="bos-rev-head"><span><small>Won, last 6 months</small><b>₹1.84Cr</b></span><em><i class="ph ph-trend-up"></i>18% vs last half</em></div>
+              <div class="bos-rev-bars">{revenue.map((h, i) => <span style={`--h:${h}%`} class:list={[{ now: i === revenue.length - 1 }]}><small>{months[i]}</small></span>)}</div>
+            </div>
+          </div>
+
+          <div class="bos-stack">
+            <div class="bos-panel">
+              <div class="bos-h"><i class="ph ph-kanban"></i>Projects</div>
+              {projects.map(p => (
+                <div class="bos-proj">
+                  <div><b>{p.name}</b><small>{p.who}</small></div>
+                  <span class="bos-pct">{p.p}%</span>
+                  <span class="bos-bar"><i style={`--p:${p.p}%`}></i></span>
+                </div>
+              ))}
+            </div>
+            <div class="bos-panel">
+              <div class="bos-h"><i class="ph ph-key"></i>Renewals</div>
+              {licenses.map(l => (
+                <div class="bos-lic">
+                  <div><b>{l.name}</b><small>{l.who}</small></div>
+                  <span class:list={['bos-due', { hot: l.hot }]}>{l.due}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  /* Business OS colours, scoped to this visual */
+  .bos { --bg: #0A1222; --bg2: #0E1830; --ink: #EEF2FB; --mut: #8A96B0; --dim: #5E6A84;
+    --glass: rgba(255,255,255,.04); --glass2: rgba(255,255,255,.07); --edge: rgba(255,255,255,.08);
+    --peach: linear-gradient(135deg, #F5C8BC, #EAA999); --peach1: #F2BCAD; --peachink: #2E1813; --rf: #E81A1A;
+    --ok: #5FD3A2; --warn: #F2B84B;
+    container-type: inline-size; position: relative; width: 100%; height: 100%; overflow: hidden;
+    background: #070D19; color: var(--ink); }
+  .bos-ui { position: absolute; inset: 0; display: grid; grid-template-rows: auto 1fr; font-family: "Urbanist", var(--font-sans, "Open Sans Variable"), sans-serif; font-size: 1.28cqw; line-height: 1.3; }
+  .bos-ui i.ph { font-size: 1.15em; line-height: 1; }
+
+  /* Browser frame */
+  .bos-chrome { position: relative; display: flex; align-items: center; justify-content: center; height: 2.5em; background: #111A2C; border-bottom: 1px solid var(--edge); }
+  .bos-dots { position: absolute; left: 1em; display: flex; gap: .45em; }
+  .bos-dots i { width: .7em; height: .7em; border-radius: 50%; background: #3A4459; }
+  .bos-dots i:first-child { background: #F26B5B; } .bos-dots i:nth-child(2) { background: #F2B84B; } .bos-dots i:nth-child(3) { background: #5FD3A2; }
+  .bos-url { display: inline-flex; align-items: center; gap: .4em; padding: .3em 1.4em; border-radius: 2em; background: rgba(255,255,255,.06); color: var(--mut); font-size: .72em; }
+  .bos-url i { font-size: .95em !important; }
+
+  /* App shell */
+  .bos-app { display: grid; grid-template-columns: 19% 1fr; min-height: 0; background: radial-gradient(120% 90% at 50% 0%, var(--bg2), var(--bg) 70%); }
+
+  .bos-side { display: flex; flex-direction: column; gap: 1.1em; padding: 1.2em .9em; border-right: 1px solid var(--edge); background: rgba(255,255,255,.015); }
+  .bos-brand { display: flex; align-items: center; gap: .6em; }
+  .bos-rf { display: grid; place-items: center; width: 2.3em; height: 2.3em; border-radius: .55em; background: var(--rf); color: #fff; font-weight: 800; font-size: .88em; letter-spacing: -.04em; box-shadow: 0 .3em .9em rgba(217,42,35,.35); }
+  .bos-brand b { display: block; font-size: .95em; font-weight: 700; }
+  .bos-brand small { display: block; font-size: .64em; color: var(--mut); }
+  .bos-side ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .2em; }
+  .bos-side li { display: flex; align-items: center; gap: .6em; padding: .55em .65em; border-radius: .6em; font-size: .82em; color: var(--mut); }
+  .bos-side li.on { background: var(--glass2); color: var(--ink); font-weight: 700; box-shadow: inset 0 0 0 1px var(--edge); }
+  .bos-side li.on i { color: var(--peach1); }
+  .bos-org { margin-top: auto; display: flex; align-items: center; gap: .55em; padding: .6em; border-radius: .7em; background: var(--glass); border: 1px solid var(--edge); }
+  .bos-org > i { color: var(--mut); }
+  .bos-org b { display: block; font-size: .7em; font-weight: 700; white-space: nowrap; }
+  .bos-org small { display: block; font-size: .6em; color: var(--mut); }
+
+  .bos-main { display: grid; grid-template-rows: auto auto auto 1fr; gap: .9em; padding: .9em 1.2em 1.1em; min-width: 0; min-height: 0; }
+  .bos-top { display: flex; align-items: center; gap: .9em; }
+  .bos-search { flex: 1; display: flex; align-items: center; gap: .5em; padding: .5em .8em; border-radius: .7em; background: var(--glass); border: 1px solid var(--edge); color: var(--dim); font-size: .76em; }
+  .bos-search kbd { margin-left: auto; padding: .1em .45em; border-radius: .35em; border: 1px solid var(--edge); font: inherit; font-size: .85em; color: var(--mut); }
+  .bos-bell { position: relative; color: var(--mut); }
+  .bos-bell em { position: absolute; top: -.1em; right: -.1em; width: .45em; height: .45em; border-radius: 50%; background: var(--peach1); }
+  .bos-me { display: flex; align-items: center; gap: .45em; }
+  .bos-me span { display: grid; place-items: center; width: 2em; height: 2em; border-radius: 50%; background: var(--peach); color: var(--peachink); font-size: .72em; font-weight: 800; }
+  .bos-me b { font-size: .8em; font-weight: 600; }
+
+  .bos-hello { display: flex; align-items: center; gap: 1em; }
+  .bos-hello b { display: block; font-size: 1.5em; font-weight: 700; letter-spacing: -.02em; }
+  .bos-hello small { display: block; margin-top: .15em; color: var(--mut); font-size: .74em; }
+  .bos-cta { margin-left: auto; display: inline-flex; align-items: center; gap: .4em; padding: .65em 1.1em; border-radius: 2em; background: var(--peach); color: var(--peachink); font-size: .78em; font-weight: 700; white-space: nowrap; box-shadow: 0 .5em 1.4em rgba(234,169,153,.22); }
+
+  .bos-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: .7em; }
+  .bos-kpi { display: grid; gap: .2em; padding: .8em .9em; border-radius: .9em; background: var(--glass); border: 1px solid var(--edge); }
+  .bos-ico { display: grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: .55em; margin-bottom: .25em; background: rgba(242,188,173,.12); color: var(--peach1); }
+  .bos-kpi small { font-size: .68em; color: var(--mut); font-weight: 600; }
+  .bos-kpi b { font-size: 1.5em; font-weight: 700; letter-spacing: -.02em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .bos-note { display: flex; align-items: center; gap: .3em; font-size: .62em; color: var(--dim); }
+  .bos-note.up { color: var(--ok); }
+
+  .bos-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: .8em; min-height: 0; }
+  .bos-panel { border-radius: .9em; background: var(--glass); border: 1px solid var(--edge); overflow: hidden; }
+  .bos-h { display: flex; align-items: center; gap: .45em; padding: .65em .8em; font-size: .8em; font-weight: 700; }
+  .bos-h i { color: var(--peach1); }
+  .bos-h span { margin-left: auto; padding: .12em .6em; border-radius: 1em; background: var(--glass2); color: var(--mut); font-size: .82em; font-weight: 600; }
+
+  .bos-pipe { display: grid; grid-template-rows: auto auto 1fr; }
+  .bos-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5em; padding: 0 .7em .7em; align-items: start; }
+  .bos-col { display: flex; flex-direction: column; gap: .4em; padding: .45em; border-radius: .7em; background: rgba(255,255,255,.025); }
+  .bos-stage { display: flex; align-items: center; justify-content: space-between; padding: .1em .2em .25em; font-size: .62em; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--mut); }
+  .bos-stage span { letter-spacing: 0; color: var(--dim); }
+  .bos-deal { display: grid; gap: .25em; padding: .55em .6em; border-radius: .55em; background: #131D33; border: 1px solid var(--edge); box-shadow: 0 .2em .6em rgba(0,0,0,.25); }
+  .bos-deal b { font-size: .68em; font-weight: 700; line-height: 1.2; }
+  .bos-deal span { display: flex; align-items: center; gap: .4em; font-size: .64em; color: var(--mut); font-variant-numeric: tabular-nums; }
+  .bos-deal.won { border-color: rgba(95,211,162,.25); }
+  .bos-deal.won span i { margin-left: auto; color: var(--ok); }
+  .bos-newdot { margin-left: auto; display: inline-flex; align-items: center; gap: .3em; font-style: normal; font-weight: 700; font-size: .9em; color: var(--peach1); }
+  .bos-newdot::before { content: ""; width: .55em; height: .55em; border-radius: 50%; background: var(--peach1); animation: bos-pulse 1.8s ease-out infinite; }
+  @keyframes bos-pulse { 0% { box-shadow: 0 0 0 0 rgba(242,188,173,.55); } 70%, 100% { box-shadow: 0 0 0 .5em rgba(242,188,173,0); } }
+
+  .bos-rev { display: grid; grid-template-rows: auto 1fr; gap: .5em; margin: 0 .7em .7em; padding: .7em .8em .5em; border-radius: .7em; background: rgba(255,255,255,.025); min-height: 0; }
+  .bos-rev-head { display: flex; align-items: flex-end; justify-content: space-between; }
+  .bos-rev-head small { display: block; font-size: .6em; color: var(--mut); font-weight: 600; }
+  .bos-rev-head b { display: block; font-size: 1.15em; font-weight: 700; letter-spacing: -.02em; }
+  .bos-rev-head em { display: inline-flex; align-items: center; gap: .3em; font-style: normal; font-size: .6em; font-weight: 700; color: var(--ok); }
+  .bos-rev-bars { display: flex; align-items: flex-end; justify-content: space-around; gap: .7em; min-height: 3.2em; padding-bottom: 1.1em; }
+  .bos-rev-bars span { position: relative; flex: 0 1 2.4em; height: var(--h); border-radius: .35em .35em .12em .12em; background: rgba(242,188,173,.16); }
+  .bos-rev-bars span.now { background: var(--peach); }
+  .bos-rev-bars small { position: absolute; left: 0; right: 0; bottom: -1.9em; text-align: center; font-size: .55em; color: var(--dim); }
+  .bos-stack { display: grid; grid-template-rows: auto 1fr; gap: .8em; min-height: 0; }
+  .bos-proj { display: grid; grid-template-columns: 1fr auto; gap: .35em .6em; align-items: center; padding: .45em .8em; border-top: 1px solid var(--edge); }
+  .bos-proj b, .bos-lic b { display: block; font-size: .68em; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bos-proj small, .bos-lic small { display: block; font-size: .58em; color: var(--mut); }
+  .bos-pct { font-size: .64em; font-weight: 700; color: var(--mut); font-variant-numeric: tabular-nums; }
+  .bos-bar { grid-column: 1 / -1; height: .32em; border-radius: 1em; background: rgba(255,255,255,.07); overflow: hidden; }
+  .bos-bar i { display: block; width: var(--p); height: 100%; border-radius: inherit; background: var(--peach); }
+  .bos-lic { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .6em; align-items: center; padding: .45em .8em; border-top: 1px solid var(--edge); }
+  .bos-due { padding: .25em .6em; border-radius: 1em; background: var(--glass2); color: var(--mut); font-size: .6em; font-weight: 700; white-space: nowrap; }
+  .bos-due.hot { background: rgba(242,184,75,.14); color: var(--warn); }
+
+  @media (prefers-reduced-motion: reduce) { .bos-newdot::before { animation: none; } }
+</style>

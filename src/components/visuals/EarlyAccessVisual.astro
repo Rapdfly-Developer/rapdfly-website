@@ -1,0 +1,78 @@
+---
+/* Early access visual, drawn in code: a few product cards still being built,
+   stacked behind the RF mark. Sized in em off a cqw font size. */
+interface Props { class?: string; [key: string]: unknown }
+const { class: cls, ...rest } = Astro.props;
+---
+<div class:list={['eav', cls]} role="img" aria-label="Products Rapdfly is building, shown as cards marked coming soon" {...rest}>
+  <div class="eav-ui" aria-hidden="true">
+    <div class="eav-card eav-back2">
+      <div class="eav-row"><span class="eav-ico"><i class="ph ph-cpu"></i></span><span class="eav-lines"><i style="width:52%"></i><i style="width:34%"></i></span></div>
+      <div class="eav-blocks"><i></i><i></i></div>
+    </div>
+    <div class="eav-card eav-back1">
+      <div class="eav-row"><span class="eav-ico"><i class="ph ph-chart-line-up"></i></span><span class="eav-lines"><i style="width:60%"></i><i style="width:40%"></i></span><span class="eav-lock"><i class="ph ph-lock-simple"></i></span></div>
+      <div class="eav-spark"><svg viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="0,24 14,20 28,22 42,14 56,16 70,9 84,11 100,4" /></svg></div>
+    </div>
+    <div class="eav-card eav-front">
+      <div class="eav-row">
+        <span class="eav-mark">RF</span>
+        <span class="eav-name"><b>Next from Rapdfly</b><small>In private pilot</small></span>
+        <span class="eav-chip"><i></i>Coming soon</span>
+      </div>
+      <div class="eav-lines eav-lines--big"><i style="width:88%"></i><i style="width:72%"></i><i style="width:46%"></i></div>
+      <div class="eav-steps">
+        <span class="done"><i class="ph ph-check"></i>Built</span>
+        <span class="done"><i class="ph ph-check"></i>Piloting</span>
+        <span><i class="ph ph-hourglass-medium"></i>Early access</span>
+        <span><i class="ph ph-rocket-launch"></i>Launch</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  .eav { --red: #E81A1A; --ink: #13161a; --mut: #7d8590; --line: #e7e9ec; --card: #fff; --skel: #eef0f2;
+    container-type: inline-size; position: relative; width: 100%; height: 100%; overflow: hidden;
+    background: radial-gradient(60% 70% at 70% 30%, rgba(217, 42, 35, .14), transparent 70%), linear-gradient(160deg, #fbfbfc, #eceef1); color: var(--ink); }
+  [data-theme="dark"] .eav { --ink: #eef0f2; --mut: #a9b0b9; --line: #2e343c; --card: #1d2127; --skel: #2a3038;
+    background: radial-gradient(60% 70% at 70% 30%, rgba(217, 42, 35, .2), transparent 70%), linear-gradient(160deg, #181b20, #0e1013); }
+  .eav-ui { position: absolute; inset: 0; font-family: var(--font-sans); font-size: 1.5cqw; line-height: 1.3; }
+  .eav-ui i.ph { font-size: 1.1em; line-height: 1; }
+
+  .eav-card { position: absolute; left: 50%; width: 58%; display: grid; gap: 1em; padding: 1.3em 1.4em; border-radius: 1.2em; background: var(--card); border: 1px solid var(--line);
+    box-shadow: 0 1.4em 3em -1em rgba(19, 22, 26, .25); }
+  .eav-back2 { top: 21%; transform: translateX(-62%) rotate(-7deg); opacity: .55; filter: blur(.06em); }
+  .eav-back1 { top: 28%; transform: translateX(-38%) rotate(5deg); opacity: .8; }
+  .eav-front { top: 41%; transform: translateX(-50%); }
+
+  .eav-row { display: flex; align-items: center; gap: .8em; }
+  .eav-ico { display: grid; place-items: center; width: 2.4em; height: 2.4em; border-radius: .7em; background: var(--skel); color: var(--mut); flex: none; }
+  .eav-lines { flex: 1; display: grid; gap: .45em; }
+  .eav-lines i { display: block; height: .55em; border-radius: 1em; background: var(--skel); }
+  .eav-lines--big i { height: .7em; }
+  .eav-lock { display: grid; place-items: center; width: 2em; height: 2em; border-radius: 50%; background: var(--skel); color: var(--mut); }
+  .eav-blocks { display: grid; grid-template-columns: 1fr 1fr; gap: .6em; }
+  .eav-blocks i { display: block; height: 3em; border-radius: .7em; background: var(--skel); }
+  .eav-spark svg { width: 100%; height: 3em; display: block; }
+  .eav-spark polyline { fill: none; stroke: var(--mut); stroke-width: 1.6; vector-effect: non-scaling-stroke; opacity: .6; }
+
+  .eav-mark { display: grid; place-items: center; width: 2.7em; height: 2.7em; border-radius: .7em; background: var(--red); color: #fff; font-weight: 800; letter-spacing: -.04em; flex: none; box-shadow: 0 .5em 1.2em -.4em rgba(217, 42, 35, .6); }
+  .eav-name { flex: 1; min-width: 0; }
+  .eav-name b { display: block; font-size: 1.1em; letter-spacing: -.02em; }
+  .eav-name small { display: block; font-size: .72em; color: var(--mut); }
+  .eav-chip { display: inline-flex; align-items: center; gap: .4em; padding: .35em .75em; border-radius: 1em; background: rgba(217, 42, 35, .1); color: var(--red); font-size: .72em; font-weight: 750; white-space: nowrap; }
+  .eav-chip i { width: .5em; height: .5em; border-radius: 50%; background: var(--red); }
+
+  .eav-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: .4em; padding-top: .9em; border-top: 1px solid var(--line); }
+  .eav-steps span { display: flex; align-items: center; gap: .3em; font-size: .66em; font-weight: 650; color: var(--mut); white-space: nowrap; }
+  .eav-steps span.done { color: var(--ink); }
+  .eav-steps span.done i { color: var(--red); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .eav-chip i { animation: eav-pulse 1.8s ease-in-out infinite; }
+    .eav-front { animation: eav-float 6s ease-in-out infinite; }
+  }
+  @keyframes eav-pulse { 50% { opacity: .3; } }
+  @keyframes eav-float { 50% { transform: translateX(-50%) translateY(-.35em); } }
+</style>

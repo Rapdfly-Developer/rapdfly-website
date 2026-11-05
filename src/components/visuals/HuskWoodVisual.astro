@@ -1,0 +1,187 @@
+---
+/* Husk Wood Platform product visual, drawn in code: the plant dashboard for
+   one press line, in an app window. Sized in em off a cqw font size, so it is
+   one picture at any width. Numbers are sample data. */
+interface Props { class?: string; [key: string]: unknown }
+const { class: cls, ...rest } = Astro.props;
+const sensors = [
+  { icon: 'thermometer-simple', label: 'Press temperature', n: '182', unit: '°C', note: 'Target 180 ± 4', pts: '0,22 10,20 20,23 30,18 40,19 50,14 60,16 70,12 80,13 90,10 100,11', ok: true },
+  { icon: 'drop', label: 'Moisture', n: '8.4', unit: '%', note: 'Below 10% limit', pts: '0,8 10,10 20,9 30,12 40,13 50,15 60,14 70,17 80,18 90,17 100,19', ok: true },
+  { icon: 'gauge', label: 'Pressure', n: '3.1', unit: 'MPa', note: 'Holding', pts: '0,16 10,15 20,16 30,14 40,15 50,15 60,14 70,15 80,14 90,15 100,14', ok: true },
+];
+const stages = [
+  { icon: 'grains', name: 'Husk intake', meta: '4.2 t/h' },
+  { icon: 'sun', name: 'Drying', meta: '8.4 % moist.' },
+  { icon: 'arrows-clockwise', name: 'Mixing', meta: 'Binder 6 %' },
+  { icon: 'stack', name: 'Hot press', meta: '182 °C', on: true },
+  { icon: 'squares-four', name: 'Board', meta: '1,240 today' },
+];
+const checks = ['Density 680 kg/m³', 'Thickness 18.0 mm ± 0.2', 'Surface: no voids'];
+---
+<div class:list={['hwp', cls]} role="img" aria-label="Husk Wood Platform plant dashboard: live press sensors, the husk-to-board line with the hot press active, AI quality control at Grade A and 85% of waste utilised" {...rest}>
+  <div class="hwp-ui" aria-hidden="true">
+    <div class="hwp-chrome">
+      <span class="hwp-dots"><i></i><i></i><i></i></span>
+      <span class="hwp-title"><i class="ph ph-plant"></i>Husk Wood Platform</span>
+      <span class="hwp-live"><i></i>Live</span>
+    </div>
+
+    <div class="hwp-body">
+      <header class="hwp-head">
+        <div><small>Mysuru plant</small><b>Line 2 · Board press</b></div>
+        <span class="hwp-chip"><i class="ph ph-clock"></i>Shift B · 14:20</span>
+        <span class="hwp-chip hwp-chip--ok"><i class="ph ph-check-circle"></i>All sensors normal</span>
+      </header>
+
+      <section class="hwp-sensors">
+        {sensors.map(s => (
+          <div class="hwp-sensor">
+            <span class="hwp-s-top"><i class={`ph ph-${s.icon}`}></i>{s.label}</span>
+            <b>{s.n}<small>{s.unit}</small></b>
+            <svg viewBox="0 0 100 26" preserveAspectRatio="none"><polyline points={s.pts} /></svg>
+            <span class="hwp-note">{s.note}</span>
+          </div>
+        ))}
+      </section>
+
+      <section class="hwp-flow">
+        {stages.map((st, i) => (
+          <>
+            <div class:list={['hwp-stage', { on: st.on, done: i < 3 }]}>
+              <span class="hwp-st-ico"><i class={`ph ph-${st.icon}`}></i></span>
+              <b>{st.name}</b><small>{st.meta}</small>
+            </div>
+            {i < stages.length - 1 && <span class:list={['hwp-link', { done: i < 3 }]}></span>}
+          </>
+        ))}
+      </section>
+
+      <section class="hwp-low">
+        <div class="hwp-qc">
+          <div class="hwp-h"><i class="ph ph-sparkle"></i>AI quality control</div>
+          <div class="hwp-qc-main">
+            <span class="hwp-grade">A</span>
+            <div><small>Batch #2418</small><b>98.6% pass</b><span>412 of 418 boards</span></div>
+          </div>
+          <div class="hwp-batches">{[96, 98, 97, 99, 95, 98, 97, 99].map((h, i) => <span style={`--h:${(h - 90) * 10}%`} class:list={[{ now: i === 7 }]}></span>)}</div>
+          <ul>{checks.map(c => <li><i class="ph ph-check"></i>{c}</li>)}</ul>
+        </div>
+
+        <div class="hwp-gauge">
+          <div class="hwp-h"><i class="ph ph-recycle"></i>Waste utilised</div>
+          <div class="hwp-dial"><svg viewBox="0 0 120 70">
+            <path d="M12 62 A48 48 0 0 1 108 62" class="hwp-g-track" />
+            <path d="M12 62 A48 48 0 0 1 108 62" class="hwp-g-fill" pathLength="100" />
+          </svg>
+          <b>85<small>%</small></b></div>
+          <span>Zero to landfill this week</span>
+        </div>
+
+        <div class="hwp-board">
+          <div class="hwp-h"><i class="ph ph-cube"></i>Board sample</div>
+          <div class="hwp-slab"><span class="hwp-face"></span><span class="hwp-edge"></span></div>
+          <span class="hwp-spec">18 mm · 680 kg/m³ · Grade A</span>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  .hwp { --b9: #2b1d10; --b8: #3d2a17; --b7: #5c3f22; --b6: #8a5a2b; --b5: #a8743d; --b2: #ead9c2; --b1: #f4ebdd; --b0: #fbf8f3;
+    --ink: #24190f; --mut: #7d6e5f; --line: #ebe1d3; --ok: #3f8f5a; --ok1: #e3f2e7;
+    container-type: inline-size; position: relative; width: 100%; height: 100%; overflow: hidden;
+    background: radial-gradient(120% 90% at 20% 0%, #f3e6d2, #e3cfb2); color: var(--ink); }
+  [data-theme="dark"] .hwp { background: radial-gradient(120% 90% at 20% 0%, #3a2918, #1a120a); }
+  .hwp-ui { position: absolute; inset: 4.5% 4% 0; display: grid; grid-template-rows: auto 1fr; border-radius: 1.1em 1.1em 0 0; overflow: hidden;
+    background: var(--b0); box-shadow: 0 1.2em 3em rgba(60, 35, 10, .28), 0 0 0 1px rgba(60, 35, 10, .08);
+    font-family: var(--font-sans); font-size: 1.52cqw; line-height: 1.3; }
+  .hwp-ui i.ph { font-size: 1.15em; line-height: 1; }
+
+  .hwp-chrome { display: flex; align-items: center; gap: .9em; padding: .6em .9em; background: var(--b1); border-bottom: 1px solid var(--line); }
+  .hwp-dots { display: flex; gap: .35em; }
+  .hwp-dots i { width: .62em; height: .62em; border-radius: 50%; background: #d9c7ae; }
+  .hwp-dots i:first-child { background: #e07a5f; } .hwp-dots i:nth-child(2) { background: #e9b949; } .hwp-dots i:nth-child(3) { background: #6fb37f; }
+  .hwp-title { flex: 1; display: flex; align-items: center; justify-content: center; gap: .4em; font-size: .78em; font-weight: 700; color: var(--b7); }
+  .hwp-live { display: inline-flex; align-items: center; gap: .35em; padding: .2em .6em; border-radius: 1em; background: var(--ok1); color: var(--ok); font-size: .66em; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  .hwp-live i { width: .5em; height: .5em; border-radius: 50%; background: var(--ok); }
+
+  .hwp-body { display: grid; grid-template-rows: auto auto auto 1fr; gap: .85em; padding: 1em 1.2em 1.2em; min-height: 0; }
+  .hwp-head { display: flex; align-items: center; gap: .6em; }
+  .hwp-head > div { margin-right: auto; }
+  .hwp-head small { display: block; font-size: .66em; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--mut); }
+  .hwp-head b { display: block; font-size: 1.35em; letter-spacing: -.02em; }
+  .hwp-chip { display: inline-flex; align-items: center; gap: .35em; padding: .4em .7em; border-radius: .6em; border: 1px solid var(--line); background: #fff; font-size: .7em; font-weight: 600; color: var(--b7); white-space: nowrap; }
+  .hwp-chip--ok { color: var(--ok); background: var(--ok1); border-color: transparent; }
+
+  .hwp-sensors { display: grid; grid-template-columns: repeat(3, 1fr); gap: .7em; }
+  .hwp-sensor { display: grid; gap: .2em; padding: .75em .85em .65em; border-radius: .8em; background: #fff; border: 1px solid var(--line); }
+  .hwp-s-top { display: flex; align-items: center; gap: .4em; font-size: .7em; font-weight: 700; color: var(--mut); }
+  .hwp-s-top i { color: var(--b6); }
+  .hwp-sensor b { font-size: 1.75em; letter-spacing: -.03em; line-height: 1.05; }
+  .hwp-sensor b small { font-size: .5em; font-weight: 650; color: var(--mut); margin-left: .2em; letter-spacing: 0; }
+  .hwp-sensor svg { width: 100%; height: 1.7em; display: block; }
+  .hwp-sensor polyline { fill: none; stroke: var(--b6); stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  .hwp-note { font-size: .6em; color: var(--ok); font-weight: 650; }
+
+  .hwp-flow { display: flex; align-items: center; gap: .4em; padding: .75em .9em; border-radius: .8em; background: var(--b1); }
+  .hwp-stage { display: grid; justify-items: center; gap: .15em; min-width: 0; flex: none; width: 5.6em; text-align: center; }
+  .hwp-st-ico { display: grid; place-items: center; width: 2.2em; height: 2.2em; border-radius: .65em; background: #fff; border: 1px solid var(--line); color: var(--mut); margin-bottom: .2em; }
+  .hwp-stage.done .hwp-st-ico { color: var(--b6); }
+  .hwp-stage.on .hwp-st-ico { position: relative; background: var(--b6); color: #fff; border-color: transparent; }
+  .hwp-stage.on .hwp-st-ico::after { content: ""; position: absolute; inset: -.3em; border-radius: .85em; border: .12em solid var(--b5); opacity: .5; }
+  .hwp-stage b { font-size: .7em; white-space: nowrap; }
+  .hwp-stage small { font-size: .58em; color: var(--mut); white-space: nowrap; }
+  .hwp-link { flex: 1; height: .14em; border-radius: 1em; background: var(--b2); margin-bottom: 1.6em; }
+  .hwp-link.done { background: var(--b5); }
+
+  .hwp-low { display: grid; grid-template-columns: 1.25fr .85fr 1fr; gap: .7em; min-height: 0; }
+  .hwp-qc, .hwp-gauge, .hwp-board { display: grid; align-content: space-between; gap: .5em; padding: .75em .85em; border-radius: .8em; background: #fff; border: 1px solid var(--line); min-width: 0; }
+  .hwp-h { display: flex; align-items: center; gap: .4em; font-size: .74em; font-weight: 700; }
+  .hwp-h i { color: var(--b6); }
+  .hwp-qc-main { display: flex; align-items: center; gap: .7em; }
+  .hwp-qc-main .hwp-grade { display: grid; place-items: center; flex: none; width: 2em; height: 2em; border-radius: .5em; background: var(--ok); color: #fff; font-size: 1.3em; font-weight: 800; line-height: 1; }
+  .hwp-batches { display: flex; align-items: flex-end; gap: .3em; height: 2.4em; }
+  .hwp-batches span { flex: 1; height: var(--h); border-radius: .2em .2em .08em .08em; background: var(--b2); }
+  .hwp-batches span.now { background: var(--ok); }
+  .hwp-qc-main small { display: block; font-size: .62em; color: var(--mut); font-weight: 700; }
+  .hwp-qc-main b { display: block; font-size: 1.2em; letter-spacing: -.02em; }
+  .hwp-qc-main span { display: block; font-size: .6em; color: var(--mut); }
+  .hwp-qc ul { list-style: none; margin: 0; padding: .55em 0 0; border-top: 1px solid var(--line); display: grid; gap: .25em; }
+  .hwp-qc li { display: flex; align-items: center; gap: .35em; font-size: .66em; color: #4f4234; white-space: nowrap; }
+  .hwp-qc li i { color: var(--ok); }
+
+  .hwp-gauge { justify-items: center; text-align: center; }
+  .hwp-gauge .hwp-h { justify-self: start; }
+  .hwp-dial { position: relative; width: 82%; }
+  .hwp-dial svg { width: 100%; display: block; }
+  .hwp-dial b { position: absolute; left: 0; right: 0; bottom: 0; }
+  .hwp-g-track, .hwp-g-fill { fill: none; stroke-width: 10; stroke-linecap: round; }
+  .hwp-g-track { stroke: var(--b1); }
+  .hwp-g-fill { stroke: var(--b6); stroke-dasharray: 85 100; }
+  .hwp-gauge b { font-size: 1.6em; letter-spacing: -.03em; line-height: 1; }
+  .hwp-gauge b small { font-size: .55em; color: var(--mut); }
+  .hwp-gauge > span { font-size: .58em; color: var(--mut); }
+
+  /* The board: a pressed slab with a fibre-flecked face and a layered edge */
+  .hwp-slab { position: relative; height: 100%; min-height: 3.6em; margin: .1em .2em 0; perspective: 20em; }
+  .hwp-board { grid-template-rows: auto 1fr auto; }
+  .hwp-face { position: absolute; inset: 0 0 .9em; border-radius: .3em; transform: rotateX(38deg); transform-origin: bottom;
+    background:
+      repeating-linear-gradient(105deg, rgba(90, 55, 20, .16) 0 .08em, transparent .08em .45em),
+      repeating-linear-gradient(15deg, rgba(255, 240, 210, .35) 0 .05em, transparent .05em .32em),
+      radial-gradient(circle at 30% 40%, rgba(110, 70, 30, .25) 0 .12em, transparent .14em) 0 0 / 1.1em .9em,
+      linear-gradient(135deg, #d9b98a, #c39a63 60%, #b48852);
+    box-shadow: inset 0 0 0 1px rgba(80, 50, 20, .15); }
+  .hwp-edge { position: absolute; left: 0; right: 0; bottom: 0; height: .95em; border-radius: 0 0 .25em .25em;
+    background: repeating-linear-gradient(0deg, #9d7445 0 .12em, #b88a55 .12em .24em, #a67b4a .24em .3em);
+    box-shadow: 0 .5em .8em -.3em rgba(60, 35, 10, .45); }
+  .hwp-spec { font-size: .6em; color: var(--mut); font-weight: 650; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hwp-live i { animation: hwp-pulse 1.8s ease-in-out infinite; }
+    .hwp-stage.on .hwp-st-ico::after { animation: hwp-ring 2.2s ease-out infinite; }
+  }
+  @keyframes hwp-pulse { 50% { opacity: .3; } }
+  @keyframes hwp-ring { 0% { transform: scale(.9); opacity: .7; } 100% { transform: scale(1.25); opacity: 0; } }
+</style>

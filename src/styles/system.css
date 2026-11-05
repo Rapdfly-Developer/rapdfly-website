@@ -26,16 +26,16 @@
   --n-950: #0B0D10;
 
   /* Signal red: the RF square. The only accent on any page. */
-  --r-50:  #FFF1F0;
-  --r-100: #FFDFDC;
-  --r-200: #FFBDB7;
-  --r-300: #FF8D83;
-  --r-400: #F75A4E;
-  --r-500: #D92A23;   /* brand. 4.9:1 with white text */
-  --r-600: #BB201A;
-  --r-700: #961913;
-  --r-800: #6E1410;
-  --r-900: #420C0A;
+  --r-50:  #FFF0F0;
+  --r-100: #FFDCDC;
+  --r-200: #FFB5B5;
+  --r-300: #FF7F7F;
+  --r-400: #FF1A1A;
+  --r-500: #E81A1A;   /* brand fill: the logo red (#FF1A1A), deepened just enough for 4.6:1 with white text */
+  --r-600: #D41616;
+  --r-700: #AE1212;
+  --r-800: #7C0E0E;
+  --r-900: #470808;
 
   /* Functional, used only for real state */
   --ok-500:   #178A5C;
@@ -123,7 +123,7 @@
   --text:      #ECEEF1;
   --text-2:    #A3AAB4;
   --text-3:    #8A929D;
-  --signal-ink:#FF6A5F;
+  --signal-ink:#FF4D4D;
   --signal-wash: color-mix(in oklab, var(--r-400) 12%, transparent);
   --invert-bg: var(--n-25);
   --invert-text: var(--n-900);
@@ -495,3 +495,15 @@ p { margin: 0; text-wrap: pretty; }
 .icon-btn { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line); background: transparent; color: var(--text); cursor: pointer; font-size: 18px; transition: transform var(--d-press) var(--ease-out), border-color var(--d-ui) ease; }
 .icon-btn:active { transform: scale(.94); }
 @media (hover: hover) { .icon-btn:hover { border-color: var(--text-3); } }
+
+/* --------------------------------------------------------------------------
+   Product visuals (ProductMedia): every product is drawn in code.
+   A screen sits on a stage tinted with its product colour and is fitted to
+   the stage in both directions, so it never stretches or crops.
+   -------------------------------------------------------------------------- */
+.pv-stage, .pv--scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pv-stage { display: grid; place-items: center; overflow: hidden; container-type: size; background: radial-gradient(120% 110% at 20% 10%, color-mix(in oklab, var(--acc) 10%, var(--n-0)), color-mix(in oklab, var(--acc) 26%, var(--n-25)) 75%); }
+[data-theme="dark"] .pv-stage { background: radial-gradient(120% 110% at 20% 10%, color-mix(in oklab, var(--acc) 30%, var(--n-900)), color-mix(in oklab, var(--acc) 12%, var(--n-950)) 75%); }
+.pv-stage::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(color-mix(in oklab, var(--acc) 22%, transparent) 1px, transparent 1.2px); background-size: 22px 22px; -webkit-mask-image: radial-gradient(80% 70% at 50% 50%, #000, transparent); mask-image: radial-gradient(80% 70% at 50% 50%, #000, transparent); opacity: .7; pointer-events: none; }
+.pv-glow { position: absolute; left: 50%; top: 58%; width: 70%; height: 50%; translate: -50% -50%; border-radius: 50%; background: color-mix(in oklab, var(--acc) 35%, transparent); filter: blur(60px); opacity: .55; pointer-events: none; }
+.pv-stage > .pv--screen { position: relative; width: min(86cqw, 80cqh * 1.5238); height: auto; aspect-ratio: 16 / 10.5; border-radius: clamp(8px, 1.6cqw, 16px); overflow: hidden; box-shadow: 0 1px 0 rgb(255 255 255 / .5) inset, 0 2px 6px color-mix(in oklab, var(--acc) 18%, transparent), 0 34px 70px -28px color-mix(in oklab, var(--acc) 70%, black); }

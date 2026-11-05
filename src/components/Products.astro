@@ -1,5 +1,4 @@
 ---
-import { Image } from 'astro:assets';
 import ProductMedia from './ProductMedia.astro';
 import { products } from '../data/products';
 ---
@@ -15,7 +14,7 @@ import { products } from '../data/products';
       {products.map((p, i) => (
         <div class="stack-item" style={`--si:${i}`}>
           <article class="pcard spot" data-stack-card>
-            <div class:list={['pcard-media', { 'is-visual': p.visual }]}>{p.visual ? <ProductMedia visual={p.visual} /> : <ProductMedia image={p.image} alt={p.alt} widths={[640, 960, 1280]} sizes="(max-width: 860px) 100vw, 56vw" data-parallax />}</div>
+            <div class="pcard-media"><ProductMedia image={p.image} visual={p.visual} alt={p.alt} widths={[640, 960, 1280]} sizes="(max-width: 860px) 100vw, 56vw" /></div>
             <div class="pcard-body">
               <div class="pcard-top"><span class="chip"><i class={`ph ph-${p.icon}`}></i>{p.type}</span>{p.live && <span class="chip chip--live">Live</span>}</div>
               <h3>{p.name}</h3>
@@ -28,7 +27,7 @@ import { products } from '../data/products';
               {p.specs && <div class="specs">{p.specs.map(s => <span class="chip">{s}</span>)}</div>}
               {p.uses && (
                 <div class="uses">
-                  {p.uses.map(u => <figure><Image src={u.image} alt={`${p.name} at ${u.label.toLowerCase()}`} width={240} /><figcaption>{u.label}</figcaption></figure>)}
+                  {p.uses.map(u => <span class="use"><i class={`ph-light ph-${u.icon}`} aria-hidden="true"></i>{u.label}</span>)}
                 </div>
               )}
               {p.features && <ul class="feat">{p.features.map(f => <li><i class="ph ph-check"></i>{f}</li>)}</ul>}
