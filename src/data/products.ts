@@ -32,7 +32,9 @@ export interface Product {
   name: string;
   type: string;
   icon: string;          // Phosphor icon name
-  image: ImageMetadata;
+  image?: ImageMetadata;
+  /** A visual drawn in code instead of a photo (src/components/visuals). */
+  visual?: 'rf-health';
   alt: string;
   heroLine: string;      // completes "We build technology ..."
   short: string;
@@ -82,6 +84,50 @@ export const products: Product[] = [
         { id: 'modules', label: 'Which parts matter most to you?', type: 'multi', pass: 'Focus', options: ['CRM', 'Projects', 'Licenses', 'Client portal', 'Roles and access'] },
         { id: 'tools', label: 'What do you run on today?', type: 'multi', options: ['Spreadsheets', 'Zoho', 'Salesforce', 'Tally', 'Another tool', 'Nothing yet'] },
         { id: 'users', label: 'How many people would log in?', type: 'pick', pass: 'Users', options: ['1 to 10', '11 to 50', '51 to 250', '250+'] },
+      ],
+    },
+  },
+  {
+    id: 'RF Health',
+    name: 'RF Health',
+    type: 'Healthcare software',
+    icon: 'heartbeat',
+    visual: 'rf-health',
+    alt: 'RF Health dashboard showing a doctor\'s OPD queue across two hospitals',
+    heroLine: 'that follows every patient.',
+    short: 'One login, every hospital. Records and OPD for visiting eye doctors.',
+    description:
+      'Practice management and medical records for ophthalmologists who consult at more than one hospital. Sign in once, switch between hospitals, and every patient keeps one record that follows them from visit to visit.',
+    heroFacts: [
+      { value: '1 login', label: 'Every hospital you visit' },
+      { value: 'RE / LE', label: 'Eye-wise records' },
+      { value: 'Audited', label: 'Every view logged' },
+    ],
+    features: [
+      'Day view and live OPD queue for each hospital',
+      'Visual acuity, refraction and findings for each eye',
+      'One-line prescriptions, with tapering and protocols',
+      'Surgery workflow with operative notes and consent',
+      'Revenue and collections by hospital and month',
+      'Role-based access and a full audit log',
+    ],
+    links: [{ label: 'ppmsai.com', href: 'https://ppmsai.com', external: true }],
+    demo: {
+      title: 'RF Health walkthrough',
+      length: '30 min',
+      formats: ['Video call', 'At your clinic'],
+      agenda: [
+        'Your OPD queue across two hospitals, from one login',
+        'An eye consultation: acuity, refraction, right and left eye',
+        'Prescriptions with tapering doses and protocols',
+        'Surgery notes, consent forms and printed summaries',
+        'Practice insights, roles and the audit log',
+      ],
+      questions: [
+        { id: 'role', label: 'What is your role?', type: 'pick', required: true, pass: 'Role', options: ['Ophthalmologist', 'Hospital or clinic admin', 'Optometrist', 'Front desk or billing', 'Something else'] },
+        { id: 'hospitals', label: 'How many hospitals or clinics do you consult at?', type: 'pick', pass: 'Hospitals', options: ['1', '2 to 3', '4 or more'] },
+        { id: 'opd', label: 'Roughly how many patients a day?', type: 'pick', pass: 'OPD a day', options: ['Under 20', '20 to 50', '50 to 100', 'Over 100'] },
+        { id: 'focus', label: 'What should we focus on?', type: 'multi', pass: 'Focus', options: ['OPD and appointments', 'Eye records and refraction', 'Prescriptions', 'Surgery workflow', 'Billing and insights'] },
       ],
     },
   },

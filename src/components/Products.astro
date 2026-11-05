@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets';
+import ProductMedia from './ProductMedia.astro';
 import { products } from '../data/products';
 ---
 <section class="section" id="products" data-stop>
@@ -14,7 +15,7 @@ import { products } from '../data/products';
       {products.map((p, i) => (
         <div class="stack-item" style={`--si:${i}`}>
           <article class="pcard spot" data-stack-card>
-            <div class="pcard-media"><Image src={p.image} alt={p.alt} widths={[640, 960, 1280]} sizes="(max-width: 860px) 100vw, 56vw" data-parallax /></div>
+            <div class:list={['pcard-media', { 'is-visual': p.visual }]}>{p.visual ? <ProductMedia visual={p.visual} /> : <ProductMedia image={p.image} alt={p.alt} widths={[640, 960, 1280]} sizes="(max-width: 860px) 100vw, 56vw" data-parallax />}</div>
             <div class="pcard-body">
               <div class="pcard-top"><span class="chip"><i class={`ph ph-${p.icon}`}></i>{p.type}</span>{p.live && <span class="chip chip--live">Live</span>}</div>
               <h3>{p.name}</h3>

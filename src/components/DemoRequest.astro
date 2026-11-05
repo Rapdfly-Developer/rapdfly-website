@@ -2,11 +2,11 @@
 /* Demo pass: a full-screen booking flow that opens from the button that was
    pressed. Each product has its own questions, agenda and meeting formats
    (src/data/products.ts). Answers fill a ticket-style pass live. */
-import { Image } from 'astro:assets';
+import ProductMedia from './ProductMedia.astro';
 import { products, earlyAccess } from '../data/products';
 const all = [
-  ...products.map(p => ({ id: p.id, name: p.name, type: p.type, image: p.image, demo: p.demo, hidden: false })),
-  { id: earlyAccess.id, name: earlyAccess.name, type: earlyAccess.type, image: earlyAccess.image, demo: earlyAccess.demo, hidden: true },
+  ...products.map(p => ({ id: p.id, name: p.name, type: p.type, image: p.image, visual: p.visual, demo: p.demo, hidden: false })),
+  { id: earlyAccess.id, name: earlyAccess.name, type: earlyAccess.type, image: earlyAccess.image, visual: undefined, demo: earlyAccess.demo, hidden: true },
 ];
 const plans = Object.fromEntries(all.map(p => [p.id, { title: p.demo.title, length: p.demo.length, agenda: p.demo.agenda, questions: p.demo.questions.map(q => ({ id: q.id, label: q.label, pass: q.pass, required: !!q.required })) }]));
 const timing = ['This week', 'Next week', 'Later this month', 'Flexible'];
@@ -26,7 +26,7 @@ const timing = ['This week', 'Next week', 'Later this month', 'Flexible'];
       <aside class="dp-side" aria-hidden="true">
         <div class="pass" data-pass>
           <div class="pass-media">
-            {all.map((p, i) => <Image src={p.image} alt="" width={720} data-pass-img={p.id} class:list={[{ 'is-on': i === 0 }]} loading="lazy" />)}
+            {all.map((p, i) => <ProductMedia image={p.image} visual={p.visual} width={720} data-pass-img={p.id} class={i === 0 ? 'is-on' : undefined} />)}
             <span class="pass-chip" data-pass-meta>{all[0].demo.length} · {all[0].demo.title}</span>
           </div>
           <div class="pass-main">
@@ -60,7 +60,7 @@ const timing = ['This week', 'Next week', 'Later this month', 'Flexible'];
               {all.map((p, i) => (
                 <label class="dp-choice" hidden={p.hidden}>
                   <input type="radio" name="product" value={p.id} checked={i === 0}>
-                  <span class="thumb"><Image src={p.image} alt="" width={360} loading="lazy" /></span>
+                  <span class="thumb"><ProductMedia image={p.image} visual={p.visual} width={360} /></span>
                   <span class="txt"><b>{p.name}</b><small>{p.demo.title}, {p.demo.length}</small></span>
                   <i class="ph ph-check tick"></i>
                 </label>
@@ -158,8 +158,8 @@ const timing = ['This week', 'Next week', 'Later this month', 'Flexible'];
   .dp.is-open .pass { animation: pass-in 900ms var(--ease-out) 350ms both; }
   @keyframes pass-in { from { opacity: 0; transform: translateY(40px) rotate(-6deg) scale(.96); } to { opacity: 1; transform: none; } }
   .pass-media { position: relative; aspect-ratio: 16 / 9; margin: 8px 8px 0; border-radius: 19px; overflow: hidden; background: var(--bg-sunk); }
-  .pass-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.06); transition: opacity 600ms var(--ease-out), transform 1200ms var(--ease-out); }
-  .pass-media img.is-on { opacity: 1; transform: none; }
+  .pass-media > [data-pass-img] { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.06); transition: opacity 600ms var(--ease-out), transform 1200ms var(--ease-out); }
+  .pass-media > [data-pass-img].is-on { opacity: 1; transform: none; }
   .pass-chip { position: absolute; left: 12px; bottom: 12px; padding: 6px 10px; border-radius: var(--r-pill); background: rgba(11,13,16,.6); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #fff; font-size: .75rem; }
   .pass-main { padding: 20px 24px 22px; display: grid; gap: 14px; }
   .pass-row { display: flex; justify-content: space-between; align-items: center; }
@@ -201,7 +201,7 @@ const timing = ['This week', 'Next week', 'Later this month', 'Flexible'];
   .dp-choice:active { transform: scale(.98); }
   .dp-choice input { position: absolute; opacity: 0; pointer-events: none; }
   .dp-choice .thumb { aspect-ratio: 4 / 3; border-radius: 13px; overflow: hidden; background: var(--bg-sunk); }
-  .dp-choice .thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform 900ms var(--ease-out); }
+  .dp-choice .thumb > * { width: 100%; height: 100%; object-fit: cover; transition: transform 900ms var(--ease-out); }
   .dp-choice .txt { display: grid; gap: 2px; padding: 0 6px; }
   .dp-choice b { font-size: 1rem; }
   .dp-choice small { font-size: .8125rem; color: var(--text-3); }

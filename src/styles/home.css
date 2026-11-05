@@ -24,7 +24,7 @@
   /* Product showcase */
   .show { position: relative; z-index: 1; }
   .show .plate { display: grid; }
-  .show-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 6px; }
+  .show-tabs { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 4px; padding: 6px; }
   .show-tab { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px 12px 12px; border: 0; border-radius: 14px; background: transparent; color: var(--text-3); text-align: left; cursor: pointer; transition: background-color var(--d-ui) ease; }
   .show-tab .ico { width: 34px; height: 34px; font-size: 17px; border-radius: 10px; flex: none; transition: background-color var(--d-ui) ease, color var(--d-ui) ease; }
   .show-tab b { display: block; font-size: .875rem; font-weight: 500; color: var(--text-2); line-height: 1.25; white-space: nowrap; }
@@ -175,3 +175,8 @@
   .logo-name { font-weight: 650; letter-spacing: -.015em; white-space: nowrap; }
   .logo-marquee .marquee-item::after { display: none; }
   @media (hover: hover) { .logo:hover { color: var(--brand); } .logo:hover .logo-name { color: var(--text); } }
+  /* Four or more products: drop tab icons on laptop widths so names fit */
+  @media (max-width: 1500px) { .show-tabs[style*="--n:4"] .show-tab .ico, .show-tabs[style*="--n:5"] .show-tab .ico { display: none; } .show-tabs[style*="--n:4"] .show-tab, .show-tabs[style*="--n:5"] .show-tab { justify-content: center; text-align: center; } }
+  /* Coded product visuals keep their own proportions, shown like a screen */
+  .pcard-media.is-visual { display: grid; place-items: center; padding: clamp(16px, 5%, 40px); background: radial-gradient(120% 90% at 30% 20%, #e3f4f1, #cfe9e4 55%, #b9ddd6); }
+  .pcard-media.is-visual > .rfh { height: auto; aspect-ratio: 16 / 10.5; border-radius: 14px; box-shadow: 0 2px 6px rgba(11, 59, 55, .12), 0 30px 60px -24px rgba(11, 59, 55, .45); }
