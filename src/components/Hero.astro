@@ -36,7 +36,7 @@ import { products } from '../data/products';
         <div class="show-stage">
           {products.map((p, i) => (
             <figure class:list={['show-slide', { 'is-on': i === 0 }]}>
-              <ProductMedia image={p.image} visual={p.visual} alt={p.alt} widths={[640, 960, 1280]} sizes="(max-width: 960px) 100vw, 52vw" loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />
+              <ProductMedia image={p.image} visual={p.visual} facts={p.heroFacts} alt={p.alt} widths={[640, 960, 1280]} sizes="(max-width: 960px) 100vw, 52vw" loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />
             </figure>
           ))}
         </div>

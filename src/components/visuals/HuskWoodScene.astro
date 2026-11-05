@@ -1,0 +1,212 @@
+---
+/* Husk Wood, drawn from what it does: a heap of agricultural husk rides a
+   conveyor into a hot press (sensors read temperature, moisture and pressure)
+   and comes out as a stack of wood-grade boards that pass quality control.
+   One SVG on a studio floor, content kept in a centred safe zone so any crop
+   keeps it whole. */
+interface Props { class?: string; [key: string]: unknown }
+const { class: cls, ...rest } = Astro.props;
+const u = 'hws' + Math.random().toString(36).slice(2, 8);
+const id = (n: string) => `${u}-${n}`;
+
+let seed = 11;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const tones = ['#D9A441', '#C98F2E', '#E6BB62', '#B9802A', '#EFCB7E'];
+
+/* The heap: grains packed into a mound shape */
+const heap = Array.from({ length: 170 }, () => {
+  const t = rnd() * 2 - 1;                       // -1..1 across the mound
+  const hmax = 150 * (1 - t * t);                // parabola height
+  const y = 760 - rnd() * hmax;
+  return { x: 440 + t * 130, y, r: rnd() * 180, rx: 9 + rnd() * 5, c: tones[Math.floor(rnd() * tones.length)] };
+}).sort((a, b) => a.y - b.y);
+
+/* Grains riding the belt (two copies of one strip so the loop is seamless) */
+const belt = Array.from({ length: 16 }, (_, i) => ({ x: i * 20 + rnd() * 8, y: -6 - rnd() * 10, r: rnd() * 180, c: tones[Math.floor(rnd() * tones.length)] }));
+
+/* Fibre texture lines for the boards */
+const fibres = Array.from({ length: 40 }, () => ({ x: rnd() * 120, y: rnd() * 60, w: 6 + rnd() * 16, o: 0.25 + rnd() * 0.45 }));
+const boards = [0, 1, 2, 3, 4, 5];
+---
+<div class:list={['hws', cls]} role="img" aria-label="Husk Wood Platform: agricultural husk rides a conveyor into a sensor-monitored hot press and comes out as Grade A wood-equivalent boards, using 85 percent of the waste" {...rest}>
+  <svg class="hws-svg" viewBox="0 0 1600 1050" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <radialGradient id={id('bg')} cx="50%" cy="36%" r="75%">
+        <stop offset="0" class="hws-bg0" />
+        <stop offset=".6" class="hws-bg1" />
+        <stop offset="1" class="hws-bg2" />
+      </radialGradient>
+      <linearGradient id={id('floor')} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" class="hws-fl0" />
+        <stop offset="1" class="hws-fl1" />
+      </linearGradient>
+      <radialGradient id={id('shadow')} cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#3a2410" stop-opacity=".38" />
+        <stop offset="1" stop-color="#3a2410" stop-opacity="0" />
+      </radialGradient>
+      <linearGradient id={id('steel')} x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#3b322a" />
+        <stop offset=".18" stop-color="#5a4d41" />
+        <stop offset=".5" stop-color="#6b5d4f" />
+        <stop offset=".85" stop-color="#4a3f35" />
+        <stop offset="1" stop-color="#2f2821" />
+      </linearGradient>
+      <linearGradient id={id('platen')} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#7a6a59" />
+        <stop offset="1" stop-color="#4a3e33" />
+      </linearGradient>
+      <linearGradient id={id('heat')} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffb24a" stop-opacity=".0" />
+        <stop offset=".5" stop-color="#ff8a2a" stop-opacity=".85" />
+        <stop offset="1" stop-color="#ffb24a" stop-opacity=".0" />
+      </linearGradient>
+      <linearGradient id={id('board')} x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#C79A62" />
+        <stop offset=".5" stop-color="#D8AE76" />
+        <stop offset="1" stop-color="#B98A53" />
+      </linearGradient>
+      <linearGradient id={id('edge')} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#9C6E3C" />
+        <stop offset="1" stop-color="#7E5428" />
+      </linearGradient>
+      <pattern id={id('fibre')} width="120" height="60" patternUnits="userSpaceOnUse">
+        {fibres.map(f => <rect x={f.x} y={f.y} width={f.w} height="2" rx="1" fill="#8A5A2B" opacity={f.o} />)}
+      </pattern>
+      <clipPath id={id('beltclip')}><rect x="4" y="-34" width="196" height="30" /></clipPath>
+      <filter id={id('soft')} x="-20%" y="-20%" width="140%" height="160%">
+        <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#3a2410" flood-opacity=".16" />
+      </filter>
+      <filter id={id('blur')} x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10" /></filter>
+    </defs>
+
+    <!-- Studio: warm sand backdrop and floor -->
+    <rect width="1600" height="1050" fill={`url(#${id('bg')})`} />
+    <rect y="770" width="1600" height="280" fill={`url(#${id('floor')})`} />
+    <rect y="768" width="1600" height="2" class="hws-horizon" />
+
+    <!-- Soft shadows on the floor -->
+    <ellipse cx="440" cy="772" rx="190" ry="22" fill={`url(#${id('shadow')})`} />
+    <ellipse cx="810" cy="780" rx="190" ry="24" fill={`url(#${id('shadow')})`} />
+    <ellipse cx="1150" cy="780" rx="180" ry="22" fill={`url(#${id('shadow')})`} />
+
+    <!-- 1. The heap of husk -->
+    <g>
+      {heap.map(g => <ellipse cx={g.x} cy={g.y} rx={g.rx} ry="4.2" fill={g.c} transform={`rotate(${g.r} ${g.x} ${g.y})`} />)}
+    </g>
+
+    <!-- 2. The conveyor: an incline from the heap up into the press gap -->
+    <path d="M548 720 L560 768 M664 662 L676 768" stroke="#4a3f35" stroke-width="8" stroke-linecap="round" />
+    <g transform="translate(528 702) rotate(-21)">
+      <path d="M0 0 H200" stroke="#3d342b" stroke-width="20" stroke-linecap="round" />
+      <path d="M0 0 H200" stroke="#5a4d41" stroke-width="12" stroke-linecap="round" />
+      {[14, 56, 98, 140, 182].map(x => <circle cx={x} cy="0" r="5" fill="#2d2620" />)}
+      <g clip-path={`url(#${id('beltclip')})`}>
+        <g class="hws-belt">
+          {[0, 320].map(off => belt.map(b => <ellipse cx={-320 + off + b.x} cy={-14 - (b.y + 6) * 0.5} rx="9" ry="4" fill={b.c} transform={`rotate(${b.r} ${-320 + off + b.x} ${-14 - (b.y + 6) * 0.5})`} />))}
+        </g>
+      </g>
+    </g>
+
+    <!-- 3. The hot press -->
+    <g filter={`url(#${id('soft')})`}>
+      <rect x="700" y="420" width="34" height="356" rx="8" fill={`url(#${id('steel')})`} />
+      <rect x="886" y="420" width="34" height="356" rx="8" fill={`url(#${id('steel')})`} />
+      <rect x="682" y="392" width="256" height="64" rx="16" fill={`url(#${id('platen')})`} />
+      <rect x="706" y="456" width="208" height="20" rx="6" fill="#3a3129" />
+      <rect x="806" y="340" width="8" height="52" fill="#4a3f35" />
+      <rect x="720" y="560" width="180" height="36" rx="8" class="hws-press-plate" />
+      <rect x="720" y="660" width="180" height="40" rx="8" fill="#3a3129" />
+      <rect x="682" y="700" width="256" height="76" rx="16" fill={`url(#${id('platen')})`} />
+      <text x="810" y="748" class="hws-brand">HOT PRESS</text>
+    </g>
+    <rect x="726" y="598" width="168" height="60" rx="6" fill={`url(#${id('heat')})`} class="hws-heat" />
+    <rect x="732" y="618" width="156" height="22" rx="4" fill={`url(#${id('board')})`} />
+    <rect x="732" y="618" width="156" height="22" rx="4" fill={`url(#${id('fibre')})`} />
+
+    <!-- Sensor pins above the press, their readings fanned out so none overlap -->
+    {[{ px: 724, tx: 610, ty: 300, label: '182 °C', name: 'Temperature' }, { px: 810, tx: 810, ty: 250, label: '8.4 %', name: 'Moisture' }, { px: 896, tx: 1010, ty: 300, label: '3.1 MPa', name: 'Pressure' }].map((s, i) => (
+      <g>
+        <path d={`M${s.px} 392 V350 L${s.tx} ${s.ty + 20}`} class="hws-stem" />
+        <circle cx={s.px} cy="392" r="6" class="hws-pin" />
+        <g transform={`translate(${s.tx} ${s.ty})`}>
+          <rect x="-76" y="-52" width="152" height="72" rx="18" class="hws-tag" filter={`url(#${id('soft')})`} />
+          <text x="-56" y="-22" class="hws-tag-name">{s.name}</text>
+          <circle cx="58" cy="-27" r="5" class="hws-live" style={`animation-delay:${i * -0.5}s`} />
+          <text x="-56" y="6" class="hws-tag-val">{s.label}</text>
+        </g>
+      </g>
+    ))}
+
+    <!-- 4. The stack of finished boards -->
+    <g filter={`url(#${id('soft')})`}>
+      {boards.map(i => {
+        const y = 740 - i * 30, dx = (i % 2 ? 6 : -4);
+        return (
+          <g>
+            <path d={`M${1030 + dx} ${y} L${1250 + dx} ${y} L${1278 + dx} ${y - 18} L${1058 + dx} ${y - 18} Z`} fill={`url(#${id('board')})`} />
+            <path d={`M${1030 + dx} ${y} L${1250 + dx} ${y} L${1278 + dx} ${y - 18} L${1058 + dx} ${y - 18} Z`} fill={`url(#${id('fibre')})`} />
+            <rect x={1030 + dx} y={y} width="220" height="12" fill={`url(#${id('edge')})`} />
+            <path d={`M${1250 + dx} ${y} L${1278 + dx} ${y - 18} L${1278 + dx} ${y - 6} L${1250 + dx} ${y + 12} Z`} fill="#6E4822" />
+          </g>
+        );
+      })}
+    </g>
+    <!-- Quality badge on the stack -->
+    <g transform="translate(1196 548)">
+      <circle r="44" class="hws-badge" filter={`url(#${id('soft')})`} />
+      <circle r="36" fill="none" stroke="#8A5A2B" stroke-width="2" stroke-dasharray="3 5" opacity=".6" />
+      <text y="-4" class="hws-badge-big">A</text>
+      <text y="18" class="hws-badge-small">GRADE</text>
+    </g>
+
+    <!-- The waste tag above the heap -->
+    <g transform="translate(330 520)">
+      <rect width="216" height="58" rx="29" class="hws-tag" filter={`url(#${id('soft')})`} />
+      <circle cx="30" cy="29" r="14" fill="#8A5A2B" />
+      <path d="M24 30 l4 4 l8 -9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+      <text x="54" y="37" class="hws-pill-text">85% waste used</text>
+    </g>
+
+    <!-- Flow markers on the floor -->
+    {[620, 980].map(x => <path d={`M${x} 818 l14 10 l-14 10`} class="hws-chev" />)}
+    <text x="440" y="850" class="hws-floor">Husk</text>
+    <text x="810" y="850" class="hws-floor">Press</text>
+    <text x="1150" y="850" class="hws-floor">Board</text>
+  </svg>
+</div>
+
+<style is:global>
+  .hws { --bg0: #fbf6ee; --bg1: #f1e3cc; --bg2: #e2c9a3; --fl0: #e8d3b1; --fl1: #f5ead8; --hz: rgba(110, 72, 34, .18);
+    --tag: #fffdf9; --ink: #2b1d10; --mut: #8a6f52;
+    container-type: inline-size; position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--bg1); }
+  [data-theme="dark"] .hws { --bg0: #3a2a19; --bg1: #22180e; --bg2: #140e08; --fl0: #2a1e12; --fl1: #19120a; --hz: rgba(230, 180, 110, .14);
+    --tag: #2c2117; --ink: #f6ead6; --mut: #c9a77d; }
+  .hws-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .hws-bg0 { stop-color: var(--bg0); } .hws-bg1 { stop-color: var(--bg1); } .hws-bg2 { stop-color: var(--bg2); }
+  .hws-fl0 { stop-color: var(--fl0); } .hws-fl1 { stop-color: var(--fl1); }
+  .hws-horizon { fill: var(--hz); }
+  .hws text { font-family: var(--font-sans); }
+  .hws-brand { font-size: 17px; font-weight: 800; letter-spacing: .3em; fill: #c9b8a2; text-anchor: middle; }
+  .hws-press-plate { fill: #2d2620; }
+  .hws-stem { fill: none; stroke: var(--mut); stroke-width: 2; stroke-dasharray: 4 5; opacity: .8; }
+  .hws-pin { fill: var(--tag); stroke: #8A5A2B; stroke-width: 3; }
+  .hws-tag { fill: var(--tag); }
+  .hws-tag-name { font-size: 15px; font-weight: 650; fill: var(--mut); }
+  .hws-tag-val { font-size: 24px; font-weight: 750; letter-spacing: -.01em; fill: var(--ink); }
+  .hws-live { fill: #3fa16a; }
+  .hws-badge { fill: var(--tag); }
+  .hws-badge-big { font-size: 34px; font-weight: 800; fill: #8A5A2B; text-anchor: middle; }
+  .hws-badge-small { font-size: 11px; font-weight: 750; letter-spacing: .2em; fill: var(--mut); text-anchor: middle; }
+  .hws-pill-text { font-size: 21px; font-weight: 700; fill: var(--ink); }
+  .hws-chev { fill: none; stroke: var(--mut); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: .55; }
+  .hws-floor { font-size: 18px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; fill: var(--mut); text-anchor: middle; opacity: .8; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hws-belt { animation: hws-belt 6s linear infinite; }
+    .hws-heat { animation: hws-heat 2.6s ease-in-out infinite; }
+    .hws-live { animation: hws-live 1.8s ease-in-out infinite; }
+  }
+  @keyframes hws-belt { from { translate: 0 0; } to { translate: 320px 0; } }
+  @keyframes hws-heat { 50% { opacity: .45; } }
+  @keyframes hws-live { 50% { opacity: .25; } }
+</style>

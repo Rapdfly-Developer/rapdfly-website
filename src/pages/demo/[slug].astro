@@ -35,7 +35,7 @@ const passQs = plan.questions.filter((q: any) => q.pass);
         </div>
         <div class="dm-media bezel" data-lift style="--i:3"><div class="plate">
           <div class:list={['dm-media-in', { 'is-visual': p.visual }]}>
-            <ProductMedia image={p.image} visual={p.visual} alt={p.alt} widths={[640, 960, 1280]} sizes="(max-width: 960px) 100vw, 50vw" loading="eager" fetchpriority="high" />
+            <ProductMedia image={p.image} visual={p.visual} ui facts={p.heroFacts} alt={p.alt} widths={[640, 960, 1280]} sizes="(max-width: 960px) 100vw, 50vw" loading="eager" fetchpriority="high" />
           </div>
         </div></div>
       </div>

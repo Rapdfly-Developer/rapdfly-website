@@ -2,7 +2,7 @@
 /* Services: an index. Every service is listed at once, grouped by practice.
    On wide screens, pointing at (or focusing) a row shows that service in a
    sticky preview beside the list. On phones each row opens in place. */
-import { Image } from 'astro:assets';
+import ServiceVisual from './visuals/ServiceVisual.astro';
 import { practices } from '../data/services';
 const svgs = import.meta.glob<string>('../assets/logos/*.svg', { query: '?raw', import: 'default', eager: true });
 const mark = (slug?: string) => (slug ? svgs[`../assets/logos/${slug}.svg`] : '');
@@ -48,8 +48,7 @@ const groups = practices.map(p => ({ ...p, rows: p.services.map(s => ({ ...s, k:
         {all.map((s, i) => (
           <article class="svc-panel" data-k={i} hidden={i !== 0}>
             <div class="svc-pic">
-              <Image src={s.image} alt="" width={760} widths={[480, 760, 1080]} sizes="(max-width: 960px) 0px, 38vw" loading={i === 0 ? 'eager' : 'lazy'} />
-              <span class="svc-pic-tag">{s.practice.name}</span>
+              <ServiceVisual service={s} practice={s.practice.id as 'enterprise' | 'tech' | 'consult' | 'cloud'} />
             </div>
             <div class="svc-panel-copy">
               <h3>{s.name}{s.isNew && <span class="chip chip--signal svc-new">New</span>}</h3>
@@ -97,8 +96,7 @@ const groups = practices.map(p => ({ ...p, rows: p.services.map(s => ({ ...s, k:
   .svc-panel { display: grid; border-radius: 28px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-2); overflow: hidden; }
   .svc-panel[hidden] { display: none; }
   .svc-pic { position: relative; margin: 10px 10px 0; border-radius: 20px; overflow: hidden; aspect-ratio: 16 / 10; background: var(--bg-sunk); }
-  .svc-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .svc-pic-tag { position: absolute; left: 12px; top: 12px; padding: 6px 11px; border-radius: var(--r-pill); background: color-mix(in oklab, var(--surface) 88%, transparent); backdrop-filter: blur(8px); font-size: .75rem; font-weight: 650; color: var(--text); }
+  .svc-pic > .svv { position: absolute; inset: 0; }
   .svc-panel-copy { display: grid; gap: 14px; padding: clamp(20px, 2vw, 28px) clamp(22px, 2.2vw, 32px) clamp(24px, 2.4vw, 32px); }
   .svc-panel-copy h3 { display: flex; align-items: center; gap: 10px; margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(1.625rem, 1.3rem + 1vw, 2.25rem); letter-spacing: -.035em; line-height: 1.05; }
   .svc-panel-copy p, .svc-more p { margin: 0; color: var(--text-2); line-height: 1.55; max-width: 52ch; }
@@ -109,7 +107,7 @@ const groups = practices.map(p => ({ ...p, rows: p.services.map(s => ({ ...s, k:
 
   /* Each new preview slides in: the photo wipes open, the words follow */
   @media (prefers-reduced-motion: no-preference) {
-    .svc-panel.is-new .svc-pic img { animation: svc-wipe 620ms var(--ease-out) both; }
+    .svc-panel.is-new .svc-pic > .svv { animation: svc-wipe 620ms var(--ease-out) both; }
     .svc-panel.is-new .svc-panel-copy > * { animation: svc-rise 520ms var(--ease-out) both; }
     .svc-panel.is-new .svc-panel-copy > :nth-child(2) { animation-delay: 40ms; }
     .svc-panel.is-new .svc-panel-copy > :nth-child(3) { animation-delay: 80ms; }
@@ -153,7 +151,6 @@ const groups = practices.map(p => ({ ...p, rows: p.services.map(s => ({ ...s, k:
     current = k;
     rows[k].classList.add('is-on');
     const panel = panels[k];
-    panel.querySelectorAll('img').forEach(img => (img.loading = 'eager'));
     panel.removeAttribute('hidden');
     if (!reduce) { panel.classList.remove('is-new'); void panel.offsetWidth; panel.classList.add('is-new'); }
   };
@@ -169,10 +166,8 @@ const groups = practices.map(p => ({ ...p, rows: p.services.map(s => ({ ...s, k:
 
   let intent = 0;
   rows.forEach((row, k) => {
-    // Warm the photo a moment before it is needed
     row.addEventListener('pointerenter', e => {
       if (!wide.matches || e.pointerType === 'touch') return;
-      panels[k].querySelectorAll('img').forEach(img => (img.loading = 'eager'));
       clearTimeout(intent);
       intent = window.setTimeout(() => select(k), 70);
     });
