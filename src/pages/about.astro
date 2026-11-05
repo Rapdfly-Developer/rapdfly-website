@@ -1,9 +1,7 @@
 ---
-import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import { story, mission, vision, values, journey, founders, expertise, industries } from '../data/about';
 import { contact, site } from '../data/site';
-import band from '../assets/images/hero-built-for-enterprise.webp';
 import '../styles/home.css';
 
 const facts = [
@@ -21,7 +19,10 @@ const [lede, ...rest] = story;
       <span class="t-label" data-lift>About Rapdfly</span>
       <h1 class="ab-title" data-split>Where purpose <span class="t-quiet">meets precision.</span></h1>
       <div class="ab-hero-foot">
-        <p class="t-lead" data-lift style="--i:4">A one-stop technology partner, built on the belief that every business deserves rapid, meaningful value, delivered with integrity, expertise and real care for your growth.</p>
+        <div class="ab-hero-copy">
+          <p class="t-lead" data-lift style="--i:4">A one-stop technology partner, built on the belief that every business deserves rapid, meaningful value, delivered with integrity, expertise and real care for your growth.</p>
+          <p class="ab-address" data-lift style="--i:5"><i class="ph ph-map-pin"></i>{contact.address}</p>
+        </div>
         <dl class="ab-rail" data-lift style="--i:5">
           {facts.map(f => (
             <div>
@@ -32,10 +33,6 @@ const [lede, ...rest] = story;
         </dl>
       </div>
     </div>
-    <figure class="ab-band" data-lift style="--i:6">
-      <Image src={band} alt="Enterprise systems Rapdfly builds and runs" widths={[960, 1600, 2400]} sizes="100vw" loading="eager" data-band />
-      <figcaption><i class="ph ph-map-pin"></i>{contact.address}</figcaption>
-    </figure>
   </section>
 
   <!-- Story: the year holds the left side while the story reads on the right -->
@@ -169,11 +166,14 @@ const [lede, ...rest] = story;
 
 <style>
   /* Hero */
-  .ab-hero { padding: clamp(120px, 16vh, 176px) 0 0; }
+  .ab-hero { padding: clamp(120px, 16vh, 176px) 0 clamp(40px, 6vw, 88px); }
   .ab-hero .wrap { display: grid; gap: clamp(20px, 2.4vw, 32px); }
   .ab-title { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(3rem, 1.2rem + 6vw, 7.5rem); letter-spacing: -.045em; line-height: .95; max-width: 14ch; text-wrap: balance; }
   .ab-hero-foot { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(28px, 5vw, 96px); align-items: end; margin-top: clamp(8px, 2vw, 24px); }
+  .ab-hero-copy { display: grid; gap: 14px; }
   .ab-hero-foot .t-lead { max-width: 50ch; color: var(--text-2); margin: 0; }
+  .ab-address { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: .875rem; color: var(--text-3); }
+  .ab-address i { color: var(--signal-ink); font-size: 16px; margin-top: 2px; }
   .ab-rail { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--text); }
   .ab-rail > div { display: grid; gap: 6px; align-content: start; padding: 18px clamp(10px, 1.4vw, 20px) 0; border-left: 1px solid var(--line); }
   .ab-rail > div:first-child { border-left: 0; padding-left: 0; }
@@ -181,16 +181,11 @@ const [lede, ...rest] = story;
   .ab-rail dd small { font-size: .5em; color: var(--signal-ink); margin-left: 2px; }
   .ab-rail dt { font-size: .8125rem; color: var(--text-3); line-height: 1.35; }
 
-  .ab-band { position: relative; margin: clamp(48px, 7vw, 96px) var(--gutter) 0; height: clamp(260px, 46vh, 520px); border-radius: 32px; overflow: hidden; background: var(--bg-sunk); }
-  .ab-band img { position: absolute; inset: -12% 0; width: 100%; height: 124%; object-fit: cover; will-change: transform; }
-  .ab-band::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgb(11 13 16 / .55), transparent 45%); pointer-events: none; }
-  .ab-band figcaption { position: absolute; left: clamp(18px, 2.4vw, 32px); bottom: clamp(16px, 2.2vw, 28px); z-index: 1; display: flex; align-items: center; gap: 8px; max-width: calc(100% - 36px); color: #fff; font-size: .9375rem; font-weight: 600; }
   @media (max-width: 960px) {
     .ab-hero-foot { grid-template-columns: minmax(0, 1fr); }
     .ab-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 22px; }
     .ab-rail > div:nth-child(3) { border-left: 0; padding-left: 0; }
   }
-  @media (max-width: 640px) { .ab-band { border-radius: 22px; margin-inline: 16px; } }
 
   /* Story */
   .ab-story-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(32px, 6vw, 112px); align-items: start; }
@@ -285,13 +280,7 @@ const [lede, ...rest] = story;
 </style>
 
 <script>
-  import { gsap, ScrollTrigger, reduce } from '../scripts/motion';
-
-  /* The photo band drifts slower than the page */
-  const bandImg = document.querySelector<HTMLElement>('[data-band]');
-  if (bandImg && !reduce) {
-    gsap.fromTo(bandImg, { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: bandImg.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
-  }
+  import { ScrollTrigger, reduce } from '../scripts/motion';
 
   /* Journey line fills with scroll; each milestone lights when the line reaches it */
   const line = document.querySelector<HTMLElement>('[data-journey]');
