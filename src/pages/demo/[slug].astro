@@ -1,0 +1,342 @@
+---
+/* One demo page per product (/demo/<slug>): its own colour, headline, picture,
+   agenda, formats and questions, with a live request card beside the form.
+   Sending uses the same /api/contact email as every other form. */
+import Base from '../../layouts/Base.astro';
+import ProductMedia from '../../components/ProductMedia.astro';
+import { products, earlyAccess } from '../../data/products';
+import '../../styles/home.css';
+
+export function getStaticPaths() {
+  const all = [...products, { ...earlyAccess, short: earlyAccess.short } as any];
+  return all.map(p => ({ params: { slug: p.slug }, props: { product: p } }));
+}
+
+const { product: p } = Astro.props as { product: any };
+const plan = p.demo;
+const others = products.filter(o => o.slug !== p.slug);
+const timing = ['This week', 'Next week', 'Later this month', 'Flexible'];
+const passQs = plan.questions.filter((q: any) => q.pass);
+---
+<Base title={`${p.name} demo | Rapdfly`} description={`${plan.title}, ${plan.length}. ${plan.lead}`}>
+  <div class="dm" style={`--acc:${p.accent}`} data-demo-page={p.id}>
+    <section class="dm-hero" id="top" data-stop>
+      <div class="wrap dm-hero-grid">
+        <div class="dm-hero-copy">
+          <a class="dm-back" href="/#products"><i class="ph ph-arrow-left"></i>All products</a>
+          <span class="dm-kicker" data-lift><span class="dm-dot"></span>{p.name} demo, {plan.length}</span>
+          <h1 class="t-display" data-split>{plan.headline}</h1>
+          <p class="t-lead" data-lift style="--i:4">{plan.lead}</p>
+          <div class="dm-formats" data-lift style="--i:5">
+            {plan.formats.map((f: string) => <span class="chip"><i class="ph ph-check"></i>{f}</span>)}
+            <span class="chip"><i class="ph ph-chat-circle"></i>Reply in 1 business day</span>
+          </div>
+          <a class="btn btn--signal dm-cta" href="#request" data-lift style="--i:6">Request the demo<span class="btn-ico"><i class="ph ph-arrow-down"></i><i class="ph ph-arrow-down"></i></span></a>
+        </div>
+        <div class="dm-media bezel" data-lift style="--i:3"><div class="plate">
+          <div class:list={['dm-media-in', { 'is-visual': p.visual }]}>
+            <ProductMedia image={p.image} visual={p.visual} alt={p.alt} widths={[640, 960, 1280]} sizes="(max-width: 960px) 100vw, 50vw" loading="eager" fetchpriority="high" />
+          </div>
+        </div></div>
+      </div>
+    </section>
+
+    <section class="section dm-agenda" id="agenda" data-stop>
+      <div class="wrap">
+        <div class="section-head">
+          <span class="t-label" data-lift>In this demo</span>
+          <h2 class="t-h1" data-split>What we'll show you.</h2>
+        </div>
+        <ol class="dm-agenda-list">
+          {plan.agenda.map((a: string, i: number) => (
+            <li data-lift style={`--i:${i}`}><span class="dm-n">{String(i + 1).padStart(2, '0')}</span><span>{a}</span></li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section class="section dm-request" id="request" data-stop>
+      <div class="wrap dm-request-grid">
+        <aside class="dm-side">
+          <div class="pass" data-pass>
+            <div class="pass-media"><ProductMedia image={p.image} visual={p.visual} width={720} class="is-on" /></div>
+            <div class="pass-main">
+              <span class="t-label">Your demo request</span>
+              <b class="pass-product">{p.name}</b>
+              <dl class="pass-fields">
+                <div><dt>Guest</dt><dd data-pass-field="name" data-empty="Your name" class="is-empty">Your name</dd></div>
+                <div><dt>Company</dt><dd data-pass-field="company" data-empty="Your company" class="is-empty">Your company</dd></div>
+                <div><dt>Format</dt><dd data-pass-field="format">{plan.formats[0]}</dd></div>
+                <div><dt>When</dt><dd data-pass-field="when" data-empty="Flexible" class="is-empty">Flexible</dd></div>
+              </dl>
+              <dl class="pass-answers" data-pass-answers></dl>
+            </div>
+            <div class="pass-tear"></div>
+            <div class="pass-foot"><span data-pass-date>{plan.title}</span><span>{plan.length}</span></div>
+            <div class="pass-stamp">Sent</div>
+          </div>
+        </aside>
+
+        <div class="dm-main">
+          <form class="dm-form" novalidate data-demo-form>
+            <div class="hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+
+            <fieldset class="dm-set">
+              <legend><span class="dm-step">1</span>Your needs</legend>
+              {plan.questions.map((q: any) => (
+                <div class="dp-q" data-q={q.id} data-required={q.required ? '' : undefined}>
+                  <span class="dp-q-label">{q.label}{!q.required && <span class="t-quiet"> (optional)</span>}</span>
+                  {q.type === 'text'
+                    ? <input class="input" name={`q::${q.id}`} placeholder={q.placeholder} maxlength="120">
+                    : <div class="picks">{q.options.map((o: string) => <label class="pick"><input type={q.type === 'multi' ? 'checkbox' : 'radio'} name={`q::${q.id}`} value={o}><span><i class="ph ph-check"></i>{o}</span></label>)}</div>}
+                  <span class="dp-q-err">Choose at least one.</span>
+                </div>
+              ))}
+            </fieldset>
+
+            <fieldset class="dm-set">
+              <legend><span class="dm-step">2</span>About you</legend>
+              <div class="form-grid">
+                <div class="field"><label for="d-name">Full name</label><input class="input" id="d-name" name="name" required maxlength="120" autocomplete="name"><span class="err">Please add your name.</span></div>
+                <div class="field"><label for="d-email">Work email</label><input class="input" id="d-email" name="email" type="email" required maxlength="160" autocomplete="email"><span class="err">Enter a valid work email.</span></div>
+                <div class="field"><label for="d-company">Company</label><input class="input" id="d-company" name="company" maxlength="160" autocomplete="organization"></div>
+                <div class="field"><label for="d-phone">Phone <span class="t-quiet">(optional)</span></label><input class="input" id="d-phone" name="phone" type="tel" maxlength="40" autocomplete="tel"></div>
+              </div>
+            </fieldset>
+
+            <fieldset class="dm-set">
+              <legend><span class="dm-step">3</span>How and when</legend>
+              <div class="dp-q">
+                <span class="dp-q-label">How would you like it?</span>
+                <div class="picks">{plan.formats.map((f: string, fi: number) => <label class="pick"><input type="radio" name="format" value={f} checked={fi === 0}><span><i class="ph ph-check"></i>{f}</span></label>)}</div>
+              </div>
+              <div class="dp-q">
+                <span class="dp-q-label">When suits you?</span>
+                <div class="picks">{timing.map(t => <label class="pick"><input type="radio" name="when" value={t}><span><i class="ph ph-check"></i>{t}</span></label>)}</div>
+              </div>
+              <div class="field"><label for="d-msg">Anything else? <span class="t-quiet">(optional)</span></label><textarea class="textarea" id="d-msg" name="message" maxlength="4000" placeholder="Your setup, timeline, questions"></textarea></div>
+            </fieldset>
+
+            <div class="dm-submit">
+              <button class="btn btn--signal" type="submit"><span>Send my request</span><span class="btn-ico"><i class="ph ph-paper-plane-tilt"></i><i class="ph ph-paper-plane-tilt"></i></span></button>
+              <p class="form-note"><i class="ph ph-lock-simple"></i>Goes to the Rapdfly team by email. Never shared.</p>
+            </div>
+            <p class="form-status" role="status" aria-live="polite"></p>
+          </form>
+
+          <div class="dm-done" hidden data-demo-done>
+            <span class="dm-done-ico"><i class="ph ph-check"></i></span>
+            <h2 class="t-h1">Request sent.</h2>
+            <p class="t-lead" data-done-line></p>
+            <div class="hero-actions">
+              <a class="btn btn--ghost" href="/#products">Back to products<span class="btn-ico"><i class="ph ph-arrow-right"></i><i class="ph ph-arrow-right"></i></span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {others.length > 0 && (
+      <section class="section dm-others" data-stop style="background:var(--bg-sunk)">
+        <div class="wrap">
+          <span class="t-label">Other demos</span>
+          <ul class="dm-others-list">
+            {others.map(o => (
+              <li><a href={`/demo/${o.slug}`} style={`--acc:${o.accent}`}>
+                <span class="dm-o-dot"></span><b>{o.name}</b><small>{o.demo.title}, {o.demo.length}</small><i class="ph ph-arrow-right"></i>
+              </a></li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )}
+  </div>
+
+  <script type="application/json" id="demo-plan" set:html={JSON.stringify({ id: p.id, title: plan.title, length: plan.length, questions: plan.questions.map((q: any) => ({ id: q.id, label: q.label, pass: q.pass, required: !!q.required })) })}></script>
+</Base>
+
+<style is:global>
+  /* --acc is the product colour; --acc-ink is a deeper shade that keeps white text readable */
+  .dm { --acc: var(--r-500); --acc-ink: color-mix(in oklab, var(--acc) 78%, black); --acc-wash: color-mix(in oklab, var(--acc) 10%, transparent); }
+
+  /* Hero, tinted with the product's colour */
+  .dm-hero { position: relative; padding: clamp(104px, 13vh, 140px) 0 clamp(48px, 7vh, 88px); background: radial-gradient(70% 90% at 85% 10%, color-mix(in oklab, var(--acc) 12%, transparent), transparent 70%); }
+  .dm-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
+  .dm-hero-copy { display: grid; gap: 22px; justify-items: start; }
+  .dm-hero-copy .t-display { font-size: clamp(2.5rem, 1.3rem + 3.3vw, 4.75rem); }
+  .dm-back { display: inline-flex; align-items: center; gap: 8px; font-size: .875rem; color: var(--text-3); transition: color var(--d-ui) ease; }
+  .dm-back:hover { color: var(--text); }
+  .dm-kicker { display: inline-flex; align-items: center; gap: 10px; padding: 7px 14px; border-radius: var(--r-pill); background: var(--acc-wash); color: color-mix(in oklab, var(--acc) 80%, var(--text)); font-size: .8125rem; font-weight: 650; }
+  .dm-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--acc); }
+  .dm-formats { display: flex; flex-wrap: wrap; gap: 8px; }
+  .dm-formats .chip i { color: var(--acc); }
+  .dm .btn--signal { --_bg: var(--acc-ink); }
+  @media (hover: hover) { .dm .btn--signal:hover { --_bg: color-mix(in oklab, var(--acc) 65%, black); } }
+  .dm-media-in { position: relative; aspect-ratio: 16 / 10.5; overflow: hidden; border-radius: var(--r-inner); }
+  .dm-media-in > img, .dm-media-in > .rfh { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  @media (max-width: 960px) { .dm-hero-grid { grid-template-columns: 1fr; } }
+
+  /* Agenda */
+  .dm-agenda-list { list-style: none; margin: clamp(32px, 4vw, 52px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 12px; }
+  .dm-agenda-list li { display: grid; gap: 14px; align-content: start; padding: 22px; border-radius: var(--r-surface); background: var(--surface); border: 1px solid var(--line); font-size: 1rem; color: var(--text-2); }
+  .dm-n { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: 1.75rem; letter-spacing: -.03em; line-height: 1; color: var(--acc); }
+
+  /* Request: live card on the left, form on the right */
+  .dm-request { background: var(--bg-sunk); }
+  .dm-request-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(32px, 5vw, 96px); align-items: start; }
+  .dm-side { position: sticky; top: 104px; }
+  .dm-form { display: grid; gap: 22px; }
+  .dm-set { margin: 0; padding: clamp(20px, 2.6vw, 32px); border: 1px solid var(--line); border-radius: var(--r-surface); background: var(--surface); display: grid; gap: 22px; min-width: 0; }
+  .dm-set legend { float: left; width: 100%; display: flex; align-items: center; gap: 10px; padding: 0; margin-bottom: 4px; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: 1.375rem; letter-spacing: -.02em; }
+  .dm-set legend + * { clear: both; }
+  .dm-step { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--acc-ink); color: #fff; font-family: var(--font-sans); font-stretch: 100%; font-size: .8125rem; font-weight: 700; }
+  .dm-submit { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .dm-submit .form-note { margin: 0; }
+  .dm-done { display: grid; gap: 20px; justify-items: start; padding: clamp(28px, 4vw, 56px); border-radius: var(--r-surface); background: var(--surface); border: 1px solid var(--line); }
+  .dm-done[hidden] { display: none; }
+  .dm-done-ico { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--acc-ink); color: #fff; font-size: 26px; }
+  @media (max-width: 960px) { .dm-request-grid { grid-template-columns: 1fr; } .dm-side { position: static; } }
+
+  /* Questions and picks */
+  .dp-q { display: grid; gap: 10px; }
+  .dp-q-label { font-size: .9375rem; font-weight: 650; }
+  .dp-q-err { display: none; font-size: .8125rem; color: var(--signal-ink); }
+  .dp-q[data-invalid] .dp-q-err { display: block; }
+  .picks { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pick { position: relative; cursor: pointer; }
+  .pick input { position: absolute; opacity: 0; pointer-events: none; }
+  .pick span { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 8px 16px; border-radius: var(--r-pill); border: 1px solid var(--line-2); background: var(--surface); font-size: .9375rem; color: var(--text-2); transition: border-color var(--d-ui) ease, background-color var(--d-ui) ease, color var(--d-ui) ease, transform var(--d-press) var(--ease-out); }
+  .pick span i { font-size: 14px; width: 0; overflow: hidden; margin-right: -6px; transition: width 260ms var(--ease-out), margin 260ms var(--ease-out); }
+  .pick:active span { transform: scale(.96); }
+  .pick input:checked + span { border-color: var(--acc); background: var(--acc-wash); color: var(--text); }
+  .pick input:checked + span i { width: 14px; margin-right: 0; color: var(--acc); }
+  .pick input:focus-visible + span { outline: 2px solid var(--acc); outline-offset: 2px; }
+  @media (hover: hover) { .pick:hover span { border-color: var(--text-3); color: var(--text); } }
+
+  /* The live request card */
+  .pass { position: relative; overflow: clip; border-radius: 26px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-2); }
+  .pass-media { position: relative; aspect-ratio: 16 / 9; margin: 8px 8px 0; border-radius: 19px; overflow: hidden; background: var(--bg-sunk); }
+  .pass-media > img, .pass-media > .rfh { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .pass-main { padding: 20px 24px 22px; display: grid; gap: 14px; }
+  .pass-product { font-family: var(--font-display); font-stretch: var(--display-stretch); font-size: clamp(1.75rem, 1.4rem + 1vw, 2.25rem); font-weight: 750; letter-spacing: -.035em; line-height: 1; }
+  .pass-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; margin: 0; }
+  .pass-fields dt, .pass-answers dt { font-size: .6875rem; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; color: var(--text-3); }
+  .pass-fields dd { margin: 2px 0 0; font-weight: 600; min-height: 1.5em; overflow-wrap: anywhere; }
+  .pass-fields dd.is-empty { color: var(--text-3); font-weight: 400; }
+  .pass-fields dd.is-fresh, .pass-answers div { animation: pass-tick 450ms var(--ease-out); }
+  @keyframes pass-tick { from { opacity: .3; transform: translateY(4px); } }
+  .pass-answers { display: grid; gap: 6px; margin: 0; padding-top: 12px; border-top: 1px solid var(--line); }
+  .pass-answers:empty { display: none; }
+  .pass-answers div { display: grid; grid-template-columns: 84px 1fr; gap: 10px; font-size: .875rem; }
+  .pass-answers dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+  .pass-tear { position: relative; height: 0; margin: 0 22px; border-top: 2px dashed var(--line-2); }
+  .pass-tear::before, .pass-tear::after { content: ""; position: absolute; top: -13px; width: 24px; height: 24px; border-radius: 50%; background: var(--bg-sunk); border: 1px solid var(--line); }
+  .pass-tear::before { left: -35px; clip-path: inset(0 0 0 50%); }
+  .pass-tear::after { right: -35px; clip-path: inset(0 50% 0 0); }
+  .pass-foot { display: flex; justify-content: space-between; gap: 12px; padding: 16px 24px 20px; font-size: .75rem; font-weight: 600; letter-spacing: .04em; color: var(--text-3); text-transform: uppercase; }
+  .pass-stamp { position: absolute; right: 22px; top: 50%; padding: 6px 14px; border: 3px solid var(--acc); border-radius: 10px; color: var(--acc); font-size: 1.125rem; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; opacity: 0; transform: rotate(-14deg) scale(2.2); pointer-events: none; }
+  .pass.is-stamped .pass-stamp { animation: stamp 520ms cubic-bezier(.2, 1.4, .4, 1) forwards; }
+  @keyframes stamp { to { opacity: .92; transform: rotate(-14deg) scale(1); } }
+  @media (max-width: 960px) {
+    .pass { display: grid; grid-template-columns: 104px 1fr; align-items: center; }
+    .pass-media { aspect-ratio: 1; margin: 8px; }
+    .pass-main { padding: 12px 16px 12px 4px; gap: 6px; }
+    .pass-fields, .pass-answers, .pass-tear, .pass-foot, .pass-main .t-label { display: none; }
+    .pass-product { font-size: 1.25rem; }
+    .pass-stamp { top: 30%; font-size: .875rem; }
+  }
+
+  /* Other demos */
+  .dm-others-list { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 12px; }
+  .dm-others-list a { display: grid; grid-template-columns: 10px 1fr auto; grid-template-rows: auto auto; column-gap: 12px; align-items: center; padding: 18px 20px; border-radius: var(--r-surface); background: var(--surface); border: 1px solid var(--line); transition: border-color var(--d-ui) ease, transform var(--d-press) var(--ease-out); }
+  .dm-others-list a:active { transform: scale(.98); }
+  .dm-o-dot { grid-row: span 2; width: 10px; height: 10px; border-radius: 50%; background: var(--acc); }
+  .dm-others-list b { font-size: 1.0625rem; }
+  .dm-others-list small { grid-column: 2; font-size: .8125rem; color: var(--text-3); }
+  .dm-others-list a > i { grid-row: 1 / span 2; grid-column: 3; color: var(--text-3); transition: transform var(--d-ui) var(--ease-out), color var(--d-ui) ease; }
+  @media (hover: hover) { .dm-others-list a:hover { border-color: var(--acc); } .dm-others-list a:hover > i { color: var(--acc); transform: translateX(3px); } }
+</style>
+
+<script>
+  import { sendEnquiry, validate } from '../../scripts/send';
+  import { scrollToTarget, reduce } from '../../scripts/motion';
+
+  type Plan = { id: string; title: string; length: string; questions: { id: string; label: string; pass?: string; required: boolean }[] };
+  const plan: Plan = JSON.parse(document.getElementById('demo-plan')!.textContent || '{}');
+  const form = document.querySelector<HTMLFormElement>('[data-demo-form]')!;
+  const done = document.querySelector<HTMLElement>('[data-demo-done]')!;
+  const pass = document.querySelector<HTMLElement>('[data-pass]')!;
+  const status = form.querySelector<HTMLElement>('.form-status')!;
+  const esc = (v: string) => v.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+  const renderedAt = Date.now();
+
+  const answers = () => {
+    const fd = new FormData(form);
+    return plan.questions.map(q => ({ ...q, value: (fd.getAll(`q::${q.id}`) as string[]).map(v => v.trim()).filter(Boolean) }));
+  };
+
+  /* The request card mirrors the form as it is filled */
+  const field = (k: string) => pass.querySelector<HTMLElement>(`[data-pass-field="${k}"]`)!;
+  const setField = (k: string, value: string) => {
+    const el = field(k);
+    const text = value.trim() || el.dataset.empty || '';
+    if (el.textContent === text) return;
+    el.textContent = text;
+    el.classList.toggle('is-empty', !value.trim());
+    el.classList.remove('is-fresh'); void el.offsetWidth; el.classList.add('is-fresh');
+  };
+  const syncAnswers = () => {
+    pass.querySelector<HTMLElement>('[data-pass-answers]')!.innerHTML = answers()
+      .filter(a => a.pass && a.value.length)
+      .map(a => `<div><dt>${esc(a.pass!)}</dt><dd>${esc(a.value.join(', '))}</dd></div>`).join('');
+  };
+  form.addEventListener('input', e => {
+    const t = e.target as HTMLInputElement;
+    if (t.name === 'name') setField('name', t.value);
+    else if (t.name === 'company') setField('company', t.value);
+    else if (t.name.startsWith('q::')) syncAnswers();
+  });
+  form.addEventListener('change', e => {
+    const t = e.target as HTMLInputElement;
+    if (t.name === 'format') setField('format', t.value);
+    else if (t.name === 'when') setField('when', t.value);
+    else if (t.name.startsWith('q::')) { syncAnswers(); t.closest('.dp-q')?.removeAttribute('data-invalid'); }
+  });
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    /* Required questions first, then the contact fields */
+    let firstBad: HTMLElement | null = null;
+    answers().forEach(a => {
+      const box = form.querySelector<HTMLElement>(`[data-q="${a.id}"]`)!;
+      const bad = a.required && !a.value.length;
+      box.toggleAttribute('data-invalid', bad);
+      if (bad && !firstBad) firstBad = box;
+    });
+    if (firstBad) { scrollToTarget(firstBad, -120); (firstBad as HTMLElement).querySelector<HTMLElement>('input')?.focus({ preventScroll: true }); return; }
+    if (!validate(form)) return;
+
+    const d = Object.fromEntries(new FormData(form).entries()) as Record<string, string>;
+    const lines = answers().filter(a => a.value.length).map(a => `${a.label} ${a.value.join(', ')}`);
+    const btn = form.querySelector<HTMLButtonElement>('[type="submit"]')!, label = btn.querySelector('span')!;
+    btn.setAttribute('aria-busy', 'true'); label.textContent = 'Sending';
+    status.textContent = ''; status.removeAttribute('data-state');
+    try {
+      await sendEnquiry({
+        name: d.name, email: d.email, company: d.company, phone: d.phone,
+        engagementModel: 'Product demo',
+        service: `Demo request: ${plan.id}`,
+        message: [`${plan.title} (${plan.length})`, `Format: ${d.format || 'Not specified'}`, `When: ${d.when || 'Flexible'}`, '', ...lines, '', d.message || 'No extra notes.'].join('\n'),
+        website: d.website || '', elapsed: Date.now() - renderedAt,
+      });
+      pass.classList.add('is-stamped');
+      done.querySelector('[data-done-line]')!.textContent = `Your request for the ${plan.title} has gone to our team by email. We'll reply to ${d.email} within one business day to arrange it.`;
+      form.hidden = true; done.hidden = false;
+      if (!reduce) done.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 600, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
+      scrollToTarget(document.getElementById('request')!, -24);
+    } catch (err) {
+      status.dataset.state = 'error';
+      status.textContent = `${(err as Error).message} You can also write to gowtham@rapdfly.com.`;
+    } finally { btn.removeAttribute('aria-busy'); label.textContent = 'Send my request'; }
+  });
+</script>

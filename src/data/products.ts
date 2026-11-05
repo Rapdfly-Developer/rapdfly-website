@@ -21,6 +21,8 @@ export interface DemoQuestion {
   pass?: string;          // short label when the answer is shown on the demo pass
 }
 export interface DemoPlan {
+  headline: string;       // demo page headline
+  lead: string;           // demo page intro
   title: string;          // what the session is called
   length: string;
   formats: string[];      // how the demo can happen for this product
@@ -29,6 +31,8 @@ export interface DemoPlan {
 }
 export interface Product {
   id: string;            // also the demo form value
+  slug: string;          // demo page address: /demo/<slug>
+  accent: string;        // product colour used on its demo page
   name: string;
   type: string;
   icon: string;          // Phosphor icon name
@@ -52,6 +56,8 @@ export interface Product {
 export const products: Product[] = [
   {
     id: 'Business OS',
+    slug: 'business-os',
+    accent: '#D92A23',
     name: 'Business OS',
     type: 'Software',
     icon: 'app-window',
@@ -69,6 +75,8 @@ export const products: Product[] = [
     live: true,
     links: [{ label: 'Sign in', href: 'https://app.rapdfly.com/', external: true }],
     demo: {
+      headline: 'See your whole business from one login.',
+      lead: 'A 30 minute walkthrough of the CRM, projects, licenses and client portal, set up around how your team already works.',
       title: 'Business OS walkthrough',
       length: '30 min',
       formats: ['Video call', 'At your office'],
@@ -89,6 +97,8 @@ export const products: Product[] = [
   },
   {
     id: 'RF Health',
+    slug: 'rf-health',
+    accent: '#13877A',
     name: 'RF Health',
     type: 'Healthcare software',
     icon: 'heartbeat',
@@ -113,6 +123,8 @@ export const products: Product[] = [
     ],
     links: [{ label: 'ppmsai.com', href: 'https://ppmsai.com', external: true }],
     demo: {
+      headline: 'One login for every hospital you visit.',
+      lead: 'A 30 minute walkthrough of the OPD queue, eye-wise records and prescriptions, using sample patients, never yours.',
       title: 'RF Health walkthrough',
       length: '30 min',
       formats: ['Video call', 'At your clinic'],
@@ -133,6 +145,8 @@ export const products: Product[] = [
   },
   {
     id: 'RF Power',
+    slug: 'rf-power',
+    accent: '#B7791F',
     name: 'RF Power',
     type: 'Clean energy hardware',
     icon: 'lightning',
@@ -161,6 +175,8 @@ export const products: Product[] = [
     ],
     links: [{ label: 'Full specifications', href: '/projects.html' }],
     demo: {
+      headline: 'Run your site without the generator.',
+      lead: 'Bring the equipment you actually use and we will run it live on RF Power: at your site, at our Bangalore office, or on a video call.',
       title: 'RF Power trial',
       length: '45 min',
       formats: ['On-site trial', 'At our Bangalore office', 'Video call'],
@@ -182,6 +198,8 @@ export const products: Product[] = [
   },
   {
     id: 'Husk Wood Platform',
+    slug: 'husk-wood',
+    accent: '#8A5A2B',
     name: 'Husk Wood Platform',
     type: 'Agri-tech and IoT',
     icon: 'plant',
@@ -211,6 +229,8 @@ export const products: Product[] = [
     ],
     links: [{ label: 'How it works', href: '/projects.html' }],
     demo: {
+      headline: 'Watch husk become board.',
+      lead: 'A 45 minute tour of the process, the sensors and the boards that come out, at the plant or over video.',
       title: 'Husk Wood process tour',
       length: '45 min',
       formats: ['Plant visit', 'Video call'],
@@ -234,11 +254,17 @@ export const products: Product[] = [
 /** Shown only when someone asks for early access to an unreleased product. */
 export const earlyAccess = {
   id: 'Early access',
+  slug: 'early-access',
+  accent: '#D92A23',
+  icon: 'package',
+  alt: '',
   name: 'Early access',
   type: 'Coming soon',
   image: earlyImg,
   short: 'An early look at what we are building next.',
   demo: {
+    headline: 'Get an early look at what is next.',
+    lead: 'A short call about the products we are building, pilot programmes and how partners work with us.',
     title: 'Early access call',
     length: '20 min',
     formats: ['Video call'],

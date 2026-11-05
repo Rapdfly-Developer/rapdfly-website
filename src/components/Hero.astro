@@ -44,7 +44,7 @@ import { products } from '../data/products';
           {products.map((p, i) => (
             <div class:list={['show-panel', { 'is-on': i === 0 }]} id={`sp-${i}`} role="tabpanel" aria-labelledby={`st-${i}`} inert={i !== 0}>
               <div><h3>{p.name}</h3><p class="t-small">{p.short}</p></div>
-              <div class="acts"><button class="btn btn--sm btn--signal" type="button" data-demo={p.id}>Request demo<span class="btn-ico"><i class="ph ph-arrow-right"></i><i class="ph ph-arrow-right"></i></span></button></div>
+              <div class="acts"><a class="btn btn--sm btn--signal" href={`/demo/${p.slug}`}>Request demo<span class="btn-ico"><i class="ph ph-arrow-right"></i><i class="ph ph-arrow-right"></i></span></a></div>
               <div class="show-facts">{p.heroFacts.map(f => <div><b>{f.value}</b><span>{f.label}</span></div>)}</div>
             </div>
           ))}

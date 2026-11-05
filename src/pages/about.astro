@@ -1,7 +1,9 @@
 ---
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import { story, mission, vision, values, journey, founders, expertise, industries } from '../data/about';
 import { contact, site } from '../data/site';
+import band from '../assets/images/hero-built-for-enterprise.webp';
 import '../styles/home.css';
 
 const facts = [
@@ -10,69 +12,81 @@ const facts = [
   { count: industries.length, label: 'Industries served' },
   { count: 99, suffix: '%', label: 'Client satisfaction' },
 ];
+const [lede, ...rest] = story;
 ---
 <Base title="About | Rapdfly" description="Rapdfly is a value-adding technology partner from HSR Layout, Bangalore, founded in 2018. Our story, values, journey and founders.">
+  <!-- Hero: one statement, then the numbers on a single rail -->
   <section class="ab-hero" id="top" data-stop>
-    <div class="wrap ab-hero-grid">
-      <div class="ab-hero-copy">
-        <span class="t-label" data-lift>About Rapdfly</span>
-        <h1 class="t-display" data-split>Where purpose <span class="t-quiet">meets precision.</span></h1>
+    <div class="wrap">
+      <span class="t-label" data-lift>About Rapdfly</span>
+      <h1 class="ab-title" data-split>Where purpose <span class="t-quiet">meets precision.</span></h1>
+      <div class="ab-hero-foot">
         <p class="t-lead" data-lift style="--i:4">A one-stop technology partner, built on the belief that every business deserves rapid, meaningful value, delivered with integrity, expertise and real care for your growth.</p>
-      </div>
-      <div class="ab-facts bezel" data-lift style="--i:3"><div class="plate">
-        <dl>
+        <dl class="ab-rail" data-lift style="--i:5">
           {facts.map(f => (
             <div>
-              <dt>{f.label}</dt>
               <dd>{f.count !== undefined ? <span data-count={f.count}>0</span> : f.value}{f.suffix && <small>{f.suffix}</small>}</dd>
+              <dt>{f.label}</dt>
             </div>
           ))}
         </dl>
-        <p class="ab-facts-foot"><i class="ph ph-map-pin"></i>{contact.address}</p>
-      </div></div>
+      </div>
     </div>
+    <figure class="ab-band" data-lift style="--i:6">
+      <Image src={band} alt="Enterprise systems Rapdfly builds and runs" widths={[960, 1600, 2400]} sizes="100vw" loading="eager" data-band />
+      <figcaption><i class="ph ph-map-pin"></i>{contact.address}</figcaption>
+    </figure>
   </section>
 
+  <!-- Story: the year holds the left side while the story reads on the right -->
   <section class="section ab-story" id="story" data-stop>
     <div class="wrap ab-story-grid">
       <div class="ab-story-side">
+        <span class="ab-year-big" aria-hidden="true">{site.founded}</span>
         <span class="t-label" data-lift>Our story</span>
         <h2 class="t-h1" data-split>From a bold idea to a <span class="t-quiet">full-spectrum partner.</span></h2>
       </div>
       <div class="ab-story-text">
-        {story.map((p, i) => <p class="t-lead" data-lift style={`--i:${i}`}>{p}</p>)}
-        <blockquote class="ab-quote" data-lift style="--i:3">Add real value, every time.</blockquote>
+        <p class="ab-lede" data-lift>{lede}</p>
+        {rest.map((p, i) => <p class="t-body" data-lift style={`--i:${i + 1}`}>{p}</p>)}
       </div>
+    </div>
+    <div class="wrap">
+      <blockquote class="ab-quote" data-lift>
+        <i class="ph-fill ph-quotes" aria-hidden="true"></i>
+        <p>Add real value, <span class="t-quiet">every time.</span></p>
+        <cite>The one principle behind every engagement</cite>
+      </blockquote>
     </div>
   </section>
 
-  <section class="section ab-purpose" id="purpose" data-stop style="background:var(--bg-sunk)">
+  <!-- Mission and vision on an inverted band -->
+  <section class="ab-purpose" id="purpose" data-stop>
     <div class="wrap ab-purpose-grid">
       <div class="ab-purpose-item" data-lift>
-        <span class="ico ico--signal"><i class="ph-light ph-target"></i></span>
-        <span class="t-label">Our mission</span>
+        <span class="ab-purpose-tag"><i class="ph ph-target"></i>Our mission</span>
         <p>{mission}</p>
       </div>
       <div class="ab-purpose-item" data-lift style="--i:1">
-        <span class="ico ico--signal"><i class="ph-light ph-binoculars"></i></span>
-        <span class="t-label">Our vision</span>
+        <span class="ab-purpose-tag"><i class="ph ph-binoculars"></i>Our vision</span>
         <p>{vision}</p>
       </div>
     </div>
   </section>
 
+  <!-- Values: one aligned row each -->
   <section class="section ab-values" id="values" data-stop>
     <div class="wrap">
       <div class="section-head">
         <span class="t-label" data-lift>What drives us</span>
-        <h2 class="t-h1" data-split>Four values we work by.</h2>
+        <h2 class="t-h1" data-split>Four values <span class="t-quiet">we work by.</span></h2>
       </div>
-      <ul class="ab-values-grid">
+      <ul class="ab-ledger">
         {values.map((v, i) => (
-          <li class="ab-value spot" data-lift style={`--i:${i}`}>
+          <li data-lift style={`--i:${i}`}>
             <span class="ico"><i class={`ph-light ph-${v.icon}`}></i></span>
-            <h3 class="t-h3">{v.title}</h3>
-            <p class="t-small">{v.text}</p>
+            <h3>{v.title}</h3>
+            <p>{v.text}</p>
           </li>
         ))}
       </ul>
@@ -99,19 +113,20 @@ const facts = [
     </div>
   </section>
 
+  <!-- Founders: no cards, just the people -->
   <section class="section ab-team" id="team" data-stop>
     <div class="wrap">
       <div class="section-head">
         <span class="t-label" data-lift>The people behind Rapdfly</span>
-        <h2 class="t-h1" data-split>Meet our founders.</h2>
+        <h2 class="t-h1" data-split>Meet our <span class="t-quiet">founders.</span></h2>
       </div>
       <div class="ab-founders">
         {founders.map((f, i) => (
-          <article class="ab-founder spot" data-lift style={`--i:${i}`}>
+          <article class="ab-founder" data-lift style={`--i:${i}`}>
             <span class="ab-mono" aria-hidden="true">{f.initials}</span>
             <div class="ab-founder-copy">
-              <h3 class="t-h2">{f.name}</h3>
               <span class="ab-role">{f.role}</span>
+              <h3>{f.name}</h3>
               <p class="t-body">{f.bio}</p>
               <a class="link" href={f.linkedin} target="_blank" rel="noopener"><i class="ph ph-linkedin-logo"></i>LinkedIn <i class="ph ph-arrow-up-right"></i></a>
             </div>
@@ -121,28 +136,32 @@ const facts = [
     </div>
   </section>
 
+  <!-- Expertise reads as one line of type; industries as a short index -->
   <section class="section ab-skills" id="expertise" data-stop style="background:var(--bg-sunk)">
     <div class="wrap ab-skills-grid">
-      <div>
+      <div class="ab-skills-know">
         <span class="t-label" data-lift>Team expertise</span>
-        <h2 class="t-h2" data-split>What we know well.</h2>
-        <ul class="ab-chips" data-lift style="--i:2">{expertise.map(e => <li>{e}</li>)}</ul>
+        <p class="ab-know" data-lift style="--i:1">{expertise.map((e, i) => <><span>{e}</span>{i < expertise.length - 1 && <i aria-hidden="true">/</i>} </>)}</p>
       </div>
       <div>
         <span class="t-label" data-lift>Industries served</span>
-        <h2 class="t-h2" data-split>Where we have delivered.</h2>
         <ul class="ab-industries" data-lift style="--i:2">{industries.map(n => <li><span class="ico"><i class={`ph-light ph-${n.icon}`}></i></span>{n.name}</li>)}</ul>
       </div>
     </div>
   </section>
 
-  <section class="section ab-cta" data-stop>
-    <div class="wrap ab-cta-inner">
-      <h2 class="t-h1" data-split>Ready to grow <span class="t-quiet">together?</span></h2>
-      <p class="t-lead" data-lift style="--i:3">Let's explore how Rapdfly can add real value to your business.</p>
-      <div class="hero-actions" data-lift style="--i:4">
-        <a class="btn btn--signal" href="/#contact">Talk to us<span class="btn-ico"><i class="ph ph-arrow-right"></i><i class="ph ph-arrow-right"></i></span></a>
-        <a class="btn btn--ghost" href="/#services">See our services<span class="btn-ico"><i class="ph ph-arrow-right"></i><i class="ph ph-arrow-right"></i></span></a>
+  <!-- Closing -->
+  <section class="ab-cta" data-stop>
+    <div class="wrap">
+      <div class="ab-cta-panel" data-lift>
+        <h2 class="ab-cta-title" data-split>Ready to grow <span class="t-quiet">together?</span></h2>
+        <div class="ab-cta-side">
+          <p>Let's explore how Rapdfly can add real value to your business. One short call is enough to start.</p>
+          <div class="hero-actions">
+            <a class="btn ab-btn-light" href="/#contact">Talk to us<span class="btn-ico"><i class="ph ph-arrow-right"></i><i class="ph ph-arrow-right"></i></span></a>
+            <a class="btn ab-btn-line" href="/#services">See our services<span class="btn-ico"><i class="ph ph-arrow-right"></i><i class="ph ph-arrow-right"></i></span></a>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -150,83 +169,129 @@ const facts = [
 
 <style>
   /* Hero */
-  .ab-hero { min-height: min(100dvh, 860px); display: grid; align-items: center; padding: clamp(112px, 14vh, 150px) 0 clamp(56px, 8vh, 96px); }
-  .ab-hero-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
-  .ab-hero-copy { display: grid; gap: 26px; }
-  .ab-hero-copy .t-display { font-size: clamp(2.5rem, 1.2rem + 3.6vw, 5.25rem); }
-  .ab-facts dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; }
-  .ab-facts dl > div { padding: clamp(20px, 2.4vw, 30px); display: grid; gap: 6px; border-bottom: 1px solid var(--line); }
-  .ab-facts dl > div:nth-child(odd) { border-right: 1px solid var(--line); }
-  .ab-facts dt { font-size: .8125rem; color: var(--text-3); order: 2; }
-  .ab-facts dd { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(2.25rem, 1.6rem + 2vw, 3.5rem); letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
-  .ab-facts dd small { font-size: .5em; color: var(--signal-ink); margin-left: 2px; }
-  .ab-facts-foot { display: grid; grid-template-columns: 18px 1fr; gap: 10px; padding: 16px clamp(20px, 2.4vw, 30px) 20px; font-size: .875rem; color: var(--text-2); }
-  .ab-facts-foot i { color: var(--signal-ink); margin-top: 3px; }
-  @media (max-width: 960px) { .ab-hero-grid { grid-template-columns: 1fr; } .ab-hero { min-height: 0; } }
+  .ab-hero { padding: clamp(120px, 16vh, 176px) 0 0; }
+  .ab-hero .wrap { display: grid; gap: clamp(20px, 2.4vw, 32px); }
+  .ab-title { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(3rem, 1.2rem + 6vw, 7.5rem); letter-spacing: -.045em; line-height: .95; max-width: 14ch; text-wrap: balance; }
+  .ab-hero-foot { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(28px, 5vw, 96px); align-items: end; margin-top: clamp(8px, 2vw, 24px); }
+  .ab-hero-foot .t-lead { max-width: 50ch; color: var(--text-2); margin: 0; }
+  .ab-rail { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--text); }
+  .ab-rail > div { display: grid; gap: 6px; align-content: start; padding: 18px clamp(10px, 1.4vw, 20px) 0; border-left: 1px solid var(--line); }
+  .ab-rail > div:first-child { border-left: 0; padding-left: 0; }
+  .ab-rail dd { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(2rem, 1.4rem + 1.8vw, 3.25rem); letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .ab-rail dd small { font-size: .5em; color: var(--signal-ink); margin-left: 2px; }
+  .ab-rail dt { font-size: .8125rem; color: var(--text-3); line-height: 1.35; }
+
+  .ab-band { position: relative; margin: clamp(48px, 7vw, 96px) var(--gutter) 0; height: clamp(260px, 46vh, 520px); border-radius: 32px; overflow: hidden; background: var(--bg-sunk); }
+  .ab-band img { position: absolute; inset: -12% 0; width: 100%; height: 124%; object-fit: cover; will-change: transform; }
+  .ab-band::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgb(11 13 16 / .55), transparent 45%); pointer-events: none; }
+  .ab-band figcaption { position: absolute; left: clamp(18px, 2.4vw, 32px); bottom: clamp(16px, 2.2vw, 28px); z-index: 1; display: flex; align-items: center; gap: 8px; max-width: calc(100% - 36px); color: #fff; font-size: .9375rem; font-weight: 600; }
+  @media (max-width: 960px) {
+    .ab-hero-foot { grid-template-columns: minmax(0, 1fr); }
+    .ab-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 22px; }
+    .ab-rail > div:nth-child(3) { border-left: 0; padding-left: 0; }
+  }
+  @media (max-width: 640px) { .ab-band { border-radius: 22px; margin-inline: 16px; } }
 
   /* Story */
   .ab-story-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(32px, 6vw, 112px); align-items: start; }
   .ab-story-side { position: sticky; top: 120px; display: grid; gap: 18px; }
-  .ab-story-text { display: grid; gap: 22px; }
-  .ab-story-text .t-lead { max-width: 60ch; color: var(--text-2); }
-  .ab-quote { margin: 12px 0 0; padding-left: 20px; border-left: 3px solid var(--r-500); font-family: var(--font-display); font-stretch: var(--display-stretch); font-style: italic; font-weight: 600; font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem); letter-spacing: -.02em; line-height: 1.2; color: var(--text); }
-  @media (max-width: 860px) { .ab-story-grid { grid-template-columns: 1fr; } .ab-story-side { position: static; } }
+  .ab-year-big { font-family: var(--font-display); font-stretch: 75%; font-weight: 800; font-size: clamp(5rem, 3rem + 7vw, 10rem); line-height: .8; letter-spacing: -.05em; color: transparent; -webkit-text-stroke: 1.5px var(--line-2); margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+  .ab-story-text { display: grid; gap: 22px; padding-top: clamp(0px, 4vw, 64px); }
+  .ab-lede { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 600; font-size: clamp(1.25rem, 1rem + .9vw, 1.75rem); letter-spacing: -.02em; line-height: 1.4; color: var(--text); max-width: 34ch; }
+  .ab-story-text .t-body { margin: 0; max-width: 62ch; color: var(--text-2); font-size: 1.0625rem; line-height: 1.65; }
+  .ab-quote { margin: clamp(64px, 9vw, 128px) 0 0; display: grid; gap: 18px; justify-items: start; }
+  .ab-quote i { font-size: clamp(2.5rem, 2rem + 2vw, 4rem); color: var(--r-500); line-height: 1; }
+  .ab-quote p { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(2.5rem, 1.2rem + 5vw, 6rem); letter-spacing: -.045em; line-height: 1; text-wrap: balance; }
+  .ab-quote cite { font-style: normal; font-size: .9375rem; color: var(--text-3); }
+  @media (max-width: 860px) { .ab-story-grid { grid-template-columns: minmax(0, 1fr); } .ab-story-side { position: static; } .ab-story-text { padding-top: 0; } }
 
-  /* Mission and vision */
-  .ab-purpose-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 4vw, 64px); }
-  .ab-purpose-item { display: grid; gap: 14px; align-content: start; }
-  .ab-purpose-item p { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 600; font-size: clamp(1.25rem, 1rem + .9vw, 1.75rem); letter-spacing: -.02em; line-height: 1.35; color: var(--text); max-width: 32ch; }
-  @media (max-width: 760px) { .ab-purpose-grid { grid-template-columns: 1fr; } }
+  /* Mission and vision: inverted band */
+  .ab-purpose { padding: clamp(72px, 9vw, 136px) 0; background: var(--text); color: var(--bg); }
+  .ab-purpose-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 112px); }
+  .ab-purpose-item { display: grid; gap: 20px; align-content: start; padding-top: 22px; border-top: 1px solid color-mix(in oklab, var(--bg) 22%, transparent); }
+  .ab-purpose-tag { display: inline-flex; align-items: center; gap: 10px; font-size: .8125rem; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; color: color-mix(in oklab, var(--bg) 66%, transparent); }
+  .ab-purpose-tag i { font-size: 18px; color: var(--r-400); }
+  .ab-purpose-item p { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 600; font-size: clamp(1.375rem, 1rem + 1.2vw, 2.125rem); letter-spacing: -.025em; line-height: 1.3; max-width: 30ch; text-wrap: pretty; }
+  @media (max-width: 760px) { .ab-purpose-grid { grid-template-columns: minmax(0, 1fr); } }
 
-  /* Values */
-  .ab-values-grid { list-style: none; margin: clamp(36px, 5vw, 56px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-  .ab-value { display: grid; gap: 12px; align-content: start; padding: clamp(22px, 2.4vw, 30px); border-radius: var(--r-surface); background: var(--surface); border: 1px solid var(--line); }
-  .ab-value .ico { transition: background-color var(--d-ui) ease, color var(--d-ui) ease, transform 500ms var(--ease-out); }
-  @media (hover: hover) { .ab-value:hover .ico { background: var(--r-500); color: #fff; border-color: transparent; transform: translateY(-2px); } }
-  @media (max-width: 1100px) { .ab-values-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 560px) { .ab-values-grid { grid-template-columns: 1fr; } }
+  /* Values: ledger rows that line up */
+  .ab-ledger { list-style: none; margin: clamp(36px, 5vw, 56px) 0 0; padding: 0; border-top: 1px solid var(--text); }
+  .ab-ledger li { position: relative; isolation: isolate; display: grid; grid-template-columns: 48px minmax(0, .9fr) minmax(0, 1.1fr); gap: 10px clamp(16px, 3vw, 48px); align-items: center; padding: clamp(22px, 2.6vw, 34px) clamp(4px, 1vw, 16px); border-bottom: 1px solid var(--line); }
+  .ab-ledger li::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--surface); opacity: 0; transition: opacity var(--d-ui) ease; }
+  .ab-ledger .ico { width: 48px; height: 48px; transition: background-color var(--d-ui) ease, color var(--d-ui) ease, transform 500ms var(--ease-out); }
+  .ab-ledger h3 { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.375rem); letter-spacing: -.035em; line-height: 1.05; transition: transform 500ms var(--ease-out); }
+  .ab-ledger p { margin: 0; color: var(--text-2); line-height: 1.55; max-width: 52ch; }
+  @media (hover: hover) {
+    .ab-ledger li:hover::before { opacity: 1; }
+    .ab-ledger li:hover .ico { background: var(--r-500); color: #fff; border-color: transparent; transform: rotate(-6deg); }
+    .ab-ledger li:hover h3 { transform: translateX(8px); }
+  }
+  @media (max-width: 860px) {
+    .ab-ledger li { grid-template-columns: 48px minmax(0, 1fr); align-items: start; }
+    .ab-ledger h3 { align-self: center; }
+    .ab-ledger p { grid-column: 2; }
+  }
 
   /* Journey: a line that fills as you scroll, dots light as it reaches them */
   .ab-line { position: relative; list-style: none; margin: clamp(44px, 6vw, 72px) 0 0; padding: 34px 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
   .ab-line-track { position: absolute; left: 0; right: 0; top: 7px; height: 2px; border-radius: 2px; background: var(--line-2); }
   .ab-line-fill { position: absolute; inset: 0; border-radius: inherit; background: var(--r-500); transform-origin: 0 50%; transform: scaleX(var(--jp, 1)); }
   .ab-step { position: relative; display: grid; gap: 8px; align-content: start; }
+  .ab-step p { max-width: 34ch; }
   .ab-dot { position: absolute; top: -34px; left: 0; width: 16px; height: 16px; border-radius: 50%; background: var(--bg-sunk); border: 2px solid var(--r-500); transition: background-color 400ms ease, transform 500ms var(--ease-out); }
   .ab-step.is-lit .ab-dot { background: var(--r-500); transform: scale(1.1); }
   .ab-year { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem); letter-spacing: -.035em; line-height: 1; color: var(--signal-ink); }
   @media (max-width: 860px) {
-    .ab-line { grid-template-columns: 1fr; padding: 0 0 0 36px; gap: 32px; }
+    .ab-line { grid-template-columns: minmax(0, 1fr); padding: 0 0 0 36px; gap: 32px; }
     .ab-line-track { left: 7px; right: auto; top: 4px; bottom: 4px; width: 2px; height: auto; }
     .ab-line-fill { transform-origin: 50% 0; transform: scaleY(var(--jp, 1)); }
     .ab-dot { top: 2px; left: -36px; }
   }
 
   /* Founders */
-  .ab-founders { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: clamp(36px, 5vw, 56px); }
-  .ab-founder { display: grid; grid-template-columns: auto 1fr; gap: clamp(18px, 2.4vw, 32px); align-items: start; padding: clamp(24px, 3vw, 40px); border-radius: 28px; background: var(--surface); border: 1px solid var(--line); }
-  .ab-mono { width: clamp(72px, 6vw, 96px); aspect-ratio: 1; border-radius: 22px; display: grid; place-items: center; background: var(--r-500); color: #fff; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 800; font-size: clamp(1.75rem, 1.4rem + 1vw, 2.5rem); letter-spacing: -.04em; }
+  .ab-founders { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 5vw, 96px); margin-top: clamp(36px, 5vw, 56px); }
+  .ab-founder { display: grid; gap: 24px; align-content: start; padding-top: 28px; border-top: 1px solid var(--text); }
+  .ab-mono { font-family: var(--font-display); font-stretch: 75%; font-weight: 800; font-size: clamp(5rem, 3rem + 6vw, 9rem); line-height: .8; letter-spacing: -.05em; color: transparent; -webkit-text-stroke: 1.5px var(--r-500); transition: color 500ms var(--ease-out); }
+  @media (hover: hover) { .ab-founder:hover .ab-mono { color: var(--r-500); } }
   .ab-founder-copy { display: grid; gap: 10px; min-width: 0; }
-  .ab-founder-copy h3 { font-size: clamp(1.5rem, 1.2rem + 1vw, 2.125rem); }
+  .ab-founder-copy h3 { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(1.625rem, 1.2rem + 1.2vw, 2.375rem); letter-spacing: -.035em; line-height: 1.05; }
+  .ab-founder-copy .t-body { margin: 4px 0 0; color: var(--text-2); max-width: 56ch; line-height: 1.6; }
   .ab-role { font-size: .75rem; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; color: var(--signal-ink); }
   .ab-founder-copy .link { justify-self: start; margin-top: 6px; }
-  @media (max-width: 960px) { .ab-founders { grid-template-columns: 1fr; } }
-  @media (max-width: 480px) { .ab-founder { grid-template-columns: 1fr; } }
+  @media (max-width: 860px) { .ab-founders { grid-template-columns: minmax(0, 1fr); } }
 
   /* Expertise and industries */
-  .ab-skills-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 5vw, 96px); }
-  .ab-skills-grid > div { display: grid; gap: 14px; align-content: start; }
-  .ab-chips { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-  .ab-chips li { padding: 9px 14px; border-radius: var(--r-pill); background: var(--surface); border: 1px solid var(--line); font-size: .9375rem; color: var(--text-2); }
-  .ab-industries { list-style: none; margin: 10px 0 0; padding: 0; display: grid; border-top: 1px solid var(--line); }
+  .ab-skills-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: clamp(32px, 6vw, 112px); }
+  .ab-skills-grid > div { display: grid; gap: 18px; align-content: start; }
+  .ab-know { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 700; font-size: clamp(1.625rem, 1.1rem + 1.6vw, 2.75rem); letter-spacing: -.035em; line-height: 1.25; color: var(--text); text-wrap: pretty; }
+  .ab-know span { transition: color var(--d-ui) ease; }
+  .ab-know i { font-style: normal; font-weight: 400; color: var(--r-500); margin: 0 .12em; }
+  @media (hover: hover) { .ab-know:hover span { color: var(--text-3); } .ab-know span:hover { color: var(--text); } }
+  .ab-industries { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--text); }
   .ab-industries li { display: grid; grid-template-columns: 40px 1fr; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); font-weight: 600; }
-  @media (max-width: 860px) { .ab-skills-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 860px) { .ab-skills-grid { grid-template-columns: minmax(0, 1fr); } }
 
-  /* Closing call to action */
-  .ab-cta-inner { display: grid; gap: 22px; justify-items: start; }
+  /* Closing panel */
+  .ab-cta { padding: clamp(56px, 7vw, 112px) 0 clamp(72px, 9vw, 136px); }
+  .ab-cta-panel { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(28px, 5vw, 80px); align-items: end; padding: clamp(32px, 5vw, 80px); border-radius: 36px; background: var(--r-500); color: #fff; overflow: hidden; }
+  .ab-cta-title { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(2.5rem, 1.2rem + 4.4vw, 5.5rem); letter-spacing: -.045em; line-height: .98; }
+  .ab-cta-title .t-quiet { color: rgb(255 255 255 / .72); }
+  .ab-cta-side { display: grid; gap: 22px; }
+  .ab-cta-side p { margin: 0; font-size: var(--fs-lead); line-height: 1.5; color: rgb(255 255 255 / .9); max-width: 40ch; }
+  .ab-btn-light { background: #fff; color: var(--r-700); }
+  .ab-btn-line { background: transparent; color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .55); }
+  @media (hover: hover) { .ab-btn-line:hover { background: rgb(255 255 255 / .12); } }
+  @media (max-width: 860px) { .ab-cta-panel { grid-template-columns: minmax(0, 1fr); border-radius: 26px; } }
 </style>
 
 <script>
-  import { ScrollTrigger, reduce } from '../scripts/motion';
+  import { gsap, ScrollTrigger, reduce } from '../scripts/motion';
+
+  /* The photo band drifts slower than the page */
+  const bandImg = document.querySelector<HTMLElement>('[data-band]');
+  if (bandImg && !reduce) {
+    gsap.fromTo(bandImg, { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: bandImg.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
+  }
 
   /* Journey line fills with scroll; each milestone lights when the line reaches it */
   const line = document.querySelector<HTMLElement>('[data-journey]');

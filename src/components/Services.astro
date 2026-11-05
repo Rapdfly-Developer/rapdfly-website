@@ -1,177 +1,194 @@
 ---
-/* Services: every service is a small tile in one mosaic. Practice chips filter
-   it; choosing a tile expands it in place into its detail and the grid reflows
-   around it (animated with View Transitions where the browser supports them). */
+/* Services: an index. Every service is listed at once, grouped by practice.
+   On wide screens, pointing at (or focusing) a row shows that service in a
+   sticky preview beside the list. On phones each row opens in place. */
 import { Image } from 'astro:assets';
 import { practices } from '../data/services';
 const svgs = import.meta.glob<string>('../assets/logos/*.svg', { query: '?raw', import: 'default', eager: true });
 const mark = (slug?: string) => (slug ? svgs[`../assets/logos/${slug}.svg`] : '');
-const tiles = practices.flatMap(p => p.services.map(s => ({ ...s, practice: p })));
+const all = practices.flatMap(p => p.services.map(s => ({ ...s, practice: p })));
+let k = 0;
+const groups = practices.map(p => ({ ...p, rows: p.services.map(s => ({ ...s, k: k++ })) }));
 ---
 <section class="section svc" id="services" data-stop>
   <div class="wrap">
     <div class="section-head svc-head">
       <span class="t-label" data-lift>Services</span>
       <h2 class="t-h1" data-split>Four practices. <span class="t-quiet">One team that stays.</span></h2>
-      <p class="t-body" data-lift style="--i:3">All {tiles.length} services at a glance. Pick a practice to narrow it down, or open any tile to see what's included.</p>
+      <p class="t-body" data-lift style="--i:3">All {all.length} services, side by side. Point at any one to see what it includes.</p>
     </div>
 
-    <div class="mosaic-filters" role="toolbar" aria-label="Filter services by practice" data-lift style="--i:4">
-      <button class="mf" type="button" aria-pressed="true" data-filter="all">All <span>{tiles.length}</span></button>
-      {practices.map(p => <button class="mf" type="button" aria-pressed="false" data-filter={p.id}>{p.name} <span>{p.services.length}</span></button>)}
-    </div>
+    <div class="svc-index" data-svc>
+      <div class="svc-cols">
+        {groups.map((p, gi) => (
+          <div class="svc-col" data-practice={p.id} data-lift style={`--i:${gi}`}>
+            <h3 class="svc-col-head">{p.name}<sup>{p.rows.length}</sup></h3>
+            <ul>
+              {p.rows.map(s => (
+                <li class="svc-item">
+                  <button class:list={['svc-row', { 'is-on': s.k === 0 }]} type="button" data-k={s.k} aria-expanded="false" aria-controls={`svc-m-${s.k}`}>
+                    <span class="svc-row-ico" aria-hidden="true">{s.logo ? <span class="svc-logo" set:html={mark(s.logo)} /> : <i class={`ph-light ph-${s.icon}`}></i>}</span>
+                    <span class="svc-row-name">{s.name}</span>
+                    {s.isNew && <span class="chip chip--signal svc-new">New</span>}
+                    <i class="ph ph-arrow-right svc-row-go" aria-hidden="true"></i>
+                  </button>
+                  <div class="svc-more" id={`svc-m-${s.k}`} hidden>
+                    <p>{s.description}</p>
+                    <ul class="svc-points">{s.points.map(pt => <li><i class="ph ph-check"></i>{pt}</li>)}</ul>
+                    <a class="btn btn--sm btn--signal" href="#contact" data-service={s.name}>Discuss {s.name}<span class="btn-ico"><i class="ph ph-arrow-right"></i><i class="ph ph-arrow-right"></i></span></a>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
 
-    <ul class="mosaic" data-mosaic>
-      {tiles.map((s, i) => (
-        <li class="tile" data-practice={s.practice.id} style={`view-transition-name: tile-${i}`} data-lift>
-          <button class="tile-face" type="button" aria-expanded="false" aria-controls={`tile-d-${i}`}>
-            <span class="tile-icon">{s.logo ? <span class="tile-logo" set:html={mark(s.logo)} /> : <i class={`ph-light ph-${s.icon}`} aria-hidden="true"></i>}</span>
-            <span class="tile-text">
-              <small>{s.practice.name}</small>
-              <b>{s.name}</b>
-            </span>
-            {s.isNew && <span class="chip chip--signal tile-new">New</span>}
-            <i class="ph ph-plus tile-plus" aria-hidden="true"></i>
-          </button>
-          <div class="tile-detail" id={`tile-d-${i}`} hidden>
-            <div class="tile-pic"><Image src={s.image} alt="" width={720} loading="lazy" /></div>
-            <div class="tile-copy">
-              <span class="t-label">{s.practice.name}</span>
-              <h3 class="t-h2">{s.name}</h3>
-              <p class="t-body">{s.description}</p>
-              <ul class="tile-points">{s.points.map(pt => <li><i class="ph ph-check"></i>{pt}</li>)}</ul>
+      <aside class="svc-view" aria-label="Selected service" data-lift style="--i:2">
+        {all.map((s, i) => (
+          <article class="svc-panel" data-k={i} hidden={i !== 0}>
+            <div class="svc-pic">
+              <Image src={s.image} alt="" width={760} widths={[480, 760, 1080]} sizes="(max-width: 960px) 0px, 38vw" loading={i === 0 ? 'eager' : 'lazy'} />
+              <span class="svc-pic-tag">{s.practice.name}</span>
+            </div>
+            <div class="svc-panel-copy">
+              <h3>{s.name}{s.isNew && <span class="chip chip--signal svc-new">New</span>}</h3>
+              <p>{s.description}</p>
+              <ul class="svc-points">{s.points.map(pt => <li><i class="ph ph-check"></i>{pt}</li>)}</ul>
               <a class="btn btn--sm btn--signal" href="#contact" data-service={s.name}>Discuss {s.name}<span class="btn-ico"><i class="ph ph-arrow-right"></i><i class="ph ph-arrow-right"></i></span></a>
             </div>
-            <button class="icon-btn tile-close" type="button" aria-label={`Close ${s.name}`}><i class="ph ph-x"></i></button>
-          </div>
-        </li>
-      ))}
-    </ul>
+          </article>
+        ))}
+      </aside>
+    </div>
   </div>
 </section>
 
 <style is:global>
-  .svc-head { margin-bottom: clamp(28px, 3.5vw, 44px); }
+  .svc-head { margin-bottom: clamp(32px, 4vw, 56px); }
 
-  /* Filters */
-  .mosaic-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-  .mf { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: var(--r-pill); border: 1px solid var(--line-2); background: var(--surface); color: var(--text-2); font-size: .9375rem; font-weight: 600; cursor: pointer; transition: background-color var(--d-ui) ease, color var(--d-ui) ease, border-color var(--d-ui) ease, transform var(--d-press) var(--ease-out); }
-  .mf span { font-size: .75rem; font-weight: 650; color: var(--text-3); font-variant-numeric: tabular-nums; }
-  .mf:active { transform: scale(.96); }
-  .mf[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: transparent; }
-  .mf[aria-pressed="true"] span { color: color-mix(in oklab, var(--bg) 70%, transparent); }
-  @media (hover: hover) { .mf:hover { border-color: var(--text-3); color: var(--text); } .mf[aria-pressed="true"]:hover { color: var(--bg); } }
+  .svc-index { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 72px); align-items: start; }
 
-  /* Mosaic */
-  .mosaic { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(168px, 46%), 1fr)); grid-auto-flow: dense; gap: 10px; }
-  .tile { position: relative; min-width: 0; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); transition: border-color var(--d-ui) ease, box-shadow 400ms var(--ease-out); }
-  .tile[hidden] { display: none; }
-  .tile-face { width: 100%; height: 100%; min-height: 150px; display: grid; grid-template-rows: 1fr auto; gap: 18px; padding: 16px; border: 0; border-radius: inherit; background: none; color: var(--text); text-align: left; cursor: pointer; }
-  .tile-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); color: var(--text-2); font-size: 21px; transition: background-color var(--d-ui) ease, color var(--d-ui) ease, transform 500ms var(--ease-out); }
-  .tile-logo { display: inline-flex; height: 15px; }
-  .tile-logo svg { height: 100%; width: auto; max-width: 30px; }
-  .tile-text { display: grid; gap: 3px; align-content: end; padding-right: 22px; }
-  .tile-text small { font-size: .6875rem; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; color: var(--text-3); }
-  .tile-text b { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: 1.1875rem; letter-spacing: -.02em; line-height: 1.15; }
-  .tile-new { position: absolute; top: 18px; right: 16px; height: 20px; font-size: .6875rem; padding: 0 7px; }
-  .tile-plus { position: absolute; right: 16px; bottom: 18px; font-size: 16px; color: var(--text-3); transition: transform 400ms var(--ease-out), color var(--d-ui) ease; }
-  @media (hover: hover) {
-    .tile:not(.is-open):hover { border-color: var(--text-3); box-shadow: var(--shadow-1); }
-    .tile:not(.is-open):hover .tile-icon { background: var(--r-500); color: #fff; border-color: transparent; transform: translateY(-2px); }
-    .tile:not(.is-open):hover .tile-plus { color: var(--signal-ink); transform: rotate(90deg); }
+  /* The index: four practice groups in a 2 x 2 grid of plain rows */
+  .svc-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(36px, 4vw, 56px) clamp(24px, 3vw, 48px); }
+  .svc-col ul { list-style: none; margin: 0; padding: 0; }
+  .svc-col-head { display: flex; align-items: flex-start; gap: 6px; margin: 0 0 6px; padding-bottom: 14px; border-bottom: 1px solid var(--text); font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(1.375rem, 1.1rem + .8vw, 1.875rem); letter-spacing: -.03em; line-height: 1; }
+  .svc-col-head sup { font-family: var(--font-sans); font-size: .75rem; font-weight: 650; letter-spacing: 0; color: var(--text-3); font-variant-numeric: tabular-nums; top: 0; line-height: 1.4; }
+
+  .svc-item { border-bottom: 1px solid var(--line); }
+  .svc-row { position: relative; width: 100%; display: grid; grid-template-columns: 30px minmax(0, 1fr) auto 18px; align-items: center; gap: 12px; min-height: 54px; padding: 8px 6px 8px 4px; border: 0; background: none; color: var(--text-2); font: inherit; font-size: 1.0313rem; font-weight: 600; letter-spacing: -.01em; text-align: left; cursor: pointer; transition: color 240ms ease; }
+  .svc-row-ico { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; font-size: 18px; color: var(--text-3); transition: background-color 240ms ease, color 240ms ease, transform 500ms var(--ease-out); }
+  .svc-logo { display: inline-flex; height: 12px; }
+  .svc-logo svg { height: 100%; width: auto; max-width: 24px; fill: currentColor; }
+  .svc-row-name { min-width: 0; transition: transform 500ms var(--ease-out); }
+  .svc-new { height: 20px; font-size: .6875rem; padding: 0 7px; }
+  .svc-row-go { font-size: 15px; color: var(--signal-ink); opacity: 0; transform: translateX(-8px); transition: opacity 240ms ease, transform 400ms var(--ease-out); }
+
+  /* Pointing at the index dims the rest, so the row under the pointer reads first */
+  @media (hover: hover) and (min-width: 961px) { .svc-cols:hover .svc-row:not(:hover):not(.is-on) { color: var(--text-3); } }
+  .svc-row:hover, .svc-row.is-on, .svc-row[aria-expanded="true"] { color: var(--text); }
+  .svc-row.is-on .svc-row-ico, .svc-row[aria-expanded="true"] .svc-row-ico { background: var(--r-500); color: #fff; }
+  .svc-row.is-on .svc-row-name { transform: translateX(4px); }
+  .svc-row.is-on .svc-row-go { opacity: 1; transform: none; }
+  .svc-row:focus-visible { outline: 2px solid var(--r-500); outline-offset: -2px; border-radius: 8px; }
+
+  /* The preview: one service at a time, sticky beside the list */
+  .svc-view { position: sticky; top: 104px; }
+  .svc-panel { display: grid; border-radius: 28px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-2); overflow: hidden; }
+  .svc-panel[hidden] { display: none; }
+  .svc-pic { position: relative; margin: 10px 10px 0; border-radius: 20px; overflow: hidden; aspect-ratio: 16 / 10; background: var(--bg-sunk); }
+  .svc-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .svc-pic-tag { position: absolute; left: 12px; top: 12px; padding: 6px 11px; border-radius: var(--r-pill); background: color-mix(in oklab, var(--surface) 88%, transparent); backdrop-filter: blur(8px); font-size: .75rem; font-weight: 650; color: var(--text); }
+  .svc-panel-copy { display: grid; gap: 14px; padding: clamp(20px, 2vw, 28px) clamp(22px, 2.2vw, 32px) clamp(24px, 2.4vw, 32px); }
+  .svc-panel-copy h3 { display: flex; align-items: center; gap: 10px; margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(1.625rem, 1.3rem + 1vw, 2.25rem); letter-spacing: -.035em; line-height: 1.05; }
+  .svc-panel-copy p, .svc-more p { margin: 0; color: var(--text-2); line-height: 1.55; max-width: 52ch; }
+  .svc-points { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; }
+  .svc-points li { display: grid; grid-template-columns: 16px 1fr; gap: 8px; font-size: .875rem; color: var(--text-2); line-height: 1.4; }
+  .svc-points i { color: var(--signal-ink); margin-top: 2px; }
+  .svc-panel-copy .btn, .svc-more .btn { justify-self: start; margin-top: 4px; }
+
+  /* Each new preview slides in: the photo wipes open, the words follow */
+  @media (prefers-reduced-motion: no-preference) {
+    .svc-panel.is-new .svc-pic img { animation: svc-wipe 620ms var(--ease-out) both; }
+    .svc-panel.is-new .svc-panel-copy > * { animation: svc-rise 520ms var(--ease-out) both; }
+    .svc-panel.is-new .svc-panel-copy > :nth-child(2) { animation-delay: 40ms; }
+    .svc-panel.is-new .svc-panel-copy > :nth-child(3) { animation-delay: 80ms; }
+    .svc-panel.is-new .svc-panel-copy > :nth-child(4) { animation-delay: 120ms; }
   }
+  @keyframes svc-wipe { from { clip-path: inset(0 0 0 100%); transform: scale(1.06); } to { clip-path: inset(0); transform: none; } }
+  @keyframes svc-rise { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
 
-  /* Open tile: spans more columns and rows, the rest of the grid flows around it */
-  .tile.is-open { grid-column: span 4; grid-row: span 2; border-color: var(--line-2); box-shadow: var(--shadow-2); }
-  .tile.is-open .tile-face { display: none; }
-  .tile-detail { position: relative; display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); height: 100%; }
-  .tile-detail[hidden] { display: none; }
-  .tile-pic { position: relative; margin: 8px; border-radius: 14px; overflow: hidden; background: var(--bg-sunk); min-height: 220px; }
-  .tile-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .tile-copy { display: grid; gap: 12px; align-content: start; padding: 24px 56px 24px 16px; }
-  .tile-copy h3 { font-size: clamp(1.5rem, 1.2rem + 1vw, 2.125rem); }
-  .tile-points { list-style: none; margin: 4px 0 6px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; }
-  .tile-points li { display: grid; grid-template-columns: 16px 1fr; gap: 8px; font-size: .875rem; color: var(--text-2); line-height: 1.4; }
-  .tile-points i { color: var(--signal-ink); margin-top: 2px; }
-  .tile-copy .btn { justify-self: start; }
-  .tile-close { position: absolute; top: 14px; right: 14px; background: var(--surface); }
-  @media (max-width: 1100px) { .tile.is-open { grid-column: span 3; } }
-  @media (max-width: 760px) {
-    .tile.is-open { grid-column: 1 / -1; grid-row: auto; }
-    .tile-detail { grid-template-columns: 1fr; }
-    .tile-pic { min-height: 0; aspect-ratio: 16 / 9; }
-    .tile-copy { padding: 8px 18px 20px; }
-    .tile-points { grid-template-columns: 1fr; }
-    .tile-face { min-height: 128px; }
+  /* Inline detail is for phones only */
+  .svc-more { display: grid; gap: 14px; padding: 4px 4px 22px 46px; }
+  .svc-more[hidden] { display: none; }
+  @media (min-width: 961px) { .svc-more { display: none !important; } .svc-row { cursor: default; } }
+
+  @media (max-width: 1200px) and (min-width: 961px) { .svc-points { grid-template-columns: 1fr; } }
+  @media (max-width: 960px) {
+    .svc-index { grid-template-columns: minmax(0, 1fr); }
+    .svc-view { display: none; }
+    .svc-row-go { opacity: 1; transform: rotate(90deg); color: var(--text-3); transition: transform 400ms var(--ease-out); }
+    .svc-row[aria-expanded="true"] .svc-row-go { transform: rotate(-90deg); color: var(--signal-ink); }
+    .svc-row.is-on:not([aria-expanded="true"]) .svc-row-ico { background: none; color: var(--text-3); }
+    .svc-row.is-on .svc-row-name { transform: none; }
   }
-
-  /* View Transitions: tiles glide to their new places */
-  ::view-transition-group(*) { animation-duration: 520ms; animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
-  ::view-transition-old(*), ::view-transition-new(*) { height: 100%; }
+  @media (max-width: 640px) { .svc-cols { grid-template-columns: minmax(0, 1fr); } .svc-points { grid-template-columns: 1fr; } .svc-more { padding-left: 4px; } }
 </style>
 
 <script>
-  import { reduce, scrollToTarget, lenis } from '../scripts/motion';
+  import { reduce, scrollToTarget } from '../scripts/motion';
 
-  const mosaic = document.querySelector<HTMLElement>('[data-mosaic]')!;
-  const tiles = [...mosaic.querySelectorAll<HTMLElement>('.tile')];
-  const filters = [...document.querySelectorAll<HTMLButtonElement>('.mf')];
+  const root = document.querySelector<HTMLElement>('[data-svc]')!;
+  const rows = [...root.querySelectorAll<HTMLButtonElement>('.svc-row')];
+  const panels = [...root.querySelectorAll<HTMLElement>('.svc-panel')];
+  const wide = matchMedia('(min-width: 961px)');
+  let current = 0;
 
-  /* Run a DOM change as a View Transition when available, so tiles glide */
-  const morph = (change: () => void) => {
-    if (reduce || !document.startViewTransition) { change(); return Promise.resolve(); }
-    lenis?.stop();
-    const vt = document.startViewTransition(change);
-    return vt.finished.finally(() => { lenis?.start(); window.dispatchEvent(new Event('rf:layout')); });
+  /* Wide screens: show one service in the preview */
+  const select = (k: number) => {
+    if (k === current) return;
+    rows[current]?.classList.remove('is-on');
+    panels[current]?.setAttribute('hidden', '');
+    panels[current]?.classList.remove('is-new');
+    current = k;
+    rows[k].classList.add('is-on');
+    const panel = panels[k];
+    panel.querySelectorAll('img').forEach(img => (img.loading = 'eager'));
+    panel.removeAttribute('hidden');
+    if (!reduce) { panel.classList.remove('is-new'); void panel.offsetWidth; panel.classList.add('is-new'); }
   };
 
-  const close = (tile: HTMLElement) => {
-    tile.classList.remove('is-open');
-    tile.querySelector('.tile-detail')!.setAttribute('hidden', '');
-    tile.querySelector('.tile-face')!.setAttribute('aria-expanded', 'false');
-  };
-  const open = (tile: HTMLElement) => {
-    tiles.filter(t => t !== tile && t.classList.contains('is-open')).forEach(close);
-    tile.classList.add('is-open');
-    tile.querySelector('.tile-detail')!.removeAttribute('hidden');
-    tile.querySelector('.tile-face')!.setAttribute('aria-expanded', 'true');
+  /* Phones: each row opens its own detail in place */
+  const toggle = (row: HTMLButtonElement, force?: boolean) => {
+    const more = document.getElementById(row.getAttribute('aria-controls')!)!;
+    const open = force ?? row.getAttribute('aria-expanded') !== 'true';
+    row.setAttribute('aria-expanded', String(open));
+    more.hidden = !open;
+    window.dispatchEvent(new Event('rf:layout'));
   };
 
-  tiles.forEach(tile => {
-    const img = tile.querySelector<HTMLImageElement>('.tile-pic img');
-    tile.querySelector('.tile-face')!.addEventListener('click', () => {
-      if (img) img.loading = 'eager';
-      morph(() => open(tile)).then(() => {
-        const r = tile.getBoundingClientRect();
-        if (r.top < 90 || r.bottom > innerHeight) scrollToTarget(tile, -110);
-        tile.querySelector<HTMLElement>('.tile-close')?.focus({ preventScroll: true });
-      });
+  let intent = 0;
+  rows.forEach((row, k) => {
+    // Warm the photo a moment before it is needed
+    row.addEventListener('pointerenter', e => {
+      if (!wide.matches || e.pointerType === 'touch') return;
+      panels[k].querySelectorAll('img').forEach(img => (img.loading = 'eager'));
+      clearTimeout(intent);
+      intent = window.setTimeout(() => select(k), 70);
     });
-    tile.querySelector('.tile-close')!.addEventListener('click', () => {
-      morph(() => close(tile)).then(() => tile.querySelector<HTMLElement>('.tile-face')?.focus({ preventScroll: true }));
-    });
-    tile.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && tile.classList.contains('is-open')) { e.stopPropagation(); tile.querySelector<HTMLElement>('.tile-close')!.click(); }
-    });
+    row.addEventListener('pointerleave', () => clearTimeout(intent));
+    row.addEventListener('focus', () => { if (wide.matches) select(k); });
+    row.addEventListener('click', () => { if (wide.matches) select(k); else toggle(row); });
   });
 
-  /* Practice chips show one practice, or all */
-  filters.forEach(f => f.addEventListener('click', () => {
-    const want = f.dataset.filter;
-    morph(() => {
-      filters.forEach(x => x.setAttribute('aria-pressed', String(x === f)));
-      tiles.forEach(t => {
-        const show = want === 'all' || t.dataset.practice === want;
-        if (!show) close(t);
-        t.hidden = !show;
-        if (show) t.classList.add('is-in', 'is-settled');
-      });
-    });
-  }));
-
   /* Links elsewhere (e.g. "Cloud services" in the hero) can pick a practice */
-  document.querySelectorAll<HTMLElement>('[data-open-practice]').forEach(a =>
-    a.addEventListener('click', () => filters.find(f => f.dataset.filter === a.dataset.openPractice)?.click()));
+  document.querySelectorAll<HTMLElement>('[data-open-practice]').forEach(a => a.addEventListener('click', () => {
+    const first = root.querySelector<HTMLButtonElement>(`.svc-col[data-practice="${a.dataset.openPractice}"] .svc-row`);
+    if (!first) return;
+    const k = Number(first.dataset.k);
+    if (wide.matches) select(k); else toggle(first, true);
+    setTimeout(() => scrollToTarget(first.closest('.svc-col') as HTMLElement, -110), 30);
+  }));
 
   /* "Discuss X" prefills the contact form's service */
   document.querySelectorAll<HTMLElement>('[data-service]').forEach(a => a.addEventListener('click', () => {

@@ -41,6 +41,12 @@ function countUp(el: HTMLElement) {
 
 /* Once an entrance has played, drop its transition so scroll scenes can move it freely */
 const settle = (el: HTMLElement) => {
+  if (el.hasAttribute('data-split')) {
+    // Words rise one after another; unmask once the last one has landed
+    const words = el.querySelectorAll('.w').length;
+    setTimeout(() => el.classList.add('is-settled'), 1000 + words * 45);
+    return;
+  }
   if (!el.hasAttribute('data-lift')) return;
   const delay = parseFloat(getComputedStyle(el).transitionDelay) * 1000 || 0;
   setTimeout(() => el.classList.add('is-settled'), 800 + delay);

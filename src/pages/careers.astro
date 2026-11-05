@@ -32,17 +32,18 @@ const roleOptions = [...new Set([...roles.map(r => r.title), 'Something else'])]
   </section>
 
   <section class="section cr-life" data-stop id="life">
-    <div class="wrap">
-      <div class="section-head">
+    <div class="wrap cr-life-wrap">
+      <div class="section-head cr-life-head">
         <span class="t-label" data-lift>Life at Rapdfly</span>
         <h2 class="t-h1" data-split>A small team where your work <span class="t-quiet">moves the needle.</span></h2>
+        <p class="t-body" data-lift style="--i:3">Six things people tell us they did not expect to find at a company our size.</p>
       </div>
-      <ul class="cr-life-grid">
+      <ul class="cr-life-list">
         {life.map((l, i) => (
-          <li class="cr-life-item spot" data-lift style={`--i:${i}`}>
+          <li class="cr-life-row" data-lift style={`--i:${i}`}>
             <span class="ico"><i class={`ph-light ph-${l.icon}`}></i></span>
-            <h3 class="t-h3">{l.title}</h3>
-            <p class="t-small">{l.text}</p>
+            <h3>{l.title}</h3>
+            <p>{l.text}</p>
           </li>
         ))}
       </ul>
@@ -125,14 +126,26 @@ const roleOptions = [...new Set([...roles.map(r => r.title), 'Something else'])]
   .cr-updated { font-size: .75rem; color: var(--text-3); margin-top: 6px; }
   @media (max-width: 960px) { .cr-hero-grid { grid-template-columns: 1fr; } .cr-hero { min-height: 0; } }
 
-  /* Life at Rapdfly: six things in a clean grid with hairlines */
-  .cr-life-grid { list-style: none; margin: clamp(36px, 5vw, 56px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
-  .cr-life-item { display: grid; gap: 12px; align-content: start; padding: clamp(22px, 2.4vw, 34px); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); transition: background-color var(--d-ui) ease; }
-  .cr-life-item .ico { transition: background-color var(--d-ui) ease, color var(--d-ui) ease, transform 500ms var(--ease-out); }
-  .cr-life-item p { max-width: 38ch; }
-  @media (hover: hover) { .cr-life-item:hover { background: var(--surface); } .cr-life-item:hover .ico { background: var(--r-500); color: #fff; border-color: transparent; transform: translateY(-2px); } }
-  @media (max-width: 960px) { .cr-life-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 600px) { .cr-life-grid { grid-template-columns: 1fr; } }
+  /* Life at Rapdfly: sticky heading beside a ledger of aligned rows */
+  .cr-life-wrap { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(32px, 6vw, 112px); align-items: start; }
+  .cr-life-head { position: sticky; top: 120px; margin: 0; }
+  .cr-life-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .cr-life-row { position: relative; isolation: isolate; display: grid; grid-template-columns: 44px minmax(0, .85fr) minmax(0, 1.15fr); gap: 8px clamp(16px, 2vw, 32px); align-items: center; padding: clamp(20px, 2.2vw, 28px) clamp(4px, 1vw, 16px); border-bottom: 1px solid var(--line); }
+  .cr-life-row::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--surface); opacity: 0; transition: opacity var(--d-ui) ease; }
+  .cr-life-row .ico { width: 44px; height: 44px; transition: background-color var(--d-ui) ease, color var(--d-ui) ease, transform 500ms var(--ease-out); }
+  .cr-life-row h3 { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(1.25rem, 1rem + .7vw, 1.625rem); letter-spacing: -.025em; line-height: 1.15; text-wrap: balance; transition: transform 500ms var(--ease-out); }
+  .cr-life-row p { margin: 0; font-size: .9688rem; line-height: 1.55; color: var(--text-2); max-width: 48ch; }
+  @media (hover: hover) {
+    .cr-life-row:hover::before { opacity: 1; }
+    .cr-life-row:hover .ico { background: var(--r-500); color: #fff; border-color: transparent; transform: rotate(-6deg); }
+    .cr-life-row:hover h3 { transform: translateX(6px); }
+  }
+  @media (max-width: 1100px) {
+    .cr-life-row { grid-template-columns: 44px minmax(0, 1fr); align-items: start; }
+    .cr-life-row h3 { align-self: center; }
+    .cr-life-row p { grid-column: 2; }
+  }
+  @media (max-width: 860px) { .cr-life-wrap { grid-template-columns: minmax(0, 1fr); } .cr-life-head { position: static; } }
 
   /* Roles */
   .cr-role-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: clamp(36px, 5vw, 56px); }

@@ -438,7 +438,9 @@ p { margin: 0; text-wrap: pretty; }
    -------------------------------------------------------------------------- */
 
 /* Word rise: headlines arrive one word at a time from behind a mask */
-[data-split] .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .1em; margin-bottom: -.1em; }
+[data-split] .w { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 .14em .12em; margin: 0 -.14em -.12em; }
+/* Once a headline has arrived the mask is no longer needed; let italic overhang and descenders breathe */
+[data-split].is-settled .w { overflow: visible; }
 [data-split] .w > span { display: inline-block; transform: translateY(105%); transition: transform 900ms var(--ease-out); transition-delay: calc(var(--wi, 0) * 45ms + var(--delay, 0ms)); }
 [data-split].is-in .w > span { transform: none; }
 
