@@ -26,7 +26,7 @@ import { products } from '../data/products';
               )}
               {p.specs && <div class="specs">{p.specs.map(s => <span class="chip">{s}</span>)}</div>}
               {p.uses && (
-                <div class="uses">
+                <div class="uses" style={`--acc:${p.accent}`}>
                   {p.uses.map(u => <span class="use"><i class={`ph-light ph-${u.icon}`} aria-hidden="true"></i>{u.label}</span>)}
                 </div>
               )}

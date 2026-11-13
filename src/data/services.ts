@@ -25,6 +25,7 @@ export const practices: Practice[] = [
       { name: 'SAP', icon: 'stack', description: 'SAP implementations, roll-outs, cloud migrations and upgrades for businesses of every size.', points: ['S/4HANA implementation', 'Cloud migration (RISE)', 'Upgrades and roll-outs', 'Module configuration'] },
       { name: 'Zoho', icon: 'squares-four', description: 'The full Zoho suite implemented and tuned, from CRM and sales automation to migrations.', points: ['Zoho CRM', 'Sales and marketing automation', 'Migration and health checks', 'Custom workflows'] },
       { name: 'Odoo', icon: 'circles-four', isNew: true, description: 'Odoo ERP and CRM implemented, customised, migrated and integrated with the systems you already run.', points: ['Implementation', 'Custom modules', 'Migration and upgrades', 'Integrations'] },
+      { name: 'Digital twin', icon: 'cube-transparent', isNew: true, description: 'A live virtual copy of your plant, assets or process, fed by real sensor data, so you can test a change before you make it.', points: ['Asset and plant models', 'Live IoT data sync', 'What-if simulation', 'Predictive maintenance'] },
     ],
   },
   {

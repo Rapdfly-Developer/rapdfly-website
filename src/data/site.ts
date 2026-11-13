@@ -1,3 +1,4 @@
+import { practices } from './services';
 export const site = {
   name: 'Rapdfly',
   legal: 'Rapdfly Private Limited',
@@ -33,7 +34,7 @@ export const sections = [
 export const stats = [
   { value: '2018', label: 'Founded in Bangalore' },
   { count: 50, suffix: '+', label: 'Projects delivered' },
-  { count: 23, label: 'Services across four practices' },
+  { count: practices.reduce((n, p) => n + p.services.length, 0), label: 'Services across four practices' },
   { count: 99, suffix: '%', label: 'Client satisfaction' },
 ];
 

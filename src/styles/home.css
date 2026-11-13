@@ -28,8 +28,8 @@
   .show-tab { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px 12px 12px; border: 0; border-radius: 14px; background: transparent; color: var(--text-3); text-align: left; cursor: pointer; transition: background-color var(--d-ui) ease; }
   .show-tab .ico { width: 34px; height: 34px; font-size: 17px; border-radius: 10px; flex: none; transition: background-color var(--d-ui) ease, color var(--d-ui) ease; }
   .show-tab b { display: block; font-size: .875rem; font-weight: 500; color: var(--text-2); line-height: 1.25; white-space: nowrap; }
-  @media (max-width: 1440px) { .show-tab small { display: none; } }
   .show-tab small { display: block; font-size: .75rem; white-space: nowrap; }
+  @media (max-width: 1440px) { .show-tab small { display: none; } }
   .show-tab[aria-selected="true"] { background: var(--surface-2); }
   .show-tab[aria-selected="true"] b { color: var(--text); }
   .show-tab[aria-selected="true"] .ico { background: var(--r-500); color: #fff; border-color: transparent; }
@@ -78,7 +78,7 @@
   .pcard-top { display: flex; gap: 8px; flex-wrap: wrap; }
   .uses { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
   .use { display: grid; justify-items: start; gap: 10px; padding: 12px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); font-size: .8125rem; font-weight: 600; line-height: 1.3; color: var(--text-2); }
-  .use i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: color-mix(in oklab, #B7791F 14%, var(--surface)); color: #8F5E16; font-size: 19px; }
+  .use i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: color-mix(in oklab, var(--acc, #B7791F) 14%, var(--surface)); color: color-mix(in oklab, var(--acc, #B7791F) 80%, var(--text)); font-size: 19px; }
   .specs { display: flex; flex-wrap: wrap; gap: 6px; }
   .specs .chip { height: 26px; font-size: .75rem; }
   .feat { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; }
@@ -139,6 +139,9 @@
   [data-lift].is-settled { transition: none; }
   .show.is-away .show-tab .bar { animation-play-state: paused; }
   .show-tab .tab-text { min-width: 0; }
+  /* Five or more products: names may wrap onto two lines rather than collide */
+  .show-tabs[style*="--n:5"] .show-tab b, .show-tabs[style*="--n:6"] .show-tab b { white-space: normal; text-wrap: balance; }
+  .show-tabs[style*="--n:5"] .show-tab, .show-tabs[style*="--n:6"] .show-tab { padding-inline: 6px; }
 
   /* Products: a deck. Cards share one height so the card on top always covers
      the one beneath; the covered card's content fades out, so nothing mixes.

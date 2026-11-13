@@ -1,5 +1,7 @@
 import type { ImageMetadata } from 'astro';
 import type { Visual } from '../components/ProductMedia.astro';
+import cowField from '../assets/products/cow-band-field.png';
+import cowCollar from '../assets/products/cow-band-collar.png';
 
 export interface Fact { value?: string; count?: number; unit?: string; label: string }
 
@@ -30,6 +32,8 @@ export interface Product {
   type: string;
   icon: string;          // Phosphor icon name
   image?: ImageMetadata;
+  /** A closer product shot for the demo page, when the main image is a scene. */
+  uiImage?: ImageMetadata;
   /** A visual drawn in code instead of a photo (src/components/visuals). */
   visual?: Visual;
   alt: string;
@@ -239,6 +243,61 @@ export const products: Product[] = [
         { id: 'residue', label: 'Which residue do you have?', type: 'multi', pass: 'Residue', options: ['Rice husk', 'Coconut husk', 'Groundnut shell', 'Mixed biomass', 'Not sure yet'] },
         { id: 'volume', label: 'Roughly how much a month?', type: 'pick', pass: 'Volume', options: ['Under 10 tonnes', '10 to 100 tonnes', '100 to 1,000 tonnes', 'Over 1,000 tonnes', 'Not sure'] },
         { id: 'scale', label: 'What scale are you planning?', type: 'pick', options: ['Farm', 'Co-op', 'Industrial', 'Still deciding'] },
+      ],
+    },
+  },
+  {
+    id: 'Cow Smart Neck Band',
+    slug: 'cow-neck-band',
+    accent: '#3D7A2E',
+    name: 'Cow Smart Neck Band',
+    type: 'Livestock IoT',
+    icon: 'cow',
+    image: cowField,
+    uiImage: cowCollar,
+    alt: 'A dairy cow in a field wearing the Rapdfly smart neck band',
+    heroLine: 'that watches every cow.',
+    short: 'Track, monitor and protect every cow, one band at a time.',
+    description:
+      'A rugged neck band that reads each cow\'s body temperature, movement and location every few minutes, and alerts you on your phone when a reading crosses a safe limit, often before illness is visible.',
+    heroFacts: [
+      { value: 'Under 1 min', label: 'From reading to alert' },
+      { value: 'LoRa', label: 'Several km, no SIM or Wi-Fi' },
+      { value: 'IP65', label: 'Rugged and waterproof' },
+    ],
+    features: [
+      'Live location of every cow on a map',
+      'Body temperature and activity, day and night',
+      'Colour-coded fever alerts, with SMS to the nearest vet',
+      'Geo-fence alerts when a cow leaves the safe area',
+      'Rechargeable, solar-assisted battery',
+      'Long-range LoRa: no SIM or Wi-Fi on the band',
+    ],
+    uses: [
+      { icon: 'drop', label: 'Dairy farms' },
+      { icon: 'tree', label: 'Grazing herds' },
+      { icon: 'shield-check', label: 'Cattle insurance' },
+      { icon: 'users-three', label: 'Cooperatives and FPOs' },
+    ],
+    links: [],
+    demo: {
+      headline: 'See every cow on one screen.',
+      lead: 'A 30 minute walkthrough of the band, the farm dashboard and the fever alerts, with a band in hand at your farm or over a video call.',
+      title: 'Neck band walkthrough',
+      length: '30 min',
+      formats: ['Farm visit', 'Video call'],
+      agenda: [
+        'The band itself: sensors, status lights and battery',
+        'Live map, geo-fences and each cow\'s history',
+        'How fever alerts work, from blue to red',
+        'Range, receivers and coverage for your land',
+        'Pricing for your herd, and how to start a pilot',
+      ],
+      questions: [
+        { id: 'who', label: 'Which best describes you?', type: 'pick', required: true, pass: 'You are', options: ['Dairy farmer', 'Grazing herd owner', 'Cooperative or FPO', 'Cattle insurer', 'Veterinary service', 'Something else'] },
+        { id: 'herd', label: 'How many cattle would wear a band?', type: 'pick', pass: 'Herd', options: ['Under 20', '20 to 100', '100 to 500', 'Over 500'] },
+        { id: 'focus', label: 'What matters most to you?', type: 'multi', pass: 'Focus', options: ['Early fever alerts', 'Live location', 'Geo-fence alerts', 'Health history for insurance', 'Monitoring many small herds'] },
+        { id: 'place', label: 'Where are the animals kept?', type: 'text', placeholder: 'Village and district' },
       ],
     },
   },

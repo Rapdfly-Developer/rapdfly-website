@@ -35,7 +35,7 @@ const passQs = plan.questions.filter((q: any) => q.pass);
         </div>
         <div class="dm-media bezel" data-lift style="--i:3"><div class="plate">
           <div class:list={['dm-media-in', { 'is-visual': p.visual }]}>
-            <ProductMedia image={p.image} visual={p.visual} ui facts={p.heroFacts} alt={p.alt} widths={[640, 960, 1280]} sizes="(max-width: 960px) 100vw, 50vw" loading="eager" fetchpriority="high" />
+            <ProductMedia image={p.uiImage ?? p.image} visual={p.visual} ui facts={p.heroFacts} class={p.uiImage ? "is-shot" : undefined} alt={p.alt} widths={[640, 960, 1280]} sizes="(max-width: 960px) 100vw, 50vw" loading="eager" fetchpriority="high" />
           </div>
         </div></div>
       </div>
@@ -173,6 +173,7 @@ const passQs = plan.questions.filter((q: any) => q.pass);
   .dm .btn--signal { --_bg: var(--acc-ink); }
   @media (hover: hover) { .dm .btn--signal:hover { --_bg: color-mix(in oklab, var(--acc) 65%, black); } }
   .dm-media-in { position: relative; aspect-ratio: 16 / 10.5; overflow: hidden; border-radius: var(--r-inner); }
+  .dm-media-in > img.is-shot { object-fit: contain; padding: 6% 4%; background: #fff; }
   .dm-media-in > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   @media (max-width: 960px) { .dm-hero-grid { grid-template-columns: 1fr; } }
 
