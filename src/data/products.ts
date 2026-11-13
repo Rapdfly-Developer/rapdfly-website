@@ -247,15 +247,15 @@ export const products: Product[] = [
     },
   },
   {
-    id: 'Cow Smart Neck Band',
-    slug: 'cow-neck-band',
+    id: 'RF Cattle Smart Neck Band',
+    slug: 'rf-cattle-neck-band',
     accent: '#3D7A2E',
-    name: 'Cow Smart Neck Band',
+    name: 'RF Cattle Smart Neck Band',
     type: 'Livestock IoT',
     icon: 'cow',
     image: cowField,
     uiImage: cowCollar,
-    alt: 'A dairy cow in a field wearing the Rapdfly smart neck band',
+    alt: 'A dairy cow in a field wearing the RF Cattle Smart Neck Band',
     heroLine: 'that watches every cow.',
     short: 'Track, monitor and protect every cow, one band at a time.',
     description:
@@ -283,7 +283,7 @@ export const products: Product[] = [
     demo: {
       headline: 'See every cow on one screen.',
       lead: 'A 30 minute walkthrough of the band, the farm dashboard and the fever alerts, with a band in hand at your farm or over a video call.',
-      title: 'Neck band walkthrough',
+      title: 'RF Cattle Smart Neck Band walkthrough',
       length: '30 min',
       formats: ['Farm visit', 'Video call'],
       agenda: [
