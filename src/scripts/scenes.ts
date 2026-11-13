@@ -48,43 +48,43 @@ document.fonts.ready.then(() => mm.add(WIDE, () => {
   /* Products: a sticky deck. All cards get the height of the tallest so the
      card on top covers the one beneath completely; as a card is covered it
      shrinks a little and a solid shade fades its content out, so no text or
-     photo ever shows through. If a full card can't fit the screen, the deck
-     is skipped and the cards simply rise into place one after another. */
+     photo ever shows through. Each card sticks just below the navbar, a
+     little lower than the one before. When a card is taller than the screen
+     allows, it sticks higher instead: it scrolls until its bottom is in view,
+     then holds while the next card slides over it. So the deck works on any
+     screen height and with any number of products. */
   const stack = document.querySelector<HTMLElement>('[data-stack]');
   if (stack) {
     const items = [...stack.querySelectorAll<HTMLElement>('.stack-item')];
     const cards = items.map(it => it.querySelector<HTMLElement>('[data-stack-card]')!);
-    cards.forEach(c => (c.style.height = ''));
-    const tallest = Math.max(...cards.map(c => c.offsetHeight));
-    const room = innerHeight - 96 - (items.length - 1) * 14 - 24;
-
-    if (tallest <= room) {
-      stack.classList.add('is-stacked');
-      cards.forEach(c => (c.style.height = `${tallest}px`));
-      items.forEach((item, i) => {
-        const next = items[i + 1];
-        if (!next) return;
-        const covered = { trigger: next, start: 'top bottom', end: `top ${96 + (i + 1) * 14}px`, scrub: true };
-        gsap.to(cards[i], { scale: 0.94, ease: 'none', scrollTrigger: covered });
-        gsap.to(cards[i], { '--dim': 1, ease: 'power1.in', scrollTrigger: covered });
-      });
-    } else {
-      cards.forEach(card => gsap.fromTo(card, { y: 90, scale: 0.94, opacity: 0.35 }, {
-        y: 0, scale: 1, opacity: 1, ease: 'none',
-        scrollTrigger: { trigger: card, start: 'top bottom', end: 'top 55%', scrub: true },
-      }));
-    }
-    /* Keep the shared height right when the window is resized */
-    const refit = () => {
-      if (!stack.classList.contains('is-stacked')) return;
+    let tallest = 0;
+    const stickAt = (i: number) => Math.min(96 + i * 14, innerHeight - tallest - 24);
+    const fit = () => {
       cards.forEach(c => (c.style.height = ''));
-      const h = Math.max(...cards.map(c => c.offsetHeight));
-      cards.forEach(c => (c.style.height = `${h}px`));
-      ScrollTrigger.refresh();
+      tallest = Math.max(...cards.map(c => c.offsetHeight));
+      cards.forEach(c => (c.style.height = `${tallest}px`));
+      items.forEach((item, i) => (item.style.top = `${stickAt(i)}px`));
     };
+
+    stack.classList.add('is-stacked');
+    fit();
+    items.forEach((item, i) => {
+      const next = items[i + 1];
+      if (!next) return;
+      const covered = { trigger: next, start: 'top bottom', end: () => `top ${stickAt(i + 1)}px`, scrub: true, invalidateOnRefresh: true };
+      gsap.to(cards[i], { scale: 0.94, ease: 'none', scrollTrigger: covered });
+      gsap.to(cards[i], { '--dim': 1, ease: 'power1.in', scrollTrigger: covered });
+    });
+
+    /* Keep the shared height and sticking points right when the window is resized */
     let t = 0;
-    const onResize = () => { clearTimeout(t); t = window.setTimeout(refit, 200); };
+    const onResize = () => { clearTimeout(t); t = window.setTimeout(() => { fit(); ScrollTrigger.refresh(); }, 200); };
     addEventListener('resize', onResize);
-    return () => { removeEventListener('resize', onResize); stack.classList.remove('is-stacked'); cards.forEach(c => (c.style.height = '')); };
+    return () => {
+      removeEventListener('resize', onResize);
+      stack.classList.remove('is-stacked');
+      cards.forEach(c => (c.style.height = ''));
+      items.forEach(it => (it.style.top = ''));
+    };
   }
 }));
