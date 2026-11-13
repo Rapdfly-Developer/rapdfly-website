@@ -8,8 +8,8 @@ export const practices: Practice[] = [
     name: 'Enterprise IT',
     services: [
       { name: 'ERP', icon: 'tree-structure', description: 'Unify finance, supply chain, manufacturing, HR and operations on one platform, with full visibility and control.', points: ['Finance and accounting', 'Supply chain and inventory', 'HR, payroll and workforce', 'Real-time analytics'] },
-      { name: 'HMMS', icon: 'first-aid-kit', description: 'End-to-end hospital management: patient records, appointments, pharmacy, labs and billing in one platform.', points: ['EMR / EHR records', 'Appointments and scheduling', 'Pharmacy and labs', 'Insurance and billing'] },
-      { name: 'FMMS', icon: 'buildings', description: 'Assets, maintenance, space planning and energy monitoring for commercial and industrial facilities.', points: ['Asset lifecycle', 'Preventive maintenance', 'Work orders', 'Energy monitoring and IoT'] },
+      { name: 'HMIS', icon: 'first-aid-kit', description: 'End-to-end hospital management: patient records, appointments, pharmacy, labs and billing in one platform.', points: ['EMR / EHR records', 'Appointments and scheduling', 'Pharmacy and labs', 'Insurance and billing'] },
+      { name: 'CMMS', icon: 'buildings', description: 'Assets, maintenance, space planning and energy monitoring for commercial and industrial facilities.', points: ['Asset lifecycle', 'Preventive maintenance', 'Work orders', 'Energy monitoring and IoT'] },
       { name: 'EIS', icon: 'chart-line-up', description: 'Decision support from integrated enterprise data: executive dashboards and cross-department intelligence.', points: ['Executive dashboards', 'KPI and OKR monitoring', 'Data warehousing', 'Predictive reporting'] },
       { name: 'ERM', icon: 'shield-check', description: 'Identify, assess and reduce risk with automated compliance tracking, audits and live risk heat maps.', points: ['Risk assessment', 'Compliance and audit', 'Incident management', 'Regulatory reporting'] },
     ],
