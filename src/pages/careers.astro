@@ -27,11 +27,13 @@ const day = [
   { when: 'Whenever suits', moment: 'Your hours, your rhythm', item: byTitle['Flexible working'] },
 ].filter(d => d.item);
 
-/* Find your fit: each answer points at a role */
-const quiz = [
-  { q: 'What do you enjoy most?', a: [['Making things people see and use', 'Frontend developer'], ['Making things work behind the scenes', 'Backend developer'], ['Getting people and plans moving', 'Project manager']] },
-  { q: 'Pick your perfect Friday', a: [['Polishing a screen until it feels right', 'Frontend developer'], ['Making a slow system fast', 'Backend developer'], ['Unblocking three teams before lunch', 'Project manager']] },
-  { q: 'Your secret weapon', a: [['An eye for detail', 'Frontend developer'], ['Systems thinking', 'Backend developer'], ['Clear communication', 'Project manager']] },
+/* How we hire: the path from a note to day one */
+const steps = [
+  { icon: 'paper-plane-tilt', title: 'Send a note', text: 'Fill in the blanks below. It takes two minutes and needs no cover letter.' },
+  { icon: 'envelope-open', title: 'We read it', text: 'Every note is read by the founders. When there is a fit, now or later, we write back.' },
+  { icon: 'chats-circle', title: 'A real conversation', text: 'A relaxed chat about what you have built and what you want to learn. No trick questions.' },
+  { icon: 'code', title: 'A small, real task', text: 'Something close to the work you would do here, so both sides can see the fit.' },
+  { icon: 'handshake', title: 'Day one', text: 'You start on a live project, with someone beside you to learn from.' },
 ];
 const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', 'Repeat'];
 ---
@@ -47,7 +49,7 @@ const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', '
         <p class="t-lead" data-lift style="--i:4">A small team doing big enterprise work. We hire a few people at a time, freshers as gladly as veterans, and AI skills are an advantage, never a requirement.</p>
         <div class="hero-actions" data-lift style="--i:5">
           <a class="btn btn--signal" href="#note">Write to us<span class="btn-ico"><i class="ph ph-arrow-down"></i><i class="ph ph-arrow-down"></i></span></a>
-          <a class="btn btn--ghost" href="#fit">Find your fit<span class="btn-ico"><i class="ph ph-arrow-down"></i><i class="ph ph-arrow-down"></i></span></a>
+          <a class="btn btn--ghost" href="#hiring">How we hire<span class="btn-ico"><i class="ph ph-arrow-down"></i><i class="ph ph-arrow-down"></i></span></a>
         </div>
       </div>
 
@@ -95,33 +97,27 @@ const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', '
     </ol>
   </section>
 
-  <!-- Find your fit -->
-  <section class="section cj-fit" id="fit" data-stop>
-    <div class="wrap cj-fit-grid">
-      <div class="cj-fit-side">
-        <span class="t-label" data-lift>Find your fit</span>
-        <h2 class="t-h1" data-split>Three questions. <span class="t-quiet">One good match.</span></h2>
-        <p class="t-body" data-lift style="--i:3">Answer by instinct. We'll suggest the role that suits you and put it straight into your note.</p>
-        <div class="cj-progress" aria-hidden="true">{quiz.map(() => <span></span>)}</div>
+  <!-- How we hire -->
+  <section class="section cj-hire" id="hiring" data-stop>
+    <div class="wrap">
+      <div class="section-head">
+        <span class="t-label" data-lift>How we hire</span>
+        <h2 class="t-h1" data-split>Five steps. <span class="t-quiet">No black box.</span></h2>
+        <p class="t-body" data-lift style="--i:3">A short, human process. You always know where you stand and what comes next.</p>
       </div>
-      <div class="cj-quiz card" data-quiz data-lift style="--i:2">
-        {quiz.map((q, qi) => (
-          <fieldset class="cj-q" data-q={qi}>
-            <legend><span class="cj-q-n">{qi + 1}/{quiz.length}</span>{q.q}</legend>
-            <div class="cj-opts">
-              {q.a.map(([label, role]) => <button class="cj-opt" type="button" aria-pressed="false" data-role-vote={role}>{label}</button>)}
-            </div>
-          </fieldset>
+      <ol class="cj-path" data-path style={`--steps:${steps.length}`}>
+        <li class="cj-path-line" aria-hidden="true"><i data-path-fill></i></li>
+        {steps.map((st, i) => (
+          <li class="cj-step" data-step style={`--i:${i}`}>
+            <span class="cj-step-dot" aria-hidden="true"><i class={`ph ph-${st.icon}`}></i></span>
+            <span class="cj-step-n">Step {i + 1}</span>
+            <h3>{st.title}</h3>
+            <p>{st.text}</p>
+          </li>
         ))}
-        <div class="cj-result" data-result hidden>
-          <span class="cj-result-tag"><i class="ph ph-sparkle"></i>Your match</span>
-          <b class="cj-result-role" data-result-role></b>
-          <p data-result-text></p>
-          <div class="cj-result-acts">
-            <a class="btn btn--sm btn--signal" href="#note" data-result-go>Write to us as one<span class="btn-ico"><i class="ph ph-arrow-down"></i><i class="ph ph-arrow-down"></i></span></a>
-            <button class="btn btn--sm btn--ghost btn--plain" type="button" data-quiz-reset>Start again</button>
-          </div>
-        </div>
+      </ol>
+      <div class="cj-hire-cta" data-lift>
+        <a class="btn btn--signal" href="#note">Start with step one<span class="btn-ico"><i class="ph ph-arrow-down"></i><i class="ph ph-arrow-down"></i></span></a>
       </div>
     </div>
   </section>
@@ -269,40 +265,31 @@ const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', '
   .cj-moment.is-hot .cj-when, .cj-moment.is-hot .cj-moment-ico { background: rgba(255,255,255,.18); color: #fff; }
   .cj-moment.is-hot .cj-moment-line, .cj-moment.is-hot p { color: rgba(255,255,255,.88); }
 
-  /* ---------- Find your fit ---------- */
-  .cj-fit-grid { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(32px, 5vw, 80px); align-items: start; }
-  .cj-fit-side { position: sticky; top: 120px; display: grid; gap: 18px; }
-  .cj-progress { display: flex; gap: 8px; margin-top: 8px; }
-  .cj-progress span { width: 44px; height: 6px; border-radius: 6px; background: var(--line-2); transition: background-color 400ms ease; }
-  .cj-progress span.is-on { background: var(--r-500); }
-  .cj-quiz { display: grid; gap: 28px; padding: clamp(22px, 3vw, 38px); }
-  .cj-q { margin: 0; padding: 0 0 26px; border: 0; border-bottom: 1px solid var(--line); min-width: 0; }
-  .cj-q:last-of-type { padding-bottom: 0; border-bottom: 0; }
-  .cj-q legend { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; padding: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(1.25rem, 1.05rem + .6vw, 1.625rem); letter-spacing: -.02em; }
-  .cj-q-n { display: inline-grid; place-items: center; height: 26px; padding: 0 9px; border-radius: var(--r-pill); background: var(--surface-2); font-family: var(--font-sans); font-size: .75rem; font-weight: 700; color: var(--text-3); letter-spacing: 0; }
-  .cj-opts { display: flex; flex-wrap: wrap; gap: 10px; }
-  .cj-opt { padding: 12px 18px; border-radius: 16px; border: 1.5px solid var(--line-2); background: var(--surface); color: var(--text); font: inherit; font-size: .9375rem; font-weight: 550; text-align: left; cursor: pointer; transition: transform var(--d-press) var(--ease-out), border-color var(--d-ui) ease, background-color var(--d-ui) ease, color var(--d-ui) ease; }
-  @media (hover: hover) { .cj-opt:hover { border-color: var(--text-3); transform: translateY(-2px); } }
-  .cj-opt:active { transform: scale(.97); }
-  .cj-opt[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: transparent; }
-  .cj-result { display: grid; gap: 12px; padding: 24px; border-radius: 22px; background: var(--r-500); color: #fff; animation: cj-pop 600ms var(--ease-out); }
-  .cj-result[hidden] { display: none; }
-  @keyframes cj-pop { from { opacity: 0; transform: translateY(14px) scale(.97); } }
-  .cj-result-tag { display: inline-flex; align-items: center; gap: 8px; font-size: .75rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; opacity: .9; }
-  .cj-result-role { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 800; font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.75rem); letter-spacing: -.035em; line-height: 1; }
-  .cj-result p { color: rgba(255,255,255,.9); max-width: 52ch; }
-  .cj-result-acts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
-  .cj-result .btn { background: #fff; color: var(--r-700); border-color: #fff; }
-  .cj-result .btn--ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.55); }
-  @media (max-width: 960px) { .cj-fit-grid { grid-template-columns: minmax(0, 1fr); } .cj-fit-side { position: static; } }
+  /* ---------- How we hire ---------- */
+  .cj-path { --fill: 0; position: relative; list-style: none; margin: clamp(40px, 5vw, 64px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(var(--steps), minmax(0, 1fr)); --gap: clamp(14px, 2vw, 28px); gap: var(--gap); }
+  .cj-path-line { position: absolute; left: 32px; right: calc((100% - (var(--steps) - 1) * var(--gap)) / var(--steps) - 32px); top: 31px; height: 3px; border-radius: 3px; background: var(--line-2); }
+  .cj-path-line i { position: absolute; inset: 0; border-radius: inherit; background: var(--r-500); transform-origin: 0 50%; transform: scaleX(var(--fill)); }
+  .cj-step { position: relative; display: grid; align-content: start; gap: 10px; }
+  .cj-step-dot { position: relative; z-index: 1; display: grid; place-items: center; width: 64px; height: 64px; margin-bottom: 14px; border-radius: 50%; background: var(--surface); border: 2px solid var(--line-2); color: var(--text-3); font-size: 26px; transition: background-color 400ms ease, border-color 400ms ease, color 400ms ease, transform 500ms var(--ease-out); }
+  .cj-step.is-on .cj-step-dot { background: var(--r-500); border-color: var(--r-500); color: #fff; transform: scale(1.06); box-shadow: 0 10px 30px -10px color-mix(in oklab, var(--r-500) 70%, transparent); }
+  .cj-step-n { font-size: .75rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--text-3); transition: color 400ms ease; }
+  .cj-step.is-on .cj-step-n { color: var(--signal-ink); }
+  .cj-step h3 { font-size: clamp(1.25rem, 1.05rem + .6vw, 1.625rem); letter-spacing: -.025em; line-height: 1.1; }
+  .cj-step p { font-size: .9375rem; line-height: 1.55; color: var(--text-2); max-width: 30ch; }
+  .cj-hire-cta { margin-top: clamp(32px, 4vw, 48px); }
+  @media (max-width: 900px) {
+    .cj-path { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+    .cj-path-line { left: 30px; right: auto; top: 32px; bottom: 32px; width: 3px; height: auto; }
+    .cj-path-line i { transform-origin: 50% 0; transform: scaleY(var(--fill)); }
+    .cj-step { grid-template-columns: 64px minmax(0, 1fr); column-gap: 20px; row-gap: 6px; }
+    .cj-step-dot { grid-row: span 3; margin: 0; }
+  }
 
   /* ---------- Roles ---------- */
   .cj-role-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: clamp(36px, 5vw, 56px); }
   .cj-role { position: relative; display: flex; flex-direction: column; gap: 16px; padding: clamp(22px, 2.4vw, 32px); overflow: hidden; transition: transform 500ms var(--ease-out), box-shadow 400ms ease; }
   .cj-role::before { content: ""; position: absolute; left: 0; top: 0; height: 4px; width: 100%; background: var(--r-500); transform: scaleX(0); transform-origin: 0 50%; transition: transform 600ms var(--ease-out); }
   @media (hover: hover) { .cj-role:hover { transform: translateY(-6px); box-shadow: var(--shadow-2); } .cj-role:hover::before { transform: scaleX(1); } }
-  .cj-role.is-match { box-shadow: 0 0 0 2px var(--r-500), var(--shadow-2); }
-  .cj-role.is-match::before { transform: scaleX(1); }
   .cj-role-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
   .cj-state { display: inline-flex; align-items: center; gap: 8px; font-size: .8125rem; font-weight: 650; color: var(--text-3); }
   .cj-state > span { width: 8px; height: 8px; border-radius: 50%; background: var(--text-3); }
@@ -414,40 +401,21 @@ const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', '
     addEventListener('resize', sync); sync();
   }
 
-  /* Find your fit: three answers, one suggested role */
-  const quiz = document.querySelector<HTMLElement>('[data-quiz]');
-  if (quiz) {
-    const qs = [...quiz.querySelectorAll<HTMLElement>('.cj-q')];
-    const dots = [...document.querySelectorAll<HTMLElement>('.cj-progress span')];
-    const result = quiz.querySelector<HTMLElement>('[data-result]')!;
-    const cards = [...document.querySelectorAll<HTMLElement>('[data-role-card]')];
-    const summaries: Record<string, string> = {};
-    cards.forEach(c => { summaries[c.dataset.roleCard!] = c.querySelector('.t-body')?.textContent || ''; });
-    let match = '';
-    const tally = () => {
-      const picks = qs.map(q => q.querySelector<HTMLElement>('[aria-pressed="true"]')?.dataset.roleVote).filter(Boolean) as string[];
-      dots.forEach((d, i) => d.classList.toggle('is-on', i < picks.length));
-      if (picks.length < qs.length) { result.hidden = true; cards.forEach(c => c.classList.remove('is-match')); return; }
-      const count: Record<string, number> = {};
-      picks.forEach(p => (count[p] = (count[p] || 0) + 1));
-      /* A three-way tie goes to the first answer */
-      match = Object.entries(count).sort((a, b) => b[1] - a[1])[0][0];
-      if (Object.keys(count).length === picks.length) match = picks[0];
-      quiz.querySelector('[data-result-role]')!.textContent = match;
-      quiz.querySelector('[data-result-text]')!.textContent = summaries[match] || '';
-      result.hidden = false;
-      cards.forEach(c => c.classList.toggle('is-match', c.dataset.roleCard === match));
+  /* How we hire: the line fills and each step lights up as the section scrolls past */
+  const path = document.querySelector<HTMLElement>('[data-path]');
+  if (path) {
+    const fill = path.querySelector<HTMLElement>('[data-path-fill]')!;
+    const stepEls = [...path.querySelectorAll<HTMLElement>('[data-step]')];
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const r = path.getBoundingClientRect(), vh = innerHeight;
+      const p = reduce ? 1 : Math.min(1, Math.max(0, (vh * .85 - r.top) / (r.height + vh * .35)));
+      path.style.setProperty('--fill', p.toFixed(3));
+      stepEls.forEach((el, i) => el.classList.toggle('is-on', p >= i / (stepEls.length - 1) - .001));
     };
-    quiz.querySelectorAll<HTMLButtonElement>('.cj-opt').forEach(b => b.addEventListener('click', () => {
-      b.closest('.cj-q')!.querySelectorAll('.cj-opt').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
-      tally();
-    }));
-    quiz.querySelector('[data-result-go]')!.addEventListener('click', e => { e.preventDefault(); toLetter(match); });
-    quiz.querySelector('[data-quiz-reset]')!.addEventListener('click', () => {
-      quiz.querySelectorAll('.cj-opt').forEach(o => o.setAttribute('aria-pressed', 'false'));
-      tally();
-      quiz.querySelector<HTMLButtonElement>('.cj-opt')?.focus();
-    });
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    addEventListener('resize', update); update();
   }
 
   /* Role buttons preselect the role in the letter */
