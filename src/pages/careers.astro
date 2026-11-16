@@ -329,6 +329,23 @@ const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', '
   .blank--wide input { min-width: 14ch; }
   .blank select { appearance: none; cursor: pointer; padding-right: 1.1em; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23E81A1A' stroke-width='1.6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 2px center; background-size: .5em; }
   .blank select option { color: initial; }
+  /* The dropdowns: a card in the site's own style where the browser allows it (Chrome, Edge); elsewhere the native list */
+  @supports (appearance: base-select) {
+    .blank select, .blank select::picker(select) { appearance: base-select; }
+    .blank select { background-image: none; padding-right: 4px; align-items: baseline; gap: .3em; }
+    .blank select::picker-icon { content: ""; width: .5em; height: .5em; align-self: center; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23E81A1A' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat center / contain; transition: rotate var(--d-ui) var(--ease-out); }
+    .blank select:open::picker-icon { rotate: 180deg; }
+    .blank select:open { border-bottom-color: var(--r-500); background: var(--signal-wash); }
+    .blank select::picker(select) { margin-top: 10px; padding: 6px; min-width: anchor-size(width); border: 1px solid var(--line); border-radius: 18px; background: var(--surface); box-shadow: var(--shadow-2); opacity: 0; translate: 0 -6px; transition: opacity 180ms ease, translate 220ms var(--ease-out), overlay 220ms allow-discrete, display 220ms allow-discrete; }
+    .blank select:open::picker(select) { opacity: 1; translate: 0 0; }
+    @starting-style { .blank select:open::picker(select) { opacity: 0; translate: 0 -6px; } }
+    .blank select option { display: flex; align-items: center; gap: 12px; padding: 11px 16px; border-radius: 12px; font-family: var(--font-sans); font-size: 1rem; font-weight: 550; letter-spacing: 0; line-height: 1.3; color: var(--text-2); background: transparent; cursor: pointer; transition: background-color var(--d-ui) ease, color var(--d-ui) ease; }
+    .blank select option:hover, .blank select option:focus-visible { outline: none; background: var(--surface-2); color: var(--text); }
+    .blank select option:checked { background: var(--signal-wash); color: var(--signal-ink); font-weight: 700; }
+    .blank select option::checkmark { order: 1; margin-left: auto; content: ""; width: 14px; height: 14px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath d='M2.5 7.5 5.5 10.5 11.5 3.5' fill='none' stroke='%23E81A1A' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain; }
+    .blank select option:not(:checked)::checkmark { visibility: hidden; }
+  }
+  @media (prefers-reduced-motion: reduce) { .blank select::picker(select) { transition: none; } }
   .blank input::placeholder { color: var(--text-3); font-weight: 400; font-style: italic; }
   .blank input:focus, .blank select:focus { outline: none; border-bottom-color: var(--r-500); background: var(--signal-wash); }
   .blank.is-filled input { border-bottom-color: var(--text); }
