@@ -32,6 +32,8 @@ export interface Product {
   type: string;
   icon: string;          // Phosphor icon name
   image?: ImageMetadata;
+  /** Short name for tight spots such as the hero tabs (defaults to name). */
+  tab?: string;
   /** A closer product shot for the demo page, when the main image is a scene. */
   uiImage?: ImageMetadata;
   /** A visual drawn in code instead of a photo (src/components/visuals). */
@@ -251,6 +253,7 @@ export const products: Product[] = [
     slug: 'rf-cattle-neck-band',
     accent: '#3D7A2E',
     name: 'RF Cattle Smart Neck Band',
+    tab: 'RF Cattle',
     type: 'Livestock IoT',
     icon: 'cow',
     image: cowField,

@@ -140,8 +140,13 @@
   .show.is-away .show-tab .bar { animation-play-state: paused; }
   .show-tab .tab-text { min-width: 0; }
   /* Five or more products: names may wrap onto two lines rather than collide */
-  .show-tabs[style*="--n:5"] .show-tab b, .show-tabs[style*="--n:6"] .show-tab b { white-space: normal; text-wrap: balance; }
-  .show-tabs[style*="--n:5"] .show-tab, .show-tabs[style*="--n:6"] .show-tab { padding-inline: 6px; }
+  /* Five or more products: every tab is the same shape, icon above a one-line name */
+  .show-tabs[style*="--n:5"] .show-tab, .show-tabs[style*="--n:6"] .show-tab { flex-direction: column; justify-content: center; gap: 6px; padding: 10px 6px 14px; text-align: center; }
+  .show-tabs[style*="--n:5"] .show-tab small, .show-tabs[style*="--n:6"] .show-tab small { display: none; }
+  .show-tabs[style*="--n:5"] .show-tab b, .show-tabs[style*="--n:6"] .show-tab b { overflow: hidden; text-overflow: ellipsis; }
+  .show-tabs[style*="--n:5"] .tab-text, .show-tabs[style*="--n:6"] .tab-text { max-width: 100%; }
+  /* App screens sit fully inside the showcase, grounded at the bottom edge */
+  .show-stage .pv-stage > .pv--screen { left: 7cqw; width: 86cqw; top: 8cqh; }
 
   /* Products: a deck. Cards share one height so the card on top always covers
      the one beneath; the covered card's content fades out, so nothing mixes.
@@ -178,4 +183,5 @@
   .logo-marquee .marquee-item::after { display: none; }
   @media (hover: hover) { .logo:hover { color: var(--brand); } .logo:hover .logo-name { color: var(--text); } }
   /* Four or more products: drop tab icons on laptop widths so names fit */
-  @media (max-width: 1500px) { .show-tabs[style*="--n:4"] .show-tab .ico, .show-tabs[style*="--n:5"] .show-tab .ico { display: none; } .show-tabs[style*="--n:4"] .show-tab, .show-tabs[style*="--n:5"] .show-tab { justify-content: center; text-align: center; } }
+  @media (max-width: 1500px) { .show-tabs[style*="--n:4"] .show-tab .ico { display: none; } .show-tabs[style*="--n:4"] .show-tab { justify-content: center; text-align: center; } }
+  @media (max-width: 1180px) { .show-tabs[style*="--n:5"] .show-tab .ico, .show-tabs[style*="--n:6"] .show-tab .ico { display: none; } }
