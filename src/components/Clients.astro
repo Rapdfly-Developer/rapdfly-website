@@ -1,21 +1,31 @@
 ---
-/* Clients: one quiet row of logos under the hero. Logos come from each
-   company's own website (src/assets/clients, file name = slug); a client
-   without a logo file is listed for screen readers only. */
+/* Clients: a dark band with every logo in its own colours on a tile, so it
+   reads apart from the grey partner marquee near the top. Logos come from each
+   company's own website (src/assets/clients, file name = slug). Logos made for
+   dark backgrounds sit on dark tiles. */
 import type { ImageMetadata } from 'astro';
 import { clients } from '../data/site';
 const files = import.meta.glob<ImageMetadata>('../assets/clients/*.{svg,png,jpg,jpeg,webp}', { eager: true, import: 'default' });
 const logoFor = (slug: string) => Object.entries(files).find(([path]) => path.split('/').pop()!.replace(/\.[^.]+$/, '') === slug)?.[1];
-const shown = clients.map(c => ({ ...c, img: logoFor(c.slug) })).filter(c => c.img);
+const all = clients.map(c => ({ ...c, img: logoFor(c.slug) }));
+const countries = [...new Set(all.map(c => c.country))].map(name => ({ name, n: all.filter(c => c.country === name).length }));
 ---
-<section class="clients" aria-labelledby="clients-title">
-  <div class="wrap clients-in" data-lift>
-    <p class="t-small clients-title" id="clients-title">Trusted by manufacturers in Germany, Sweden and the United States</p>
-    <ul class="sr-only">{clients.map(c => <li>{c.name}</li>)}</ul>
-    <ul class="clients-row" aria-hidden="true">
-      {shown.map(c => (
-        <li class:list={{ 'is-white': c.white }} style={`--s:${c.scale ?? 1}`} title={c.name}>
-          <img src={c.img!.src} width={c.img!.width} height={c.img!.height} alt="" loading="lazy" decoding="async" />
+<section class="section clients" id="clients" data-stop aria-labelledby="clients-title">
+  <div class="wrap clients-in">
+    <div class="clients-side">
+      <span class="t-label clients-label" data-lift>Clients</span>
+      <h2 class="t-h1" id="clients-title" data-split>Who we build for.</h2>
+      <p class="clients-lead" data-lift style="--i:2">{all.length} manufacturers, from brake discs to bag-in-box packaging.</p>
+      <ul class="clients-where" data-lift style="--i:3">
+        {countries.map(c => <li><b>{c.n}</b>{c.name}</li>)}
+      </ul>
+    </div>
+    <ul class="clients-tiles">
+      {all.map((c, i) => (
+        <li class:list={['tile', { 'tile--dark': c.white }]} data-lift style={`--i:${i % 4};--s:${c.scale ?? 1}`} title={`${c.name}, ${c.makes}, ${c.country}`}>
+          {c.img
+            ? <img src={c.img.src} width={c.img.width} height={c.img.height} alt={c.name} loading="lazy" decoding="async" />
+            : <span class="tile-word">{c.name}</span>}
         </li>
       ))}
     </ul>
@@ -23,17 +33,25 @@ const shown = clients.map(c => ({ ...c, img: logoFor(c.slug) })).filter(c => c.i
 </section>
 
 <style>
-  .clients { padding-block: clamp(40px, 5vw, 64px) 0; }
-  .clients-in { display: grid; gap: 22px; }
-  .clients-title { color: var(--text-3); }
-  /* One row of ten on wide screens, two even rows of five below that */
-  .clients-row { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); align-items: center; gap: 22px clamp(16px, 2.4vw, 40px); }
-  @media (max-width: 1240px) { .clients-row { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
-  .clients-row li { display: grid; place-items: center; height: 40px; min-width: 0; }
-  .clients-row img { width: auto; height: calc(26px * var(--s)); max-width: 100%; object-fit: contain; filter: grayscale(1); opacity: .6; mix-blend-mode: multiply; transition: filter 300ms ease, opacity 300ms ease; }
-  .clients-row li.is-white img { filter: brightness(0); opacity: .45; mix-blend-mode: normal; }
-  @media (hover: hover) { .clients-row li:hover img { filter: none; opacity: 1; } .clients-row li.is-white:hover img { filter: brightness(0); opacity: .85; } }
-  :global([data-theme="dark"]) .clients-row img { filter: grayscale(1) invert(1); mix-blend-mode: screen; opacity: .7; }
-  :global([data-theme="dark"]) .clients-row li.is-white img { filter: none; mix-blend-mode: normal; }
-  @media (max-width: 640px) { .clients-row { gap: 16px 14px; } .clients-row img { height: calc(18px * var(--s)); } }
+  .clients { background: #13161b; color: #fff; }
+  :global([data-theme="dark"]) .clients { background: #0e1014; border-block: 1px solid var(--line); }
+  .clients-in { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.6fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
+  .clients-side { display: grid; gap: 18px; align-content: start; }
+  .clients-label { color: rgba(255, 255, 255, .6); }
+  .clients .t-h1 { color: #fff; }
+  .clients-lead { font-size: 1.0625rem; line-height: 1.55; color: rgba(255, 255, 255, .72); max-width: 34ch; }
+  .clients-where { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+  .clients-where li { display: flex; align-items: baseline; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid rgba(255, 255, 255, .12); color: rgba(255, 255, 255, .8); }
+  .clients-where b { min-width: 1.6em; font-family: var(--font-display); font-stretch: var(--display-stretch); font-size: 1.5rem; font-weight: 800; color: var(--r-500); }
+
+  .clients-tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .tile { display: grid; place-items: center; aspect-ratio: 3 / 2; padding: 16px; border-radius: 14px; background: #fff; transition: transform 400ms var(--ease-out), box-shadow 400ms ease; }
+  .tile--dark { background: #262b33; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); }
+  @media (hover: hover) { .tile:hover { transform: translateY(-3px); box-shadow: 0 14px 30px -14px rgba(0, 0, 0, .6); } }
+  .tile img { width: auto; height: calc(clamp(22px, 2.4vw, 34px) * var(--s)); max-width: 86%; object-fit: contain; }
+  .tile:not(.tile--dark) img { mix-blend-mode: multiply; }
+  .tile-word { font-weight: 800; color: #2b2f36; text-align: center; }
+
+  @media (max-width: 960px) { .clients-in { grid-template-columns: minmax(0, 1fr); } .clients-where { grid-template-columns: repeat(3, auto); justify-content: start; gap: 18px; } .clients-where li { border: 0; padding: 0; } }
+  @media (max-width: 560px) { .clients-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .tile { padding: 10px; border-radius: 10px; } .clients-where { grid-template-columns: 1fr; gap: 8px; } }
 </style>

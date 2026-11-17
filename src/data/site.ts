@@ -54,8 +54,8 @@ export const platforms = [
   { name: 'Power BI', logo: 'powerbi', color: '#F2C811', scale: 0.85, label: 'Power BI' },
 ];
 
-/** Clients. `slug` is the logo file in src/assets/clients; a client without a
-    file shows its name in the logo slot. `scale` evens out optical size. */
+/** Clients. `slug` is the logo file in src/assets/clients. `scale` evens out
+    optical size; `white` marks a logo made for dark backgrounds. */
 export interface Client { name: string; slug: string; makes: string; country: string; region: 'Europe' | 'United States'; scale?: number; white?: boolean }
 export const clients: Client[] = [
   { name: 'Otto Zimmermann', slug: 'otto-zimmermann', makes: 'Brake discs and pads', country: 'Germany', region: 'Europe' },
@@ -67,7 +67,7 @@ export const clients: Client[] = [
   { name: 'Ecolean', slug: 'ecolean', makes: 'Liquid food packaging', country: 'Sweden', region: 'Europe' },
   { name: 'Dallas Plastics', slug: 'dallas-plastics', makes: 'Plastic film packaging', country: 'United States', region: 'United States', scale: 1.5 },
   { name: 'Fredon', slug: 'fredon', makes: 'Precision machined parts', country: 'United States', region: 'United States', white: true },
-  { name: 'Flexial', slug: 'flexial', makes: 'Flexible metal hose', country: 'United States', region: 'United States' },
+  { name: 'Flexial', slug: 'flexial', makes: 'Flexible metal hose', country: 'United States', region: 'United States', white: true },
   { name: 'actnano', slug: 'actnano', makes: 'Protective nanocoatings', country: 'United States', region: 'United States' },
   { name: 'Scholle IPN', slug: 'scholle-ipn', makes: 'Bag-in-box packaging', country: 'United States', region: 'United States' },
 ];
