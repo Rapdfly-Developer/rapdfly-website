@@ -54,19 +54,20 @@ export const platforms = [
   { name: 'Power BI', logo: 'powerbi', color: '#F2C811', scale: 0.85, label: 'Power BI' },
 ];
 
-/** Clients, shown by logo only. `slug` is the file name in src/assets/clients.
-    `scale` evens out optical size between wide wordmarks and compact marks. */
-export const clients: { name: string; slug: string; scale?: number; white?: boolean }[] = [
-  { name: 'Otto Zimmermann', slug: 'otto-zimmermann' },
-  { name: 'REINER', slug: 'reiner' },
-  { name: 'InfraTec', slug: 'infratec' },
-  { name: 'Lutz-Jesco', slug: 'lutz-jesco', scale: 1.2 },
-  { name: 'Heinrichs', slug: 'heinrichs' },
-  { name: 'Ecolean', slug: 'ecolean' },
-  { name: 'Blechwarenfabrik Limburg', slug: 'blechwaren-limburg', scale: 1.4 },
-  { name: 'Dallas Plastics', slug: 'dallas-plastics', scale: 1.4 },
-  { name: 'Fredon', slug: 'fredon', white: true },
-  { name: 'Flexial', slug: 'flexial' }, // logo not yet in src/assets/clients
-  { name: 'actnano', slug: 'actnano' },
-  { name: 'Scholle IPN', slug: 'scholle-ipn' }, // logo not yet in src/assets/clients
+/** Clients. `slug` is the logo file in src/assets/clients; a client without a
+    file shows its name in the logo slot. `scale` evens out optical size. */
+export interface Client { name: string; slug: string; makes: string; country: string; region: 'Europe' | 'United States'; scale?: number; white?: boolean }
+export const clients: Client[] = [
+  { name: 'Otto Zimmermann', slug: 'otto-zimmermann', makes: 'Brake discs and pads', country: 'Germany', region: 'Europe' },
+  { name: 'REINER', slug: 'reiner', makes: 'Marking and stamping devices', country: 'Germany', region: 'Europe' },
+  { name: 'InfraTec', slug: 'infratec', makes: 'Infrared cameras and sensors', country: 'Germany', region: 'Europe' },
+  { name: 'Lutz-Jesco', slug: 'lutz-jesco', makes: 'Dosing pumps and water treatment', country: 'Germany', region: 'Europe', scale: 1.2 },
+  { name: 'Heinrichs', slug: 'heinrichs', makes: 'Flow measurement', country: 'Germany', region: 'Europe' },
+  { name: 'Blechwarenfabrik Limburg', slug: 'blechwaren-limburg', makes: 'Metal packaging', country: 'Germany', region: 'Europe', scale: 1.5 },
+  { name: 'Ecolean', slug: 'ecolean', makes: 'Liquid food packaging', country: 'Sweden', region: 'Europe' },
+  { name: 'Dallas Plastics', slug: 'dallas-plastics', makes: 'Plastic film packaging', country: 'United States', region: 'United States', scale: 1.5 },
+  { name: 'Fredon', slug: 'fredon', makes: 'Precision machined parts', country: 'United States', region: 'United States', white: true },
+  { name: 'Flexial', slug: 'flexial', makes: 'Flexible metal hose', country: 'United States', region: 'United States' },
+  { name: 'actnano', slug: 'actnano', makes: 'Protective nanocoatings', country: 'United States', region: 'United States' },
+  { name: 'Scholle IPN', slug: 'scholle-ipn', makes: 'Bag-in-box packaging', country: 'United States', region: 'United States' },
 ];

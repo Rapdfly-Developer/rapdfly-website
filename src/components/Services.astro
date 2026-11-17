@@ -35,6 +35,7 @@ const groups = practices.map(p => ({ ...p, rows: p.services.map(s => ({ ...s, k:
                   <div class="svc-more" id={`svc-m-${s.k}`} hidden>
                     <p>{s.description}</p>
                     <ul class="svc-points">{s.points.map(pt => <li><i class="ph ph-check"></i>{pt}</li>)}</ul>
+{s.link && <a class="svc-link" href={s.link.href} target="_blank" rel="noopener">{s.link.label}<i class="ph ph-arrow-up-right"></i></a>}
                     <a class="btn btn--sm btn--signal" href="#contact" data-service={s.name}>Discuss {s.name}<span class="btn-ico"><i class="ph ph-arrow-right"></i><i class="ph ph-arrow-right"></i></span></a>
                   </div>
                 </li>
@@ -54,6 +55,7 @@ const groups = practices.map(p => ({ ...p, rows: p.services.map(s => ({ ...s, k:
               <h3>{s.name}{s.isNew && <span class="chip chip--signal svc-new">New</span>}</h3>
               <p>{s.description}</p>
               <ul class="svc-points">{s.points.map(pt => <li><i class="ph ph-check"></i>{pt}</li>)}</ul>
+{s.link && <a class="svc-link" href={s.link.href} target="_blank" rel="noopener">{s.link.label}<i class="ph ph-arrow-up-right"></i></a>}
               <a class="btn btn--sm btn--signal" href="#contact" data-service={s.name}>Discuss {s.name}<span class="btn-ico"><i class="ph ph-arrow-right"></i><i class="ph ph-arrow-right"></i></span></a>
             </div>
           </article>
@@ -103,6 +105,7 @@ const groups = practices.map(p => ({ ...p, rows: p.services.map(s => ({ ...s, k:
   .svc-points { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; }
   .svc-points li { display: grid; grid-template-columns: 16px 1fr; gap: 8px; font-size: .875rem; color: var(--text-2); line-height: 1.4; }
   .svc-points i { color: var(--signal-ink); margin-top: 2px; }
+  .svc-link { justify-self: start; display: inline-flex; align-items: center; gap: 6px; font-size: .875rem; font-weight: 650; color: var(--signal-ink); text-decoration: underline; text-underline-offset: 3px; }
   .svc-panel-copy .btn, .svc-more .btn { justify-self: start; margin-top: 4px; }
 
   /* Each new preview slides in: the photo wipes open, the words follow */

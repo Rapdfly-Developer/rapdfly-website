@@ -5,6 +5,11 @@ import cowCollar from '../assets/products/cow-band-collar.png';
 import agritrailShot from '../assets/products/agritrail-site.png';
 import slipstreamShot from '../assets/products/slipstream-site.png';
 import edusphereShot from '../assets/products/edusphere-site.png';
+import rfp1 from '../assets/products/rf-power-1kwh.png';
+import rfp2 from '../assets/products/rf-power-2kwh.png';
+import rfp3 from '../assets/products/rf-power-3kwh.png';
+import rfp4 from '../assets/products/rf-power-4kwh.png';
+import rfp5 from '../assets/products/rf-power-5kwh.png';
 
 export interface Fact { value?: string; count?: number; unit?: string; label: string }
 
@@ -52,8 +57,8 @@ export interface Product {
   specs?: string[];
   uses?: { icon: string; label: string }[];
   features?: string[];
-  /** A range of models, shown as a table (RF Power). */
-  models?: { name: string; capacity: string; rated: string; weight: string; size: string; price: string }[];
+  /** A range of models: shown on the product card and chosen on the demo page. */
+  models?: { name: string; image: ImageMetadata; capacity: string; rated: string; weight: string; size: string; wheels?: boolean }[];
   links: { label: string; href: string; external?: boolean }[];
   demo: DemoPlan;
 }
@@ -67,7 +72,7 @@ export const products: Product[] = [
     type: 'Clean energy hardware',
     icon: 'lightning',
     visual: 'rf-power',
-    alt: 'RF Power portable power station with two AC sockets and a capacity display',
+    alt: 'The RF Power range: five portable power stations from 1 to 5 kWh, the larger three on wheels',
     heroLine: 'that powers the field.',
     short: 'Portable power stations from 1 to 5 kWh, built for industrial use.',
     description:
@@ -79,11 +84,11 @@ export const products: Product[] = [
     ],
     specs: ['220V AC, 50/60Hz', 'LiFePO4 battery', 'Battery management system', 'Rolling wheels on 3 to 5 kWh', 'Industrial grade'],
     models: [
-      { name: 'RF 1kWh', capacity: '1004.8Wh', rated: '500W', weight: '9kg', size: '258 × 212 × 208 mm', price: '€1,000' },
-      { name: 'RF 2kWh', capacity: '2016Wh', rated: '1000W', weight: '17kg', size: '258 × 260 × 268 mm', price: '€1,700' },
-      { name: 'RF 3kWh', capacity: '3024Wh', rated: '1500W', weight: '26kg', size: '458 × 260 × 268 mm', price: '€2,800' },
-      { name: 'RF 4kWh', capacity: '4032Wh', rated: '2000W', weight: '35kg', size: '558 × 260 × 268 mm', price: '€3,300' },
-      { name: 'RF 5kWh', capacity: '5040Wh', rated: '2500W', weight: '45kg', size: '658 × 260 × 268 mm', price: '€4,400' },
+      { name: 'RF 1kWh', image: rfp1, capacity: '1004.8Wh', rated: '500W', weight: '9kg', size: '258 × 212 × 208 mm' },
+      { name: 'RF 2kWh', image: rfp2, capacity: '2016Wh', rated: '1000W', weight: '17kg', size: '258 × 260 × 268 mm' },
+      { name: 'RF 3kWh', image: rfp3, capacity: '3024Wh', rated: '1500W', weight: '26kg', size: '458 × 260 × 268 mm', wheels: true },
+      { name: 'RF 4kWh', image: rfp4, capacity: '4032Wh', rated: '2000W', weight: '35kg', size: '558 × 260 × 268 mm', wheels: true },
+      { name: 'RF 5kWh', image: rfp5, capacity: '5040Wh', rated: '2500W', weight: '45kg', size: '658 × 260 × 268 mm', wheels: true },
     ],
     uses: [
       { icon: 'van', label: 'Food trucks' },
@@ -103,13 +108,13 @@ export const products: Product[] = [
         'Runtime estimate for your loads',
         'Charging, recharge time and swapping units',
         'Choosing a model, 1 to 5 kWh, for your loads',
-        'Pricing and bulk orders',
+        'Quotes and bulk orders',
       ],
       questions: [
         { id: 'use', label: 'Where would RF Power work for you?', type: 'pick', required: true, pass: 'Use', options: ['Food truck or catering', 'Construction site', 'Outdoor events', 'Medical field station', 'Something else'] },
         { id: 'loads', label: 'What would you plug in?', type: 'multi', pass: 'Loads', options: ['Lights', 'Cooking equipment', 'Power tools', 'Speakers and screens', 'Medical devices', 'Laptops and charging'] },
         { id: 'hours', label: 'How long does it need to run?', type: 'pick', options: ['Up to 4 hours', '4 to 8 hours', 'A full day or more'] },
-        { id: 'model', label: 'Which size are you looking at?', type: 'pick', pass: 'Model', options: ['1 kWh', '2 kWh', '3 kWh', '4 kWh', '5 kWh', 'Not sure yet'] },
+        { id: 'model', label: 'Which size are you looking at?', type: 'pick', pass: 'Model', options: ['RF 1kWh', 'RF 2kWh', 'RF 3kWh', 'RF 4kWh', 'RF 5kWh', 'Not sure yet'] },
         { id: 'units', label: 'How many units are you thinking of?', type: 'pick', pass: 'Units', options: ['1 unit', '2 to 5', '6 to 20', 'More than 20'] },
         { id: 'city', label: 'Which city would it be used in?', type: 'text', placeholder: 'For example, Bangalore' },
       ],

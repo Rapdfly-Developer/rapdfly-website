@@ -1,0 +1,43 @@
+---
+/* RF Power, shown as the real range: the five units from the product sheet,
+   smallest to largest, standing on one floor with their capacity beneath.
+   Sized with container units so it fills any box. */
+import { products } from '../../data/products';
+interface Props { class?: string; [key: string]: unknown }
+const { class: cls, ...rest } = Astro.props;
+const models = products.find(p => p.id === 'RF Power')?.models ?? [];
+/* Relative widths, following the real lengths (258 mm up to 658 mm) */
+const widths = [13, 14, 18, 19.5, 21];
+---
+<div class:list={['rpr', cls]} role="img" aria-label={`The RF Power range: ${models.map(m => m.name.replace('RF ', '')).join(', ')} portable power stations`} {...rest}>
+  <div class="rpr-in" aria-hidden="true">
+    <ul class="rpr-row">
+      {models.map((m, i) => (
+        <li style={`--w:${widths[i] ?? 18};--i:${i}`}>
+          <img src={m.image.src} width={m.image.width} height={m.image.height} alt="" loading="lazy" decoding="async" />
+          <span class="rpr-tag"><b>{m.name.replace('RF ', '').replace('kWh', ' kWh')}</b>{m.rated}</span>
+        </li>
+      ))}
+    </ul>
+    <span class="rpr-note"><i class="ph-fill ph-lightning"></i>LiFePO4 · 220V AC · built for industrial use</span>
+  </div>
+</div>
+
+<style>
+  .rpr { --u: min(1cqw, 1.7cqh); container-type: size; overflow: hidden; display: grid; place-items: center;
+    background: radial-gradient(120% 90% at 50% 100%, #f3dfbd, #f8eedd 55%, #fbf6ee); }
+  :global([data-theme="dark"]) .rpr { background: radial-gradient(120% 90% at 50% 100%, #4a3517, #2a1f10 60%, #19130b); }
+  .rpr::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 30%; background: linear-gradient(to top, rgba(183, 121, 31, .12), transparent); pointer-events: none; }
+  .rpr-in { position: relative; z-index: 1; display: grid; justify-items: center; gap: calc(var(--u) * 3); width: calc(var(--u) * 96); }
+  .rpr-row { list-style: none; margin: 0; padding: 0; display: flex; align-items: flex-end; justify-content: center; gap: calc(var(--u) * 1.4); width: 100%; }
+  .rpr-row li { flex: none; width: calc(var(--u) * var(--w)); display: grid; justify-items: center; gap: calc(var(--u) * 1.6); }
+  .rpr-row img { position: static; inset: auto; transform: none; width: 100%; height: auto; filter: drop-shadow(0 calc(var(--u) * 1.4) calc(var(--u) * 1.2) rgba(60, 40, 10, .28)); }
+  .rpr-tag { display: grid; justify-items: center; gap: .1em; font-size: calc(var(--u) * 1.5); color: #6b5232; white-space: nowrap; }
+  .rpr-tag b { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 800; font-size: 1.45em; letter-spacing: -.02em; color: #2b2116; }
+  :global([data-theme="dark"]) .rpr-tag { color: #d9c3a0; }
+  :global([data-theme="dark"]) .rpr-tag b { color: #fff; }
+  .rpr-note { display: inline-flex; align-items: center; gap: .5em; padding: .55em 1.1em; border-radius: 2em; background: rgba(255, 255, 255, .75); border: 1px solid rgba(183, 121, 31, .25); font-size: calc(var(--u) * 1.5); font-weight: 650; color: #6b5232; }
+  .rpr-note i { color: #B7791F; }
+  :global([data-theme="dark"]) .rpr-note { background: rgba(0, 0, 0, .3); color: #e6d3b3; }
+  @container (max-width: 460px) { .rpr-note { display: none; } .rpr-tag { font-size: calc(var(--u) * 2.1); } }
+</style>

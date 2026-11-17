@@ -1,5 +1,5 @@
 
-export interface Service { name: string; icon: string; description: string; points: string[]; isNew?: boolean; logo?: string }
+export interface Service { name: string; icon: string; description: string; points: string[]; isNew?: boolean; logo?: string; link?: { label: string; href: string } }
 export interface Practice { id: string; name: string; services: Service[] }
 
 export const practices: Practice[] = [
@@ -25,6 +25,7 @@ export const practices: Practice[] = [
       { name: 'SAP', icon: 'stack', description: 'SAP implementations, roll-outs, cloud migrations and upgrades for businesses of every size.', points: ['S/4HANA implementation', 'Cloud migration (RISE)', 'Upgrades and roll-outs', 'Module configuration'] },
       { name: 'Zoho', icon: 'squares-four', description: 'The full Zoho suite implemented and tuned, from CRM and sales automation to migrations.', points: ['Zoho CRM', 'Sales and marketing automation', 'Migration and health checks', 'Custom workflows'] },
       { name: 'Odoo', icon: 'circles-four', isNew: true, description: 'Odoo ERP and CRM implemented, customised, migrated and integrated with the systems you already run.', points: ['Implementation', 'Custom modules', 'Migration and upgrades', 'Integrations'] },
+      { name: 'Industry 5.0', icon: 'factory', isNew: true, description: 'Factories built around the people who run them: human-centric, sustainable and resilient, as set out in the Industry 5.0 approach of the European Commission.', points: ['People and cobots working together', 'Energy and resource tracking', 'Resilient, traceable supply chains', 'Worker safety and skills tools'], link: { label: 'Industry 5.0 at the European Commission', href: 'https://research-and-innovation.ec.europa.eu/research-area/industrial-research-and-innovation/industry-50_en' } },
       { name: 'Digital twin', icon: 'cube-transparent', isNew: true, description: 'A live virtual copy of your plant, assets or process, fed by real sensor data, so you can test a change before you make it.', points: ['Asset and plant models', 'Live IoT data sync', 'What-if simulation', 'Predictive maintenance'] },
     ],
   },

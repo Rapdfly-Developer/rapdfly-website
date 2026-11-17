@@ -25,13 +25,10 @@ import { products } from '../data/products';
                 </div>
               )}
               {p.models && (
-                <div class="models-table" style={`--acc:${p.accent}`}>
-                  <table>
-                    <caption class="sr-only">{p.name} models and prices</caption>
-                    <thead><tr><th scope="col">Model</th><th scope="col">Capacity</th><th scope="col">Rated</th><th scope="col">Weight</th><th scope="col">Price</th></tr></thead>
-                    <tbody>{p.models.map(m => <tr><th scope="row">{m.name}</th><td>{m.capacity}</td><td>{m.rated}</td><td>{m.weight}</td><td><b>{m.price}</b></td></tr>)}</tbody>
-                  </table>
-                </div>
+                <a class="model-strip" href={`/demo/${p.slug}#models`} style={`--acc:${p.accent}`}>
+                  <span class="model-strip-row">{p.models.map(m => <span class="model-chip"><img src={m.image.src} width={m.image.width} height={m.image.height} alt="" loading="lazy" decoding="async" /><b>{m.name.replace('RF ', '')}</b></span>)}</span>
+                  <span class="model-strip-cta">Compare the {p.models.length} models when you book a demo<i class="ph ph-arrow-right"></i></span>
+                </a>
               )}
               {p.specs && <div class="specs">{p.specs.map(s => <span class="chip">{s}</span>)}</div>}
               {p.uses && (
