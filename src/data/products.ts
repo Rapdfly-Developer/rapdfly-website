@@ -2,6 +2,9 @@ import type { ImageMetadata } from 'astro';
 import type { Visual } from '../components/ProductMedia.astro';
 import cowField from '../assets/products/cow-band-field.png';
 import cowCollar from '../assets/products/cow-band-collar.png';
+import agritrailShot from '../assets/products/agritrail-site.png';
+import slipstreamShot from '../assets/products/slipstream-site.png';
+import edusphereShot from '../assets/products/edusphere-site.png';
 
 export interface Fact { value?: string; count?: number; unit?: string; label: string }
 
@@ -36,6 +39,8 @@ export interface Product {
   tab?: string;
   /** A closer product shot for the demo page, when the main image is a scene. */
   uiImage?: ImageMetadata;
+  /** A real screenshot of the product, shown framed on a tinted stage. */
+  shot?: ImageMetadata;
   /** A visual drawn in code instead of a photo (src/components/visuals). */
   visual?: Visual;
   alt: string;
@@ -47,12 +52,69 @@ export interface Product {
   specs?: string[];
   uses?: { icon: string; label: string }[];
   features?: string[];
-  live?: boolean;
+  /** A range of models, shown as a table (RF Power). */
+  models?: { name: string; capacity: string; rated: string; weight: string; size: string; price: string }[];
   links: { label: string; href: string; external?: boolean }[];
   demo: DemoPlan;
 }
 
 export const products: Product[] = [
+  {
+    id: 'RF Power',
+    slug: 'rf-power',
+    accent: '#B7791F',
+    name: 'RF Power',
+    type: 'Clean energy hardware',
+    icon: 'lightning',
+    visual: 'rf-power',
+    alt: 'RF Power portable power station with two AC sockets and a capacity display',
+    heroLine: 'that powers the field.',
+    short: 'Portable power stations from 1 to 5 kWh, built for industrial use.',
+    description:
+      'Portable LiFePO4 power stations for industrial work. Five models, from a 9kg 1 kWh unit to a 5 kWh unit on rolling wheels, each giving 220V AC power with no fuel and no fumes.',
+    heroFacts: [
+      { value: '1 to 5 kWh', label: 'Five models' },
+      { value: 'LiFePO4', label: 'Long-life battery' },
+      { value: 'From 9kg', label: 'Lightest model' },
+    ],
+    specs: ['220V AC, 50/60Hz', 'LiFePO4 battery', 'Battery management system', 'Rolling wheels on 3 to 5 kWh', 'Industrial grade'],
+    models: [
+      { name: 'RF 1kWh', capacity: '1004.8Wh', rated: '500W', weight: '9kg', size: '258 × 212 × 208 mm', price: '€1,000' },
+      { name: 'RF 2kWh', capacity: '2016Wh', rated: '1000W', weight: '17kg', size: '258 × 260 × 268 mm', price: '€1,700' },
+      { name: 'RF 3kWh', capacity: '3024Wh', rated: '1500W', weight: '26kg', size: '458 × 260 × 268 mm', price: '€2,800' },
+      { name: 'RF 4kWh', capacity: '4032Wh', rated: '2000W', weight: '35kg', size: '558 × 260 × 268 mm', price: '€3,300' },
+      { name: 'RF 5kWh', capacity: '5040Wh', rated: '2500W', weight: '45kg', size: '658 × 260 × 268 mm', price: '€4,400' },
+    ],
+    uses: [
+      { icon: 'van', label: 'Food trucks' },
+      { icon: 'hard-hat', label: 'Construction sites' },
+      { icon: 'tent', label: 'Outdoor events' },
+      { icon: 'first-aid-kit', label: 'Medical field stations' },
+    ],
+    links: [],
+    demo: {
+      headline: 'Run your site without the generator.',
+      lead: 'Bring the equipment you actually use and we will run it live on RF Power: at your site, at our Bangalore office, or on a video call.',
+      title: 'RF Power trial',
+      length: '45 min',
+      formats: ['On-site trial', 'At our Bangalore office', 'Video call'],
+      agenda: [
+        'A live run with the equipment you actually use',
+        'Runtime estimate for your loads',
+        'Charging, recharge time and swapping units',
+        'Choosing a model, 1 to 5 kWh, for your loads',
+        'Pricing and bulk orders',
+      ],
+      questions: [
+        { id: 'use', label: 'Where would RF Power work for you?', type: 'pick', required: true, pass: 'Use', options: ['Food truck or catering', 'Construction site', 'Outdoor events', 'Medical field station', 'Something else'] },
+        { id: 'loads', label: 'What would you plug in?', type: 'multi', pass: 'Loads', options: ['Lights', 'Cooking equipment', 'Power tools', 'Speakers and screens', 'Medical devices', 'Laptops and charging'] },
+        { id: 'hours', label: 'How long does it need to run?', type: 'pick', options: ['Up to 4 hours', '4 to 8 hours', 'A full day or more'] },
+        { id: 'model', label: 'Which size are you looking at?', type: 'pick', pass: 'Model', options: ['1 kWh', '2 kWh', '3 kWh', '4 kWh', '5 kWh', 'Not sure yet'] },
+        { id: 'units', label: 'How many units are you thinking of?', type: 'pick', pass: 'Units', options: ['1 unit', '2 to 5', '6 to 20', 'More than 20'] },
+        { id: 'city', label: 'Which city would it be used in?', type: 'text', placeholder: 'For example, Bangalore' },
+      ],
+    },
+  },
   {
     id: 'Business OS',
     slug: 'business-os',
@@ -71,7 +133,6 @@ export const products: Product[] = [
       { value: 'Projects', label: 'Work and delivery' },
       { value: 'Portal', label: 'For your clients' },
     ],
-    live: true,
     links: [{ label: 'Sign in', href: 'https://app.rapdfly.com/', external: true }],
     demo: {
       headline: 'See your whole business from one login.',
@@ -143,55 +204,148 @@ export const products: Product[] = [
     },
   },
   {
-    id: 'RF Power',
-    slug: 'rf-power',
-    accent: '#B7791F',
-    name: 'RF Power',
-    type: 'Clean energy hardware',
-    icon: 'lightning',
-    visual: 'rf-power',
-    alt: "RF Power unit powering a survey team's equipment in the field",
-    heroLine: 'that powers the field.',
-    short: 'Silent 240V power that replaces the diesel generator.',
+    id: 'EduSphere 360',
+    slug: 'edusphere-360',
+    accent: '#2563EB',
+    name: 'EduSphere 360',
+    tab: 'EduSphere',
+    type: 'School software',
+    icon: 'graduation-cap',
+    shot: edusphereShot,
+    alt: 'EduSphere 360 home screen for IB World Schools, showing the PYP, MYP and DP programmes',
+    heroLine: 'that runs the whole school.',
+    short: 'One platform for IB World Schools, from PYP to the Diploma.',
     description:
-      'A professional portable power supply that replaces the diesel generator: 240V from a 16kg lithium unit, with no fumes, no noise and no grounding needed.',
+      'School software built for IB World Schools. Grades on the IB 1 to 7 scale, MYP criteria and the Diploma core, with one record shared by students, teachers, families and leadership, and AI tools that a teacher always reviews.',
     heroFacts: [
-      { value: '1.2kWh', label: 'Energy capacity' },
-      { value: '2000W', label: 'Peak output' },
-      { value: '16kg', label: 'Carry it anywhere' },
+      { value: 'PYP · MYP · DP', label: 'All three IB programmes' },
+      { value: '6 portals', label: 'One for every role' },
+      { value: '1 to 7', label: 'IB grading, built in' },
     ],
-    facts: [
-      { count: 1.2, unit: 'kWh', label: 'energy capacity' },
-      { count: 720, unit: 'L', label: 'fuel saved a year' },
-      { count: 1690, unit: 'kg', label: 'CO₂ avoided a year' },
+    features: [
+      'PYP, MYP and DP in one system',
+      'MYP criteria A to D with IB grade boundaries',
+      'Current and predicted grades for every DP subject',
+      'TOK, Extended Essay and CAS tracking',
+      'Portals for students, teachers, families and leaders',
+      'AI drafts that a teacher reviews before anyone sees them',
     ],
-    specs: ['1000W rated, 2000W peak', '5-hour recharge', 'Full workday runtime', '10-year battery life', '4-year warranty', 'IEC Class II'],
-    uses: [
-      { icon: 'van', label: 'Food trucks' },
-      { icon: 'hard-hat', label: 'Construction sites' },
-      { icon: 'tent', label: 'Outdoor events' },
-      { icon: 'first-aid-kit', label: 'Medical field stations' },
-    ],
-    links: [{ label: 'Full specifications', href: '/projects.html' }],
+    links: [{ label: 'Visit EduSphere', href: 'https://eduproject24.vercel.app/', external: true }],
     demo: {
-      headline: 'Run your site without the generator.',
-      lead: 'Bring the equipment you actually use and we will run it live on RF Power: at your site, at our Bangalore office, or on a video call.',
-      title: 'RF Power trial',
-      length: '45 min',
-      formats: ['On-site trial', 'At our Bangalore office', 'Video call'],
+      headline: 'See your whole school in one place.',
+      lead: 'A 30 minute walkthrough of grading, the Diploma core and the six portals, using a sample school, never yours.',
+      title: 'EduSphere 360 walkthrough',
+      length: '30 min',
+      formats: ['Video call', 'At your school'],
       agenda: [
-        'A live run with the equipment you actually use',
-        'Runtime estimate for your loads',
-        'Charging, recharge time and swapping units',
-        'Safety: IEC Class II, no fumes, no grounding',
-        'Pricing, warranty and bulk orders',
+        'One student record, seen from six portals',
+        'MYP criteria and IB grade boundaries',
+        'Current and predicted DP grades',
+        'TOK, Extended Essay and CAS',
+        'The AI tools, and how teachers stay in control',
       ],
       questions: [
-        { id: 'use', label: 'Where would RF Power work for you?', type: 'pick', required: true, pass: 'Use', options: ['Food truck or catering', 'Construction site', 'Outdoor events', 'Medical field station', 'Something else'] },
-        { id: 'loads', label: 'What would you plug in?', type: 'multi', pass: 'Loads', options: ['Lights', 'Cooking equipment', 'Power tools', 'Speakers and screens', 'Medical devices', 'Laptops and charging'] },
-        { id: 'hours', label: 'How long does it need to run?', type: 'pick', options: ['Up to 4 hours', '4 to 8 hours', 'A full day or more'] },
-        { id: 'units', label: 'How many units are you thinking of?', type: 'pick', pass: 'Units', options: ['1 unit', '2 to 5', '6 to 20', 'More than 20'] },
-        { id: 'city', label: 'Which city would it be used in?', type: 'text', placeholder: 'For example, Bangalore' },
+        { id: 'role', label: 'What is your role?', type: 'pick', required: true, pass: 'Role', options: ['Head of school or principal', 'IB coordinator', 'Teacher', 'School operations', 'Something else'] },
+        { id: 'programmes', label: 'Which programmes does your school run?', type: 'multi', pass: 'Programmes', options: ['PYP', 'MYP', 'DP', 'Not an IB school yet'] },
+        { id: 'students', label: 'How many students?', type: 'pick', pass: 'Students', options: ['Under 300', '300 to 1,000', '1,000 to 3,000', 'Over 3,000'] },
+        { id: 'focus', label: 'What should we focus on?', type: 'multi', options: ['Grading and reports', 'The Diploma core', 'Family communication', 'AI tools', 'Operations and transport'] },
+      ],
+    },
+  },
+  {
+    id: 'RF SlipStream',
+    slug: 'rf-slipstream',
+    accent: '#4F46E5',
+    name: 'RF SlipStream',
+    tab: 'SlipStream',
+    type: 'EV charging software',
+    icon: 'charging-station',
+    shot: slipstreamShot,
+    alt: 'RF SlipStream developer portal: the EV charging connector SDK',
+    heroLine: 'that connects every charger.',
+    short: 'One API that connects any EV charging network to any app.',
+    description:
+      'A connector SDK for EV charging. Link charge point networks to mobile and web apps through one API, with OCPP, OCPI and eMIP support, a real-time wallet, roaming between networks, and portals for drivers, operators and developers.',
+    heroFacts: [
+      { value: '1 API', label: 'Any charger, any app' },
+      { value: 'OCPP · OCPI', label: 'Plus eMIP roaming' },
+      { value: '32+', label: 'API endpoints' },
+    ],
+    features: [
+      'OCPP 1.6J and 2.0.1 charger connections',
+      'OCPI 2.2 and eMIP for roaming between networks',
+      'Real-time wallet that bills as energy is used',
+      'Tariffs, charge records and automated invoicing',
+      'Portals for drivers, operators and developers',
+      'Encryption, audit logs and GDPR-ready data handling',
+    ],
+    links: [{ label: 'Developer portal', href: 'https://rf-slipstream.vercel.app/', external: true }],
+    demo: {
+      headline: 'Connect your chargers to any app.',
+      lead: 'A 30 minute walkthrough of the API, the operator portal and roaming, with a live session in the sandbox.',
+      title: 'RF SlipStream walkthrough',
+      length: '30 min',
+      formats: ['Video call'],
+      agenda: [
+        'Starting a charging session through the API',
+        'The operator portal: chargers, tariffs and supervision',
+        'Roaming with OCPI and eMIP',
+        'Wallet, charge records and invoicing',
+        'Sandbox access and going live',
+      ],
+      questions: [
+        { id: 'who', label: 'Which best describes you?', type: 'pick', required: true, pass: 'You are', options: ['Charge point operator', 'EV app or mobility service', 'Charger maker', 'Fleet operator', 'Something else'] },
+        { id: 'chargers', label: 'How many charge points?', type: 'pick', pass: 'Chargers', options: ['Under 50', '50 to 500', '500 to 5,000', 'Over 5,000', 'None yet'] },
+        { id: 'needs', label: 'What do you need?', type: 'multi', pass: 'Focus', options: ['OCPP connection', 'Roaming', 'Payments and wallet', 'Billing and invoicing', 'A driver app'] },
+        { id: 'region', label: 'Where do you operate?', type: 'text', placeholder: 'Countries or regions' },
+      ],
+    },
+  },
+  {
+    id: 'AgriTrail',
+    slug: 'agritrail',
+    accent: '#3F6B35',
+    name: 'AgriTrail',
+    type: 'Agri traceability',
+    icon: 'leaf',
+    shot: agritrailShot,
+    alt: 'AgriTrail home screen tracing coconut produce from plantation to shelf',
+    heroLine: 'that traces every harvest.',
+    short: 'Soil to shelf traceability for every batch of produce.',
+    description:
+      'One digital record that follows a crop from the farm plot to the shelf: enrolment, sowing, growth, harvest, factory intake and dispatch, with quality checks logged at every stage and a code buyers can scan to see the whole journey.',
+    heroFacts: [
+      { value: '6', label: 'Checkpoints, soil to shelf' },
+      { value: 'Lot ID', label: 'On every batch' },
+      { value: 'Scan', label: 'To trace any pack' },
+    ],
+    features: [
+      'Farm and plot enrolment with GPS and soil data',
+      'Nursery, growth and harvest records for each batch',
+      'Intake checks for moisture and residues',
+      'Lot IDs that follow produce through processing',
+      'Dispatch records tied to every shipment',
+      'A scan-to-trace page for buyers and shoppers',
+    ],
+    links: [{ label: 'agritrail.in', href: 'https://www.agritrail.in/', external: true }],
+    demo: {
+      headline: 'Follow one batch from soil to shelf.',
+      lead: 'A 30 minute walkthrough of a batch moving through all six checkpoints, from farm enrolment to the scan a buyer sees.',
+      title: 'AgriTrail walkthrough',
+      length: '30 min',
+      formats: ['Video call', 'At your facility'],
+      agenda: [
+        'Enrolling farms and plots',
+        'Recording growth and harvest for a batch',
+        'Intake quality checks and Lot IDs',
+        'Dispatch and shipment records',
+        'What a buyer sees when they scan',
+      ],
+      questions: [
+        { id: 'who', label: 'Which best describes you?', type: 'pick', required: true, pass: 'You are', options: ['Food or agri processor', 'Exporter', 'Farmer group or FPO', 'Retailer or brand', 'Something else'] },
+        { id: 'crop', label: 'Which produce?', type: 'text', placeholder: 'For example, coconut', pass: 'Produce' },
+        { id: 'farms', label: 'How many farms supply you?', type: 'pick', pass: 'Farms', options: ['Under 50', '50 to 500', 'Over 500', 'Not sure'] },
+        { id: 'focus', label: 'What matters most?', type: 'multi', options: ['Export compliance', 'Organic certification', 'Quality checks', 'Telling buyers the story'] },
       ],
     },
   },

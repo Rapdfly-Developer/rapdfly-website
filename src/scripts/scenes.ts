@@ -23,16 +23,14 @@ mm.add(MOTION, () => {
     });
   });
 
-  /* Process: the line fills while you read, steps light as it reaches them */
-  const tl = document.querySelector<HTMLElement>('[data-timeline]');
-  if (tl) {
-    gsap.fromTo(tl.querySelector('.timeline-fill'), { scaleY: 0 }, {
-      scaleY: 1, ease: 'none',
-      scrollTrigger: { trigger: tl, start: 'top 60%', end: 'bottom 60%', scrub: true },
+  /* Process: the plan's bars draw in, one step after another */
+  const plan = document.querySelector<HTMLElement>('[data-plan]');
+  if (plan) {
+    const t = gsap.timeline({ scrollTrigger: { trigger: plan, start: 'top 70%' } });
+    plan.querySelectorAll<HTMLElement>('.plan-row').forEach((row, i) => {
+      t.from(row.querySelectorAll('.plan-bar'), { scaleX: 0, duration: 0.7, ease: 'power3.out', stagger: 0.5 }, i * 0.28)
+       .from(row.querySelectorAll('.plan-gets li'), { opacity: 0, y: 8, duration: 0.4, ease: 'power2.out', stagger: 0.08 }, i * 0.28 + 0.35);
     });
-    tl.querySelectorAll<HTMLElement>('.tl-step').forEach(step => ScrollTrigger.create({
-      trigger: step, start: 'top 60%', end: 'max', toggleClass: { targets: step, className: 'is-lit' },
-    }));
   }
 
   /* Footer: the wordmark's letters rise as the page ends */

@@ -1,4 +1,20 @@
 ---
+/* Only what a visitor needs: the standard, who assessed it and when it runs
+   until. Certificate numbers, the registered address and audit dates stay off
+   the site. */
+const isos = [
+  {
+    id: 'qms', core: '9001', ring: 'ISO 9001:2015 · Quality management · Rapdfly ·',
+    standard: 'ISO 9001:2015', system: 'Quality Management System',
+    text: 'How we plan, deliver and improve our work is independently audited against the international standard for quality.',
+  },
+  {
+    id: 'isms', core: '27001', ring: 'ISO/IEC 27001:2022 · Information security · Rapdfly ·',
+    standard: 'ISO/IEC 27001:2022', system: 'Information Security Management System',
+    text: 'How we protect the data and systems we handle for clients is independently audited against the international standard for information security.',
+  },
+];
+const scope = 'IT services including software development and maintenance, e-commerce solutions, data processing, networking, system integration, IT infrastructure management and web applications, with related consultancy.';
 const tiles = [
   { badge: 'IEC<br>II', title: 'IEC Class II', text: "RF Power's electrical protection class. No grounding needed." },
   { badge: 'HL7<br>FHIR', title: 'HL7 / FHIR', text: 'Interoperability standard our healthcare systems are built on.' },
@@ -10,27 +26,39 @@ const tiles = [
     <div class="section-head">
       <span class="t-label" data-lift>Certifications</span>
       <h2 class="t-h1" data-split>Certified, compliant, accountable.</h2>
-      <p class="t-body" data-lift style="--i:3">The standards we hold as a company, and the ones our work is built to meet.</p>
+      <p class="t-body" data-lift style="--i:3">Rapdfly is certified to two ISO standards, independently assessed by QRO. Plus the standards our products are built to meet.</p>
     </div>
+    <div class="iso-grid">
+      {isos.map((c, i) => (
+        <article class="cert-iso spot" data-lift style={`--i:${i}`}>
+          <div class="cert-iso-top">
+            <div class="seal" aria-hidden="true">
+              <svg viewBox="0 0 132 132"><defs><path id={`ring-${c.id}`} d="M66 66 m-54 0 a54 54 0 1 1 108 0 a54 54 0 1 1 -108 0"/></defs><text><textPath href={`#ring-${c.id}`}>{c.ring}</textPath></text></svg>
+              <span class="seal-core">{c.core}</span>
+            </div>
+            <span class="chip chip--ok"><i class="ph ph-seal-check"></i>Certified</span>
+          </div>
+          <div class="cert-iso-body">
+            <h3 class="t-h2">{c.standard}</h3>
+            <p class="cert-system">{c.system}</p>
+            <p class="t-body">{c.text}</p>
+          </div>
+          <dl class="cert-meta">
+            <div><dt>Assessed by</dt><dd>QRO</dd></div>
+            <div><dt>Certified</dt><dd>November 2026</dd></div>
+            <div><dt>Valid until</dt><dd>November 2029</dd></div>
+          </dl>
+        </article>
+      ))}
+    </div>
+    <p class="cert-scope" data-lift><i class="ph ph-info"></i><span><b>Scope of both certificates</b> includes {scope.charAt(0).toLowerCase() + scope.slice(1)}</span></p>
     <div class="cert-grid">
-      <div class="cert-iso spot" data-lift>
-        <div class="seal" aria-hidden="true" data-seal>
-          <svg viewBox="0 0 132 132"><defs><path id="ring" d="M66 66 m-54 0 a54 54 0 1 1 108 0 a54 54 0 1 1 -108 0"/></defs><text><textPath href="#ring">ISO certified · Rapdfly Private Limited · Bangalore ·</textPath></text></svg>
-          <span class="seal-core">ISO</span>
-        </div>
-        <div style="display:grid;gap:10px">
-          <h3 class="t-h2">ISO certified</h3>
-          <p class="t-body">Rapdfly operates to an ISO management standard. The standard, scope and certificate number will be published here.</p>
-          <span class="chip" style="justify-self:start"><i class="ph ph-file-text"></i>Certificate details coming soon</span>
-        </div>
-      </div>
       {tiles.map((t, i) => (
         <div class="cert-tile spot" data-lift style={`--i:${i + 1}`}>
           <span class="badge">{t.icon ? <i class={`ph-light ph-${t.icon}`} style="font-size:22px"></i> : <Fragment set:html={t.badge} />}</span>
           <div><b>{t.title}</b><p class="t-small">{t.text}</p></div>
         </div>
       ))}
-      <div class="cert-tile cert-tile--pending" data-lift style="--i:4"><span class="badge"><i class="ph ph-plus"></i></span><div><b>Next certification</b><p class="t-small">Space reserved for the certifications we are working towards.</p></div></div>
     </div>
   </div>
 </section>

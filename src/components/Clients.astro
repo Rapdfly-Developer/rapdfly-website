@@ -1,0 +1,41 @@
+---
+/* Clients: their logos only, taken from each company's own website and kept in
+   src/assets/clients (file name = slug). Greyscale at rest, own colours on hover. */
+import type { ImageMetadata } from 'astro';
+import { clients } from '../data/site';
+const files = import.meta.glob<ImageMetadata>('../assets/clients/*.{svg,png,jpg,jpeg,webp}', { eager: true, import: 'default' });
+const logoFor = (slug: string) => Object.entries(files).find(([path]) => path.split('/').pop()!.replace(/\.[^.]+$/, '') === slug)?.[1];
+const shown = clients.map(c => ({ ...c, img: logoFor(c.slug) })).filter(c => c.img);
+---
+{shown.length > 0 && (
+  <section class="section clients" id="clients" data-stop aria-labelledby="clients-title">
+    <div class="wrap">
+      <div class="clients-head">
+        <span class="t-label" data-lift>Clients</span>
+        <h2 class="t-h1" id="clients-title" data-split>Trusted by manufacturers <span class="t-quiet">in Europe and the US.</span></h2>
+      </div>
+      <ul class="clients-grid">
+        {shown.map((c, i) => (
+          <li class:list={['client', { 'client--white': c.white }]} data-lift style={`--i:${i % 5};--s:${c.scale ?? 1}`}>
+            <img src={c.img!.src} width={c.img!.width} height={c.img!.height} alt={c.name} loading="lazy" decoding="async" />
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}
+
+<style>
+  .clients-head { display: grid; gap: 16px; max-width: 760px; }
+  .clients-grid { list-style: none; margin: clamp(32px, 4vw, 48px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+  .client { display: grid; place-items: center; aspect-ratio: 16 / 9; min-height: 0; overflow: hidden; padding: clamp(16px, 2vw, 28px); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--surface); transition: background-color var(--d-ui) ease; }
+  .client img { width: auto; height: auto; max-width: 80%; max-height: calc(clamp(26px, 3vw, 42px) * var(--s)); object-fit: contain; mix-blend-mode: multiply; filter: grayscale(1); opacity: .62; transition: filter 300ms ease, opacity 300ms ease; }
+  @media (hover: hover) { .client:hover { background: var(--bg); } .client:hover img { filter: none; opacity: 1; } }
+  /* A logo published only in white is shown dark so it reads on a light tile */
+  .client--white img { filter: brightness(0); opacity: .55; }
+  @media (hover: hover) { .client--white:hover img { filter: brightness(0); opacity: .9; } }
+  :global([data-theme="dark"]) .client { background: #fff; }
+  :global([data-theme="dark"]) .client img { opacity: .8; }
+  @media (max-width: 1000px) { .clients-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .clients-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

@@ -1,24 +1,127 @@
 ---
-import { steps, models } from '../data/work';
+/* How we work, drawn as the project plan a client actually receives: one row
+   per step, a bar showing when it happens between the first call and life
+   after go-live, and what you get from it pinned underneath. */
+import { steps, models, goLive } from '../data/work';
+const pct = (n: number) => `${n}%`;
 ---
 <section class="section" id="process" data-stop>
-  <div class="wrap process">
-    <div class="process-side">
-      <span class="t-label" data-lift>How we work</span>
-      <h2 class="t-h1" data-split>From first call to handover, in four steps.</h2>
-      <p class="t-body" data-lift style="--i:3">Same process for a two-week fix and a two-year programme. Choose the team model that suits you:</p>
-      <div class="models" data-lift style="--i:4">{models.map(m => <span class="chip">{m}</span>)}</div>
+  <div class="wrap">
+    <div class="plan-intro">
+      <div class="section-head">
+        <span class="t-label" data-lift>How we work</span>
+        <h2 class="t-h1" data-split>From first call to handover, <span class="t-quiet">in four steps.</span></h2>
+      </div>
+      <p class="t-body" data-lift style="--i:3">The same plan for a two-week fix and a two-year programme. You see it before any work starts, and you always know which step we are on.</p>
     </div>
-    <div class="timeline" data-timeline>
-      <span class="timeline-fill" aria-hidden="true"></span>
-      {steps.map((s, i) => (
-        <div class="tl-step">
-          <span class="t-label">Step {i + 1}, {s.label}</span>
-          <h3>{s.title}</h3>
-          <p>{s.text}</p>
-          <div class="gets">{s.gets.map(([icon, label]) => <span class="chip"><i class={`ph ph-${icon}`}></i>{label}</span>)}</div>
+
+    <div class="plan" data-plan data-lift style={`--golive:${pct(goLive)}`}>
+      <div class="plan-head" aria-hidden="true">
+        <span class="plan-head-step">Step</span>
+        <div class="plan-axis">
+          <span style="left:0">First call</span>
+          <span class="is-golive" style={`left:${pct(goLive)}`}>Go-live</span>
+          <span style="right:0">After</span>
         </div>
-      ))}
+      </div>
+      <ol class="plan-rows">
+        {steps.map((s, i) => {
+          const [a, b] = s.span;
+          const end = Math.min(b, goLive);
+          const after = b > goLive;
+          return (
+            <li class="plan-row">
+              <div class="plan-info">
+                <span class="plan-n">{String(i + 1).padStart(2, '0')}</span>
+                <div>
+                  <span class="plan-label">{s.label}</span>
+                  <h3>{s.title}</h3>
+                  <p>{s.text}</p>
+                </div>
+              </div>
+              <div class="plan-track">
+                <span class="plan-bar" style={`left:${pct(a)};width:${pct(end - a)}`}><span>{after ? 'Delivery' : s.label}</span></span>
+                {after && <span class="plan-bar plan-bar--after" style={`left:${pct(goLive)};width:${pct(b - goLive)}`}><span>Support</span></span>}
+                <ul class="plan-gets" style={`--at:${pct(Math.min(a, 62))}`} aria-label={`You get from ${s.label.toLowerCase()}`}>
+                  {s.gets.map(([icon, label]) => <li><i class={`ph ph-${icon}`}></i>{label}</li>)}
+                </ul>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+
+    <div class="staff">
+      <h3 class="staff-title" data-lift>Then choose how we staff it</h3>
+      <ul class="staff-grid">
+        {models.map((m, i) => (
+          <li class="staff-card" data-lift style={`--i:${i}`}>
+            <i class={`ph-light ph-${m.icon}`}></i>
+            <b>{m.name}</b>
+            <p>{m.text}</p>
+          </li>
+        ))}
+      </ul>
     </div>
   </div>
 </section>
+
+<style>
+  .plan-intro { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: clamp(24px, 5vw, 80px); align-items: end; }
+  .plan-intro > .t-body { max-width: 46ch; }
+
+  .plan { --info: minmax(240px, .85fr); --track: minmax(0, 1.6fr); margin-top: clamp(36px, 5vw, 56px); border: 1px solid var(--line); border-radius: var(--r-surface); background: var(--surface); overflow: hidden; }
+  .plan-head, .plan-row { display: grid; grid-template-columns: var(--info) var(--track); }
+  .plan-head { border-bottom: 1px solid var(--line); background: var(--surface-2); }
+  .plan-head-step { padding: 14px clamp(18px, 2.4vw, 32px); font-size: .6875rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--text-3); }
+  .plan-axis { position: relative; margin: 0 clamp(18px, 2.4vw, 32px); }
+  .plan-axis span { position: absolute; top: 50%; translate: 0 -50%; font-size: .6875rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--text-3); white-space: nowrap; }
+  .plan-axis .is-golive { translate: -50% -50%; color: var(--signal-ink); }
+
+  .plan-rows { list-style: none; margin: 0; padding: 0; }
+  .plan-row + .plan-row { border-top: 1px solid var(--line); }
+  .plan-info { display: grid; grid-template-columns: auto 1fr; gap: 16px; padding: clamp(20px, 2.4vw, 30px) clamp(18px, 2.4vw, 32px); border-right: 1px solid var(--line); }
+  .plan-n { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: 1rem; color: var(--text-3); line-height: 1.6; font-variant-numeric: tabular-nums; }
+  .plan-label { display: block; font-size: .6875rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--signal-ink); }
+  .plan-info h3 { margin-top: 4px; font-size: clamp(1.25rem, 1.05rem + .6vw, 1.625rem); letter-spacing: -.025em; line-height: 1.1; }
+  .plan-info p { margin-top: 8px; font-size: .9375rem; line-height: 1.55; color: var(--text-2); max-width: 44ch; }
+
+  /* The track: faint week lines, the go-live line, the bar and what you get */
+  .plan-track { position: relative; margin: 0 clamp(18px, 2.4vw, 32px); padding: 30px 0 22px; min-height: 140px;
+    background: linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 10% 100% repeat-x; }
+  .plan-track::after { content: ""; position: absolute; top: 0; bottom: 0; left: var(--golive); border-left: 2px dashed color-mix(in oklab, var(--r-500) 55%, transparent); }
+  .plan-bar { position: absolute; top: 30px; height: 34px; display: flex; align-items: center; padding: 0 12px; border-radius: 10px; background: var(--text); color: var(--bg); font-size: .8125rem; font-weight: 650; white-space: nowrap; overflow: hidden; transform-origin: 0 50%; }
+  .plan-row:last-child .plan-bar:not(.plan-bar--after) { background: var(--r-500); color: #fff; }
+  .plan-bar--after { border-radius: 0 10px 10px 0; background: repeating-linear-gradient(135deg, color-mix(in oklab, var(--r-500) 22%, var(--surface)) 0 6px, color-mix(in oklab, var(--r-500) 10%, var(--surface)) 6px 12px); color: var(--signal-ink); }
+  .plan-row:last-child .plan-bar:not(.plan-bar--after) { border-radius: 10px 0 0 10px; }
+  .plan-gets { position: relative; list-style: none; margin: 50px 0 0; padding: 0 0 0 var(--at); display: flex; flex-wrap: wrap; gap: 6px; }
+  .plan-gets li { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: var(--r-pill); border: 1px solid var(--line); background: var(--surface); font-size: .8125rem; color: var(--text-2); box-shadow: 0 1px 2px rgba(19, 22, 26, .04); }
+  .plan-gets i { color: var(--signal-ink); }
+
+  /* Staffing models */
+  .staff { margin-top: clamp(40px, 5vw, 64px); }
+  .staff-title { font-size: clamp(1.25rem, 1.05rem + .6vw, 1.625rem); letter-spacing: -.025em; }
+  .staff-grid { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .staff-card { display: grid; gap: 8px; align-content: start; padding: 20px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface); transition: border-color var(--d-ui) ease, transform 400ms var(--ease-out); }
+  @media (hover: hover) { .staff-card:hover { border-color: var(--text-3); transform: translateY(-3px); } }
+  .staff-card i { font-size: 26px; color: var(--signal-ink); }
+  .staff-card b { font-size: 1.0625rem; }
+  .staff-card p { font-size: .875rem; line-height: 1.5; color: var(--text-2); }
+
+  @media (max-width: 960px) {
+    .plan-intro { grid-template-columns: minmax(0, 1fr); }
+    .plan-head { grid-template-columns: minmax(0, 1fr); }
+    .plan-head-step { display: none; }
+    .plan-axis { height: 44px; }
+    .plan-row { grid-template-columns: minmax(0, 1fr); }
+    .plan-info { border-right: 0; padding-bottom: 0; }
+    .plan-track { min-height: 0; padding-top: 18px; }
+    .plan-bar { top: 18px; min-width: max-content; }
+    .plan-bar--after { min-width: 0; }
+    .plan-axis span:last-child { display: none; }
+    .plan-gets { margin-top: 46px; padding-left: 0; }
+    .staff-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 520px) { .staff-grid { grid-template-columns: minmax(0, 1fr); } .plan-bar { font-size: .75rem; padding: 0 8px; } }
+</style>

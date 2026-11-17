@@ -10,7 +10,7 @@ const id = (n: string) => `${u}-${n}`;
 const vents = Array.from({ length: 14 }, (_, i) => 600 + i * 30);
 const cells = Array.from({ length: 10 }, (_, i) => i);
 ---
-<div class:list={['rfp', cls]} role="img" aria-label="RF Power portable power unit: 1.2 kWh, 2000 W peak, silent with zero fumes, recharges in 5 hours" {...rest}>
+<div class:list={['rfp', cls]} role="img" aria-label="RF Power 2 kWh portable power station: 1000 W rated output at 220V AC, LiFePO4 battery, silent with zero fumes" {...rest}>
   <svg class="rfp-svg" viewBox="0 0 1600 1050" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <defs>
       <radialGradient id={id('bg')} cx="50%" cy="38%" r="75%">
@@ -88,7 +88,7 @@ const cells = Array.from({ length: 10 }, (_, i) => i);
     <rect x="566" y="466" width="248" height="150" rx="16" fill={`url(#${id('lcd')})`} stroke="#3d372f" />
     <ellipse cx="690" cy="540" rx="150" ry="90" fill={`url(#${id('glow')})`} opacity=".35" />
     <text x="588" y="496" class="rfp-lcd-cap">CAPACITY</text>
-    <text x="588" y="548" class="rfp-lcd-big">1.2<tspan class="rfp-lcd-unit" dx="6">kWh</tspan></text>
+    <text x="588" y="548" class="rfp-lcd-big">2.0<tspan class="rfp-lcd-unit" dx="6">kWh</tspan></text>
     <g class="rfp-cells">
       {cells.map(c => <rect x={588 + c * 15} y="566" width="11" height="16" rx="3" class:list={['rfp-cell', { off: c >= 9, live: c === 8 }]} />)}
     </g>
@@ -98,7 +98,7 @@ const cells = Array.from({ length: 10 }, (_, i) => i);
     <text x="792" y="608" class="rfp-lcd-out" text-anchor="end">640 W</text>
     <circle cx="634" cy="603" r="3.5" class="rfp-live" />
 
-    <!-- Two 240V sockets -->
+    <!-- Two 220V sockets -->
     {[892, 990].map(cx => (
       <g>
         <circle cx={cx} cy="528" r="46" fill="#121110" stroke="#3d3830" stroke-width="2" />
@@ -108,13 +108,10 @@ const cells = Array.from({ length: 10 }, (_, i) => i);
         <circle cx={cx + 15} cy="543" r="5.5" fill="#050505" />
       </g>
     ))}
-    <text x="941" y="604" class="rfp-label" text-anchor="middle">AC 240V · 2000W PEAK</text>
+    <text x="941" y="604" class="rfp-label" text-anchor="middle">AC 220V · 1000W RATED</text>
 
-    <!-- USB-C, DC and the power button -->
-    {[0, 1, 2].map(i => <rect x={576 + i * 46} y="656" width="30" height="12" rx="6" fill="#0a0a09" stroke="#4a443b" />)}
-    <text x="576" y="692" class="rfp-label">USB-C 100W</text>
-    <rect x="730" y="652" width="44" height="20" rx="5" fill="#0a0a09" stroke="#4a443b" />
-    <text x="752" y="692" class="rfp-label" text-anchor="middle">DC</text>
+    <!-- The power button -->
+    <text x="576" y="672" class="rfp-label">LIFEPO4 · 50/60HZ</text>
     <circle cx="1012" cy="664" r="22" fill="#181613" stroke="#B7791F" stroke-width="3" />
     <path d="M1012 652 V664 M1003 657 A12 12 0 1 0 1021 657" fill="none" stroke="#f0b65a" stroke-width="3" stroke-linecap="round" />
 
@@ -132,7 +129,7 @@ const cells = Array.from({ length: 10 }, (_, i) => i);
       <rect x="1196" y="368" width="250" height="64" rx="32" class="rfp-pill" />
       <circle cx="1230" cy="400" r="14" fill="#B7791F" />
       <path d="M1232 390 L1224 402 H1234 L1228 412" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-      <text x="1258" y="409" class="rfp-pill-text">2000 W peak</text>
+      <text x="1258" y="409" class="rfp-pill-text">1000 W rated</text>
     </g>
     <g class="rfp-callout" filter={`url(#${id('soft')})`}>
       <path d="M612 746 L470 800 H420" class="rfp-lead" />
@@ -147,8 +144,8 @@ const cells = Array.from({ length: 10 }, (_, i) => i);
       <circle cx="572" cy="560" r="6" class="rfp-pin" />
       <rect x="164" y="438" width="240" height="64" rx="32" class="rfp-pill" />
       <circle cx="198" cy="470" r="14" fill="#B7791F" />
-      <path d="M198 462 V470 L204 474" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" />
-      <text x="226" y="479" class="rfp-pill-text">5 h recharge</text>
+      <rect x="191" y="464" width="13" height="13" rx="2" fill="none" stroke="#fff" stroke-width="2.5" /><path d="M195 461 H200" stroke="#fff" stroke-width="2.5" stroke-linecap="round" />
+      <text x="226" y="479" class="rfp-pill-text">LiFePO4 cells</text>
     </g>
     </g>
   </svg>

@@ -14,7 +14,7 @@ const facts = [
 ];
 const practiceIcon: Record<string, string> = { enterprise: 'buildings', tech: 'cpu', consult: 'compass', cloud: 'cloud' };
 const inner = practices.map(p => ({ label: p.name, icon: practiceIcon[p.id] ?? 'circle' }));
-const outer = products.map(p => ({ label: p.name, icon: p.icon }));
+const outer = products.map(p => ({ label: p.tab ?? p.name.replace(' Platform', ''), icon: p.icon }));
 const half = Math.ceil(expertise.length / 2);
 const rowA = expertise.slice(0, half), rowB = expertise.slice(half);
 ---
@@ -30,7 +30,7 @@ const rowA = expertise.slice(0, half), rowB = expertise.slice(half);
         <p class="ab-address" data-lift style="--i:5"><i class="ph ph-map-pin"></i>{contact.address}</p>
       </div>
 
-      <div class="orbit" data-lift style="--i:3" role="img" aria-label="Rapdfly at the centre of four practices and four products">
+      <div class="orbit" data-lift style="--i:3" role="img" aria-label={`Rapdfly at the centre of ${inner.length} practices and ${products.length} products`}>
         <span class="orbit-ring orbit-ring--a" aria-hidden="true"></span>
         <span class="orbit-ring orbit-ring--b" aria-hidden="true"></span>
         <div class="orbit-core" aria-hidden="true"><img src="/logo.svg" alt="" width="96" height="96" /></div>
