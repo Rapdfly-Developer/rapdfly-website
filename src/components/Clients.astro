@@ -26,12 +26,14 @@ const shown = clients.map(c => ({ ...c, img: logoFor(c.slug) })).filter(c => c.i
   .clients { padding-block: clamp(40px, 5vw, 64px) 0; }
   .clients-in { display: grid; gap: 22px; }
   .clients-title { color: var(--text-3); }
-  .clients-row { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 22px clamp(24px, 3.5vw, 48px); }
-  .clients-row li { display: grid; place-items: center; height: 40px; }
-  .clients-row img { width: auto; height: calc(26px * var(--s)); max-width: 130px; object-fit: contain; filter: grayscale(1); opacity: .6; mix-blend-mode: multiply; transition: filter 300ms ease, opacity 300ms ease; }
+  /* One row of ten on wide screens, two even rows of five below that */
+  .clients-row { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); align-items: center; gap: 22px clamp(16px, 2.4vw, 40px); }
+  @media (max-width: 1240px) { .clients-row { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+  .clients-row li { display: grid; place-items: center; height: 40px; min-width: 0; }
+  .clients-row img { width: auto; height: calc(26px * var(--s)); max-width: 100%; object-fit: contain; filter: grayscale(1); opacity: .6; mix-blend-mode: multiply; transition: filter 300ms ease, opacity 300ms ease; }
   .clients-row li.is-white img { filter: brightness(0); opacity: .45; mix-blend-mode: normal; }
   @media (hover: hover) { .clients-row li:hover img { filter: none; opacity: 1; } .clients-row li.is-white:hover img { filter: brightness(0); opacity: .85; } }
   :global([data-theme="dark"]) .clients-row img { filter: grayscale(1) invert(1); mix-blend-mode: screen; opacity: .7; }
   :global([data-theme="dark"]) .clients-row li.is-white img { filter: none; mix-blend-mode: normal; }
-  @media (max-width: 640px) { .clients-row { justify-content: center; gap: 18px 28px; } .clients-row img { height: calc(22px * var(--s)); max-width: 104px; } }
+  @media (max-width: 640px) { .clients-row { gap: 16px 14px; } .clients-row img { height: calc(18px * var(--s)); } }
 </style>
