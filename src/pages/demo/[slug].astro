@@ -101,11 +101,11 @@ const passQs = plan.questions.filter((q: any) => q.pass);
                                 <div><dt>Size</dt><dd>{m.size}</dd></div>
                               </dl>
                               {m.wheels && <span class="model-pick-tag"><i class="ph ph-circle-half"></i>On wheels</span>}
-                              <i class="ph-fill ph-check-circle model-pick-tick"></i>
+                              <i class="ph ph-check-circle model-pick-tick"></i>
                             </span>
                           </label>
                         ))}
-                        <label class="model-pick model-pick--unsure"><input type="radio" name={`q::${q.id}`} value="Not sure yet"><span class="model-pick-card"><i class="ph ph-question model-pick-q"></i><b>Not sure yet</b><small>We'll suggest one for your loads</small><i class="ph-fill ph-check-circle model-pick-tick"></i></span></label>
+                        <label class="model-pick model-pick--unsure"><input type="radio" name={`q::${q.id}`} value="Not sure yet"><span class="model-pick-card"><i class="ph ph-question model-pick-q"></i><b>Not sure yet</b><small>We'll suggest one for your loads</small><i class="ph ph-check-circle model-pick-tick"></i></span></label>
                       </div>
                     : q.type === 'text'
                     ? <input class="input" name={`q::${q.id}`} placeholder={q.placeholder} maxlength="120">

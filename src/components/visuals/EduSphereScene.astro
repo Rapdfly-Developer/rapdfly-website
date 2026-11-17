@@ -1,0 +1,85 @@
+---
+/* EduSphere 360, shown by what it does: one student record in the middle
+   (MYP criteria, a DP current and predicted grade, CAS hours), read by the six
+   portals around it. Sample data only. Sized with container units. */
+interface Props { class?: string; [key: string]: unknown }
+const { class: cls, ...rest } = Astro.props;
+const left = [
+  { icon: 'student', name: 'Student', sees: 'Predicted grade and next steps' },
+  { icon: 'chalkboard-teacher', name: 'Teacher', sees: 'Marks against criteria' },
+  { icon: 'house-line', name: 'Family', sees: 'Progress and attendance' },
+];
+const right = [
+  { icon: 'chart-bar', name: 'Management', sees: 'Class averages' },
+  { icon: 'seal-check', name: 'Principal', sees: 'Approvals' },
+  { icon: 'bus', name: 'Operations', sees: 'Transport and timings' },
+];
+const criteria = [['A', 6], ['B', 5], ['C', 7], ['D', 6]] as const;
+---
+<div class:list={['eds', cls]} role="img" aria-label="EduSphere 360: one student record with MYP criteria, a DP current and predicted grade and CAS hours, read by six portals for students, teachers, families, management, the principal and operations" {...rest}>
+  <div class="eds-in" aria-hidden="true">
+    <ul class="eds-col eds-col--l">{left.map((p, i) => <li style={`--d:${i}`}><i class={`ph ph-${p.icon}`}></i><span><b>{p.name}</b><small>{p.sees}</small></span></li>)}</ul>
+
+    <div class="eds-card">
+      <div class="eds-head">
+        <span class="eds-av">S</span>
+        <div><b>Sample student</b><small>DP 1 · Student record</small></div>
+        <span class="eds-ib">IB</span>
+      </div>
+      <div class="eds-grade">
+        <div><small>Chemistry HL</small><span class="eds-pair"><span><em>5</em>Current</span><i class="ph ph-arrow-right"></i><span class="is-up"><em>6</em>Predicted</span></span></div>
+      </div>
+      <div class="eds-crit">
+        <small>MYP criteria, each out of 8</small>
+        {criteria.map(([k, v]) => <div class="eds-bar"><b>{k}</b><span><i style={`width:${(v / 8) * 100}%`}></i></span><em>{v}/8</em></div>)}
+      </div>
+      <div class="eds-foot"><span><i class="ph ph-hand-heart"></i>CAS hours</span><b>42 / 150</b></div>
+    </div>
+
+    <ul class="eds-col eds-col--r">{right.map((p, i) => <li style={`--d:${i + 3}`}><i class={`ph ph-${p.icon}`}></i><span><b>{p.name}</b><small>{p.sees}</small></span></li>)}</ul>
+  </div>
+</div>
+
+<style>
+  .eds { --u: min(1cqw, 1.75cqh); --a: #2563EB; container-type: size; overflow: hidden; display: grid; place-items: center;
+    background: radial-gradient(110% 90% at 50% 40%, color-mix(in oklab, var(--a) 9%, var(--bg-sunk)), var(--bg-sunk) 70%); }
+  .eds-in { display: grid; grid-template-columns: 1fr 1.25fr 1fr; align-items: center; gap: calc(var(--u) * 3); width: calc(var(--u) * 94); font-size: calc(var(--u) * 1.7); color: var(--text); }
+
+  .eds-col { list-style: none; margin: 0; padding: 0; display: grid; gap: .8em; }
+  .eds-col li { position: relative; display: flex; align-items: center; gap: .6em; padding: .65em .8em; border-radius: .9em; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 .3em .9em -.5em rgba(19, 22, 26, .25); animation: eds-ping 9s ease-in-out infinite; animation-delay: calc(var(--d) * 1.5s); }
+  .eds-col li > i { flex: none; display: grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: .55em; background: color-mix(in oklab, var(--a) 12%, var(--surface)); color: var(--a); font-size: 1.05em; }
+  .eds-col b { display: block; font-size: .9em; }
+  .eds-col small { display: block; font-size: .72em; color: var(--text-3); line-height: 1.3; }
+  /* Dashed links from each portal to the record */
+  .eds-col li::after { content: ""; position: absolute; top: 50%; width: calc(var(--u) * 3); border-top: 2px dashed color-mix(in oklab, var(--a) 45%, transparent); }
+  .eds-col--l li::after { left: 100%; }
+  .eds-col--r li::after { right: 100%; }
+  @keyframes eds-ping { 0%, 12%, 100% { border-color: var(--line); } 4%, 8% { border-color: color-mix(in oklab, var(--a) 60%, var(--line)); } }
+
+  .eds-card { display: grid; gap: .9em; padding: 1.1em; border-radius: 1.1em; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 1.4em 2.6em -1.2em rgba(19, 22, 26, .35); }
+  .eds-head { display: flex; align-items: center; gap: .6em; }
+  .eds-head b { display: block; font-size: 1em; }
+  .eds-head small { font-size: .72em; color: var(--text-3); }
+  .eds-av { display: grid; place-items: center; width: 2.2em; height: 2.2em; border-radius: 50%; background: var(--a); color: #fff; font-weight: 800; font-size: .85em; }
+  .eds-ib { margin-left: auto; padding: .2em .6em; border-radius: 2em; background: var(--surface-2); font-size: .68em; font-weight: 800; color: var(--text-2); }
+  .eds-grade { padding: .8em; border-radius: .8em; background: color-mix(in oklab, var(--a) 7%, var(--surface)); }
+  .eds-grade small, .eds-crit > small { font-size: .72em; color: var(--text-3); }
+  .eds-pair { display: flex; align-items: center; gap: .8em; margin-top: .3em; }
+  .eds-pair > span { display: grid; font-size: .68em; color: var(--text-3); }
+  .eds-pair em { font-style: normal; font-size: 2.6em; font-weight: 800; line-height: 1; color: var(--text); }
+  .eds-pair .is-up em { color: var(--a); }
+  .eds-pair > i { color: var(--text-3); }
+  .eds-crit { display: grid; gap: .4em; }
+  .eds-bar { display: grid; grid-template-columns: 1.2em 1fr 2.4em; align-items: center; gap: .5em; font-size: .78em; }
+  .eds-bar span { height: .5em; border-radius: .3em; background: var(--surface-2); overflow: hidden; }
+  .eds-bar span i { display: block; height: 100%; border-radius: inherit; background: var(--a); }
+  .eds-bar em { font-style: normal; text-align: right; color: var(--text-2); font-variant-numeric: tabular-nums; }
+  .eds-foot { display: flex; justify-content: space-between; align-items: center; padding-top: .7em; border-top: 1px solid var(--line); font-size: .8em; color: var(--text-2); }
+  .eds-foot span { display: inline-flex; align-items: center; gap: .4em; }
+
+  @container (max-width: 520px) {
+    .eds-in { grid-template-columns: 1fr; width: calc(var(--u) * 70); font-size: calc(var(--u) * 2.4); }
+    .eds-col { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .eds-col li { animation: none; } }
+</style>

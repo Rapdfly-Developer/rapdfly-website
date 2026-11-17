@@ -1,42 +1,21 @@
 ---
-/* Clients: one card per company, logo in its own colours with the name, what
-   they make and where. Logos come from each company's own
-   website (src/assets/clients, file name = slug); a company without a logo
-   file shows its name in the logo slot instead. */
+/* Clients: one quiet row of logos under the hero. Logos come from each
+   company's own website (src/assets/clients, file name = slug); a client
+   without a logo file is listed for screen readers only. */
 import type { ImageMetadata } from 'astro';
 import { clients } from '../data/site';
 const files = import.meta.glob<ImageMetadata>('../assets/clients/*.{svg,png,jpg,jpeg,webp}', { eager: true, import: 'default' });
 const logoFor = (slug: string) => Object.entries(files).find(([path]) => path.split('/').pop()!.replace(/\.[^.]+$/, '') === slug)?.[1];
-const all = clients.map(c => ({ ...c, img: logoFor(c.slug) }));
-const countries = [...new Set(all.map(c => c.country))];
+const shown = clients.map(c => ({ ...c, img: logoFor(c.slug) })).filter(c => c.img);
 ---
-<section class="section clients" id="clients" data-stop aria-labelledby="clients-title">
-  <div class="wrap">
-    <div class="clients-head">
-      <div class="section-head">
-        <span class="t-label" data-lift>Clients</span>
-        <h2 class="t-h1" id="clients-title" data-split>Manufacturers who <span class="t-quiet">build with us.</span></h2>
-      </div>
-      <dl class="clients-sum" data-lift style="--i:2">
-        <div><dt>Clients</dt><dd>{all.length}</dd></div>
-        <div><dt>Countries</dt><dd>{countries.length}</dd></div>
-        <div><dt>Where</dt><dd class="is-text">{countries.join(', ').replace(/, ([^,]*)$/, ' and $1')}</dd></div>
-      </dl>
-    </div>
-
-    <ul class="clients-grid">
-      {all.map((c, i) => (
-        <li class="client" data-lift style={`--i:${i % 4};--s:${c.scale ?? 1}`}>
-          <div class:list={['client-logo', { 'is-white': c.white }]}>
-            {c.img
-              ? <img src={c.img.src} width={c.img.width} height={c.img.height} alt={`${c.name} logo`} loading="lazy" decoding="async" />
-              : <span class="client-word">{c.name}</span>}
-          </div>
-          <div class="client-info">
-            <b>{c.name}</b>
-            <span>{c.makes}</span>
-            <span class="client-country"><i class="ph ph-map-pin"></i>{c.country}</span>
-          </div>
+<section class="clients" aria-labelledby="clients-title">
+  <div class="wrap clients-in" data-lift>
+    <p class="t-small clients-title" id="clients-title">Trusted by manufacturers in Germany, Sweden and the United States</p>
+    <ul class="sr-only">{clients.map(c => <li>{c.name}</li>)}</ul>
+    <ul class="clients-row" aria-hidden="true">
+      {shown.map(c => (
+        <li class:list={{ 'is-white': c.white }} style={`--s:${c.scale ?? 1}`} title={c.name}>
+          <img src={c.img!.src} width={c.img!.width} height={c.img!.height} alt="" loading="lazy" decoding="async" />
         </li>
       ))}
     </ul>
@@ -44,27 +23,15 @@ const countries = [...new Set(all.map(c => c.country))];
 </section>
 
 <style>
-  .clients-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px 48px; align-items: end; }
-  .clients-sum { display: flex; gap: clamp(20px, 3vw, 44px); margin: 0; }
-  .clients-sum dt { font-size: .6875rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--text-3); }
-  .clients-sum dd { margin: 4px 0 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 800; font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.5rem); letter-spacing: -.03em; line-height: 1; }
-  .clients-sum dd.is-text { font-family: var(--font-sans); font-stretch: normal; font-weight: 650; font-size: 1rem; letter-spacing: 0; line-height: 1.4; max-width: 18ch; }
-
-
-  .clients-grid { list-style: none; margin: clamp(32px, 4vw, 48px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-  .client { display: grid; grid-template-rows: auto 1fr; border-radius: 20px; border: 1px solid var(--line); background: var(--surface); overflow: hidden; transition: transform 450ms var(--ease-out), box-shadow 400ms ease, border-color var(--d-ui) ease; }
-  @media (hover: hover) { .client:hover { transform: translateY(-4px); box-shadow: var(--shadow-2); border-color: var(--line-2); } }
-  /* The logo always sits on white, as each company designed it to */
-  .client-logo { display: grid; place-items: center; height: clamp(110px, 9vw, 140px); padding: 18px 24px; background: #fff; border-bottom: 1px solid var(--line); }
-  .client-logo img { width: auto; height: auto; max-width: 82%; max-height: calc(clamp(30px, 2.8vw, 44px) * var(--s)); object-fit: contain; mix-blend-mode: multiply; }
-  .client-logo.is-white img { filter: brightness(0); opacity: .8; mix-blend-mode: normal; }
-  .client-word { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 800; font-size: clamp(1.25rem, 1rem + .8vw, 1.625rem); letter-spacing: -.02em; color: #2b2f36; text-align: center; line-height: 1.1; }
-  .client-info { display: grid; gap: 4px; align-content: start; padding: 16px 18px 18px; }
-  .client-info b { font-size: 1rem; letter-spacing: -.01em; }
-  .client-info span { font-size: .875rem; color: var(--text-2); }
-  .client-info .client-country { display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; font-size: .75rem; font-weight: 650; letter-spacing: .04em; text-transform: uppercase; color: var(--text-3); }
-
-  @media (max-width: 1000px) { .clients-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .clients-head { grid-template-columns: minmax(0, 1fr); } }
-  @media (max-width: 720px) { .clients-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 400px) { .client-info { padding: 12px 14px 14px; } .client-logo { padding: 14px; } }
+  .clients { padding-block: clamp(40px, 5vw, 64px) 0; }
+  .clients-in { display: grid; gap: 22px; }
+  .clients-title { color: var(--text-3); }
+  .clients-row { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 22px clamp(24px, 3.5vw, 48px); }
+  .clients-row li { display: grid; place-items: center; height: 40px; }
+  .clients-row img { width: auto; height: calc(26px * var(--s)); max-width: 130px; object-fit: contain; filter: grayscale(1); opacity: .6; mix-blend-mode: multiply; transition: filter 300ms ease, opacity 300ms ease; }
+  .clients-row li.is-white img { filter: brightness(0); opacity: .45; mix-blend-mode: normal; }
+  @media (hover: hover) { .clients-row li:hover img { filter: none; opacity: 1; } .clients-row li.is-white:hover img { filter: brightness(0); opacity: .85; } }
+  :global([data-theme="dark"]) .clients-row img { filter: grayscale(1) invert(1); mix-blend-mode: screen; opacity: .7; }
+  :global([data-theme="dark"]) .clients-row li.is-white img { filter: none; mix-blend-mode: normal; }
+  @media (max-width: 640px) { .clients-row { justify-content: center; gap: 18px 28px; } .clients-row img { height: calc(22px * var(--s)); max-width: 104px; } }
 </style>

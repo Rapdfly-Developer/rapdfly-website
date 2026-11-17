@@ -2,9 +2,6 @@ import type { ImageMetadata } from 'astro';
 import type { Visual } from '../components/ProductMedia.astro';
 import cowField from '../assets/products/cow-band-field.png';
 import cowCollar from '../assets/products/cow-band-collar.png';
-import agritrailShot from '../assets/products/agritrail-site.png';
-import slipstreamShot from '../assets/products/slipstream-site.png';
-import edusphereShot from '../assets/products/edusphere-site.png';
 import rfp1 from '../assets/products/rf-power-1kwh.png';
 import rfp2 from '../assets/products/rf-power-2kwh.png';
 import rfp3 from '../assets/products/rf-power-3kwh.png';
@@ -216,8 +213,8 @@ export const products: Product[] = [
     tab: 'EduSphere',
     type: 'School software',
     icon: 'graduation-cap',
-    shot: edusphereShot,
-    alt: 'EduSphere 360 home screen for IB World Schools, showing the PYP, MYP and DP programmes',
+    visual: 'edusphere',
+    alt: 'One student record in EduSphere 360, read by six portals for students, teachers, families and school leaders',
     heroLine: 'that runs the whole school.',
     short: 'One platform for IB World Schools, from PYP to the Diploma.',
     description:
@@ -265,8 +262,8 @@ export const products: Product[] = [
     tab: 'SlipStream',
     type: 'EV charging software',
     icon: 'charging-station',
-    shot: slipstreamShot,
-    alt: 'RF SlipStream developer portal: the EV charging connector SDK',
+    visual: 'slipstream',
+    alt: 'A charge point connected through RF SlipStream to a driver app showing a live charging session',
     heroLine: 'that connects every charger.',
     short: 'One API that connects any EV charging network to any app.',
     description:
@@ -313,8 +310,8 @@ export const products: Product[] = [
     name: 'AgriTrail',
     type: 'Agri traceability',
     icon: 'leaf',
-    shot: agritrailShot,
-    alt: 'AgriTrail home screen tracing coconut produce from plantation to shelf',
+    visual: 'agritrail',
+    alt: 'A batch of produce traced through six AgriTrail checkpoints, from farm enrolment to dispatch',
     heroLine: 'that traces every harvest.',
     short: 'Soil to shelf traceability for every batch of produce.',
     description:
