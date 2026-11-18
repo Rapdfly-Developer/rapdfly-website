@@ -1,65 +1,36 @@
 ---
-/* Clients: a plain list by country. Every client is named, with its logo and
-   what it makes. Germany fills one column; the United States and Sweden share
-   the other, so the columns come out even. Logos come from each company's own
-   website (src/assets/clients, file name = slug). */
+/* Clients: one line of text and the logos, in their own colours. Logos come
+   from each company's own website (src/assets/clients, file name = slug).
+   Logos made only in white are shown dark so they read on the light page. */
 import type { ImageMetadata } from 'astro';
 import { clients } from '../data/site';
 const files = import.meta.glob<ImageMetadata>('../assets/clients/*.{svg,png,jpg,jpeg,webp}', { eager: true, import: 'default' });
 const logoFor = (slug: string) => Object.entries(files).find(([path]) => path.split('/').pop()!.replace(/\.[^.]+$/, '') === slug)?.[1];
-const all = clients.map(c => ({ ...c, img: logoFor(c.slug) }));
-const by = (country: string) => all.filter(c => c.country === country);
-const columns = [
-  [{ country: 'Germany', list: by('Germany') }],
-  [{ country: 'United States', list: by('United States') }, { country: 'Sweden', list: by('Sweden') }],
-];
+const all = clients.map(c => ({ ...c, img: logoFor(c.slug) })).filter(c => c.img);
 ---
-<section class="section clients" id="clients" data-stop aria-labelledby="clients-title" style="background:var(--bg-sunk)">
-  <div class="wrap">
-    <div class="section-head">
-      <span class="t-label" data-lift>Clients</span>
-      <h2 class="t-h1" id="clients-title" data-split>Trusted in Germany <span class="t-quiet">and the United States.</span></h2>
-      <p class="t-body" data-lift style="--i:3">{all.length} manufacturers rely on Rapdfly, from brake discs and flow meters to food packaging.</p>
-    </div>
-    <div class="clients-cols">
-      {columns.map(col => (
-        <div class="clients-col">
-          {col.map(g => (
-            <div class="clients-group" data-lift>
-              <h3><span>{g.country}</span><small>{g.list.length} {g.list.length === 1 ? 'client' : 'clients'}</small></h3>
-              <ul>
-                {g.list.map(c => (
-                  <li>
-                    <span class:list={['clients-logo', { 'is-white': c.white }]} style={`--s:${c.scale ?? 1}`}>
-                      {c.img && <img src={c.img.src} width={c.img.width} height={c.img.height} alt="" loading="lazy" decoding="async" />}
-                    </span>
-                    <span class="clients-name"><b>{c.name}</b><small>{c.makes}</small></span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
+<section class="clients" id="clients" aria-labelledby="clients-title">
+  <div class="wrap clients-in">
+    <h2 class="clients-title" id="clients-title" data-lift>Trusted by manufacturers in <b>Germany</b> and the <b>United States</b></h2>
+    <ul class="clients-logos" data-lift style="--i:1">
+      {all.map(c => (
+        <li class:list={{ 'is-white': c.white }} style={`--s:${c.scale ?? 1}`}>
+          <img src={c.img!.src} width={c.img!.width} height={c.img!.height} alt={c.name} loading="lazy" decoding="async" />
+        </li>
       ))}
-    </div>
+    </ul>
   </div>
 </section>
 
 <style>
-  .clients-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(28px, 4vw, 64px); margin-top: clamp(32px, 4vw, 48px); align-items: start; }
-  .clients-col { display: grid; gap: clamp(28px, 3vw, 40px); }
-  .clients-group h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--text); font-size: clamp(1.25rem, 1.05rem + .6vw, 1.625rem); letter-spacing: -.025em; }
-  .clients-group h3 small { font-family: var(--font-sans); font-size: .8125rem; font-weight: 500; letter-spacing: 0; color: var(--text-3); }
-  .clients-group ul { list-style: none; margin: 0; padding: 0; }
-  .clients-group li { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; gap: 18px; padding: 12px 0; border-bottom: 1px solid var(--line); }
-  .clients-logo { display: grid; place-items: center start; height: 36px; }
-  .clients-logo img { width: auto; height: calc(24px * var(--s)); max-width: 100%; object-fit: contain; mix-blend-mode: multiply; }
-  .clients-logo.is-white { place-items: center; border-radius: 8px; background: #22262d; padding: 0 10px; }
-  .clients-logo.is-white img { height: calc(20px * var(--s)); mix-blend-mode: normal; }
-  :global([data-theme="dark"]) .clients-logo:not(.is-white) { background: #fff; border-radius: 8px; padding: 0 8px; place-items: center; }
-  .clients-name { display: grid; gap: 2px; min-width: 0; }
-  .clients-name b { font-size: 1rem; }
-  .clients-name small { font-size: .875rem; color: var(--text-3); }
-  @media (max-width: 860px) { .clients-cols { grid-template-columns: minmax(0, 1fr); } }
-  @media (max-width: 420px) { .clients-group li { grid-template-columns: 84px minmax(0, 1fr); gap: 12px; } }
+  .clients { padding-block: clamp(48px, 6vw, 80px); border-top: 1px solid var(--line); }
+  .clients-in { display: grid; gap: clamp(20px, 2.5vw, 32px); }
+  .clients-title { margin: 0; font-family: var(--font-sans); font-size: 1rem; font-weight: 500; letter-spacing: 0; color: var(--text-3); text-align: center; }
+  .clients-title b { font-weight: 700; color: var(--text); }
+  .clients-logos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: center; gap: 26px clamp(20px, 3vw, 44px); }
+  .clients-logos li { display: grid; place-items: center; height: 44px; min-width: 0; }
+  .clients-logos img { width: auto; height: calc(26px * var(--s)); max-width: 100%; object-fit: contain; mix-blend-mode: multiply; }
+  .clients-logos li.is-white img { filter: brightness(0); opacity: .82; mix-blend-mode: normal; }
+  :global([data-theme="dark"]) .clients-logos li { background: #fff; border-radius: 10px; padding: 0 10px; }
+  @media (max-width: 860px) { .clients-logos { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .clients-logos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 18px; } .clients-logos img { height: calc(20px * var(--s)); } }
 </style>

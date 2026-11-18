@@ -1,92 +1,103 @@
 ---
-/* RF Power on a dark product stage: the real units from the product sheet take
-   turns under a spotlight, reflected on the floor, with the model's name and
-   output beside them and the range's key specs on the side. Pure CSS motion;
-   with reduced motion the 3 kWh unit simply stands still. */
+/* RF Power as a spec sheet: each model drawn in vector at its real size, with
+   dimension lines, taking turns on a clean blueprint grid while its name,
+   capacity, output and weight show beside it. Crisp at any size. With reduced
+   motion the 3 kWh model simply stands still. */
 import { products } from '../../data/products';
-import { getImage } from 'astro:assets';
+import RFPowerUnit from './RFPowerUnit.astro';
 interface Props { class?: string; [key: string]: unknown }
 const { class: cls, ...rest } = Astro.props;
-const raw = products.find(p => p.id === 'RF Power')?.models ?? [];
-const models = await Promise.all(raw.map(async m => ({ ...m, pic: await getImage({ src: m.image, width: 560, format: 'webp', quality: 85 }) })));
-/* Size of each unit on stage, following the real lengths (258 mm to 658 mm) */
-const widths = [30, 31, 38, 41, 44];
-const step = 3.2; // seconds each unit is on stage
+const models = (products.find(p => p.id === 'RF Power')?.models ?? []).map(m => {
+  const [l, , h] = m.size.replace(' mm', '').split(' × ').map(Number);
+  return { ...m, l, h };
+});
+const step = 3.4; // seconds per model
+/* Drawing scale: the longest unit (658 mm) spans most of the stage */
+const PX = 1.05;
+const maxL = Math.max(...models.map(m => m.l));
 ---
-<div class:list={['rpi', cls]} role="img" aria-label={`RF Power portable power stations, ${models.map(m => m.name.replace('RF ', '')).join(', ')}: LiFePO4 batteries, 220V AC output, the larger units on wheels`} style={`--n:${models.length};--step:${step}s`} {...rest}>
-  <div class="rpi-in" aria-hidden="true">
-    <span class="rpi-word">RF POWER</span>
-    <span class="rpi-glow"></span>
-    <span class="rpi-floor"></span>
-
-    <div class="rpi-stage">
+<div class:list={['rps', cls]} role="img" aria-label={`RF Power portable power stations, five models from 1 to 5 kWh: ${models.map(m => `${m.name} ${m.rated} rated, ${m.weight}`).join('; ')}`} style={`--n:${models.length};--step:${step}s`} {...rest}>
+  <div class="rps-in" aria-hidden="true">
+    <div class="rps-stage">
       {models.map((m, i) => (
-        <img class:list={['rpi-unit', { 'is-still': i === 2 }]} src={m.pic.src} width={m.pic.attributes.width} height={m.pic.attributes.height} alt="" loading="lazy" decoding="async" style={`--w:${widths[i] ?? 38};--i:${i}`} />
+        <figure class:list={['rps-model', { 'is-still': i === 2 }]} style={`--i:${i};--w:${(m.l / maxL) * 100}%`}>
+          <div class="rps-draw">
+            <RFPowerUnit length={m.l} height={m.h} wheels={m.wheels} sockets={m.l > 300} scale={PX} />
+            <span class="rps-dim rps-dim--w"><i></i><b>{m.l} mm</b><i></i></span>
+            <span class="rps-dim rps-dim--h"><i></i><b>{m.h} mm</b><i></i></span>
+          </div>
+        </figure>
       ))}
     </div>
 
-    <div class="rpi-label">
+    <div class="rps-info">
+      <span class="rps-kicker">RF Power range</span>
       {models.map((m, i) => (
-        <span class:list={['rpi-model', { 'is-still': i === 2 }]} style={`--i:${i}`}>
-          <b>{m.name.replace('kWh', ' kWh')}</b>
-          <small>{m.rated} rated · {m.capacity.replace('Wh', ' Wh')}</small>
-        </span>
+        <dl class:list={['rps-spec', { 'is-still': i === 2 }]} style={`--i:${i}`}>
+          <dt class="rps-name">{m.name.replace('kWh', ' kWh')}</dt>
+          <div><dt>Capacity</dt><dd>{m.capacity.replace('Wh', ' Wh')}</dd></div>
+          <div><dt>Rated</dt><dd>{m.rated.replace('W', ' W')}</dd></div>
+          <div><dt>Weight</dt><dd>{m.weight.replace('kg', ' kg')}</dd></div>
+        </dl>
       ))}
-      <span class="rpi-dots">{models.map((_, i) => <i style={`--i:${i}`}></i>)}</span>
+      <span class="rps-steps">{models.map((m, i) => <i style={`--i:${i}`}>{m.name.replace('RF ', '').replace('kWh', '')}</i>)}</span>
     </div>
-
-    <ul class="rpi-specs">
-      <li><i class="ph ph-lightning"></i>220V AC</li>
-      <li><i class="ph ph-battery-full"></i>LiFePO4</li>
-      <li><i class="ph ph-scales"></i>From 9 kg</li>
-      <li><i class="ph ph-circle-half"></i>Wheels from 3 kWh</li>
-    </ul>
   </div>
 </div>
 
 <style>
-  .rpi { --u: min(1cqw, 1.7cqh); --t: #19b39c; container-type: size; overflow: hidden; background: linear-gradient(180deg, #121a19 0%, #0b100f 100%); }
-  .rpi-in { position: absolute; inset: 0; }
+  .rps { --u: min(1cqw, 1.7cqh); --t: #119884; container-type: size; overflow: hidden;
+    background-color: #f5f8f7;
+    background-image: linear-gradient(rgba(17, 152, 132, .07) 1px, transparent 1px), linear-gradient(90deg, rgba(17, 152, 132, .07) 1px, transparent 1px);
+    background-size: calc(var(--u) * 4) calc(var(--u) * 4); }
+  :global([data-theme="dark"]) .rps { background-color: #121918; background-image: linear-gradient(rgba(25, 179, 156, .08) 1px, transparent 1px), linear-gradient(90deg, rgba(25, 179, 156, .08) 1px, transparent 1px); }
+  .rps-in { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr calc(var(--u) * 27); align-items: center; gap: calc(var(--u) * 2); padding: calc(var(--u) * 5) calc(var(--u) * 5) calc(var(--u) * 5) calc(var(--u) * 6); }
 
-  .rpi-word { position: absolute; left: 50%; top: 9%; translate: -50% 0; font-family: var(--font-display); font-stretch: 75%; font-weight: 800; font-size: calc(var(--u) * 15); line-height: 1; letter-spacing: -.02em; white-space: nowrap; color: transparent; -webkit-text-stroke: 1px rgba(255, 255, 255, .11); }
-  .rpi-glow { position: absolute; left: 50%; top: 58%; width: calc(var(--u) * 70); aspect-ratio: 1.6; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in oklab, var(--t) 45%, transparent), transparent); filter: blur(calc(var(--u) * 2)); animation: rpi-breathe 6s ease-in-out infinite; }
-  @keyframes rpi-breathe { 50% { opacity: .7; } }
-  .rpi-floor { position: absolute; left: 0; right: 0; top: 74%; bottom: 0; background: linear-gradient(180deg, rgba(255, 255, 255, .05), transparent 60%); border-top: 1px solid rgba(255, 255, 255, .08); }
+  /* The drawing area: models stand on one floor and take turns */
+  .rps-stage { position: relative; height: 100%; }
+  .rps-model { position: absolute; left: 0; right: calc(var(--u) * 5); bottom: 24%; margin: 0; display: flex; justify-content: center; opacity: 0;
+    animation: rps-turn calc(var(--step) * var(--n)) ease-in-out infinite; animation-delay: calc(var(--step) * var(--i)); }
+  @keyframes rps-turn { 0% { opacity: 0; transform: translateY(calc(var(--u) * 1.2)); } 5%, 17% { opacity: 1; transform: none; } 21%, 100% { opacity: 0; } }
+  .rps-draw { position: relative; width: var(--w); }
+  .rps-draw :global(.rfu) { width: 100%; height: auto; }
 
-  /* The units take turns on stage */
-  .rpi-stage { position: absolute; left: 50%; top: 74%; width: 0; height: 0; }
-  .rpi-unit { position: absolute; left: 0; bottom: 0; top: auto; right: auto; width: calc(var(--u) * var(--w)); height: auto; max-width: none; object-fit: contain; transform: none; translate: -50% 0; opacity: 0;
-    -webkit-box-reflect: below 2px linear-gradient(transparent 62%, rgba(255, 255, 255, .22));
-    filter: drop-shadow(0 calc(var(--u) * 1.6) calc(var(--u) * 2.2) rgba(0, 0, 0, .55));
-    animation: rpi-show calc(var(--step) * var(--n)) ease-in-out infinite; animation-delay: calc(var(--step) * var(--i)); }
-  @keyframes rpi-show {
-    0% { opacity: 0; transform: translateY(calc(var(--u) * 1.5)) scale(.96); }
-    5%, 17% { opacity: 1; transform: none; }
-    22%, 100% { opacity: 0; transform: translateY(calc(var(--u) * -.6)) scale(1.02); }
-  }
+  /* Dimension lines, like a technical drawing */
+  .rps-dim { position: absolute; display: flex; align-items: center; gap: .5em; font-size: calc(var(--u) * 1.45); color: #3b6b63; white-space: nowrap; }
+  .rps-dim b { font-weight: 650; font-variant-numeric: tabular-nums; }
+  .rps-dim i { flex: 1; height: 1px; background: currentColor; position: relative; }
+  .rps-dim--w { left: 1%; right: 1%; bottom: calc(var(--u) * -4); }
+  .rps-dim--w i:first-child::before, .rps-dim--w i:last-child::after { content: ""; position: absolute; top: -4px; width: 1px; height: 9px; background: currentColor; }
+  .rps-dim--w i:first-child::before { left: 0; } .rps-dim--w i:last-child::after { right: 0; }
+  .rps-dim--h { flex-direction: column; top: 2%; bottom: 6%; right: calc(var(--u) * -4.2); gap: .4em; }
+  .rps-dim--h i { width: 1px; height: auto; flex: 1; }
+  .rps-dim--h b { writing-mode: vertical-rl; transform: rotate(180deg); }
+  :global([data-theme="dark"]) .rps-dim { color: #7fc9bd; }
 
-  .rpi-label { position: absolute; left: 5%; bottom: 7%; display: grid; gap: calc(var(--u) * 1.4); }
-  .rpi-model { grid-area: 1 / 1; display: grid; gap: .25em; opacity: 0; animation: rpi-text calc(var(--step) * var(--n)) ease-in-out infinite; animation-delay: calc(var(--step) * var(--i)); }
-  @keyframes rpi-text { 0% { opacity: 0; transform: translateY(.4em); } 5%, 17% { opacity: 1; transform: none; } 22%, 100% { opacity: 0; } }
-  .rpi-model b { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 800; font-size: calc(var(--u) * 4.4); letter-spacing: -.03em; line-height: 1; color: #fff; }
-  .rpi-model small { font-size: calc(var(--u) * 1.6); color: rgba(255, 255, 255, .65); }
-  .rpi-dots { display: flex; gap: calc(var(--u) * .7); }
-  .rpi-dots i { width: calc(var(--u) * 2.6); height: calc(var(--u) * .45); border-radius: 1em; background: rgba(255, 255, 255, .18); overflow: hidden; position: relative; }
-  .rpi-dots i::after { content: ""; position: absolute; inset: 0; background: var(--t); transform: scaleX(0); transform-origin: 0 50%; animation: rpi-dot calc(var(--step) * var(--n)) linear infinite; animation-delay: calc(var(--step) * var(--i)); }
-  @keyframes rpi-dot { 0% { transform: scaleX(0); } 20% { transform: scaleX(1); } 20.01%, 100% { transform: scaleX(0); } }
-
-  .rpi-specs { position: absolute; right: 4%; top: 50%; translate: 0 -50%; list-style: none; margin: 0; padding: 0; display: grid; gap: calc(var(--u) * 1); }
-  .rpi-specs li { display: inline-flex; align-items: center; gap: .5em; justify-self: end; padding: .5em .9em; border-radius: 2em; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); font-size: calc(var(--u) * 1.55); font-weight: 650; color: rgba(255, 255, 255, .88); white-space: nowrap; }
-  .rpi-specs i { color: var(--t); }
+  /* The spec column */
+  .rps-info { position: relative; display: grid; align-content: center; gap: calc(var(--u) * 2.2); height: 100%; border-left: 1px solid rgba(17, 152, 132, .25); padding-left: calc(var(--u) * 3); }
+  .rps-kicker { font-size: calc(var(--u) * 1.35); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--t); }
+  .rps-spec { grid-area: 2 / 1; margin: 0; display: grid; gap: calc(var(--u) * 1.3); opacity: 0;
+    animation: rps-turn calc(var(--step) * var(--n)) ease-in-out infinite; animation-delay: calc(var(--step) * var(--i)); }
+  .rps-name { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 800; font-size: calc(var(--u) * 4.6); letter-spacing: -.03em; line-height: 1; color: #13161b; }
+  .rps-spec div { display: grid; gap: .1em; padding-top: calc(var(--u) * 1); border-top: 1px solid rgba(19, 22, 27, .1); }
+  .rps-spec div dt { font-size: calc(var(--u) * 1.25); font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: #6b7280; }
+  .rps-spec dd { margin: 0; font-size: calc(var(--u) * 2.1); font-weight: 700; color: #13161b; font-variant-numeric: tabular-nums; }
+  :global([data-theme="dark"]) .rps-name, :global([data-theme="dark"]) .rps-spec dd { color: #fff; }
+  :global([data-theme="dark"]) .rps-spec div { border-color: rgba(255, 255, 255, .12); }
+  .rps-steps { grid-area: 3 / 1; display: flex; gap: calc(var(--u) * .6); }
+  .rps-steps i { flex: 1; padding: .35em 0; border-radius: .5em; background: rgba(17, 152, 132, .1); text-align: center; font-style: normal; font-size: calc(var(--u) * 1.3); font-weight: 700; color: #3b6b63;
+    animation: rps-step calc(var(--step) * var(--n)) step-end infinite; animation-delay: calc(var(--step) * var(--i)); }
+  @keyframes rps-step { 0% { background: var(--t); color: #fff; } 20% { background: rgba(17, 152, 132, .1); color: #3b6b63; } }
 
   @container (max-width: 520px) {
-    .rpi-specs { display: none; }
-    .rpi-label { left: 6%; }
-    .rpi-model b { font-size: calc(var(--u) * 6); } .rpi-model small { font-size: calc(var(--u) * 2.4); }
-    .rpi-unit { width: calc(var(--u) * var(--w) * 1.3); }
+    .rps-in { grid-template-columns: 1fr; grid-template-rows: 1fr auto; padding: calc(var(--u) * 6); }
+    .rps-info { border: 0; padding: 0; gap: calc(var(--u) * 2); }
+    .rps-spec div, .rps-kicker, .rps-steps { display: none; }
+    .rps-name { font-size: calc(var(--u) * 7); }
+    .rps-dim { font-size: calc(var(--u) * 2.4); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .rpi-unit, .rpi-model, .rpi-glow, .rpi-dots i::after { animation: none; }
-    .rpi-unit.is-still, .rpi-model.is-still { opacity: 1; }
+    .rps-model, .rps-spec, .rps-steps i { animation: none; }
+    .rps-model.is-still, .rps-spec.is-still { opacity: 1; }
   }
 </style>

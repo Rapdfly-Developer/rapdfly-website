@@ -1,0 +1,70 @@
+---
+/* One RF Power unit drawn in vector, front view, from the product sheet:
+   dark grey lid, teal corner bumpers, grey front with the RF badge, a teal
+   side panel (four sockets on the larger models) and wheels from 3 kWh.
+   Width and height follow the real dimensions, so the five models compare
+   truly. Stays sharp at any size. */
+interface Props { length: number; height: number; wheels?: boolean; sockets?: boolean; class?: string; scale?: number; [key: string]: unknown }
+const { length, height, wheels = false, sockets = false, class: cls, scale = 1, ...rest } = Astro.props;
+const k = scale;                 // px per mm
+const W = length * k, H = height * k;
+const lid = Math.max(30, H * .17);
+const bump = Math.max(16, W * .045);
+const side = Math.min(W * .32, 150 * k);      // teal panel on the right
+const front = W - side;
+const badge = Math.min(64, front * .2);
+const pad = 8;
+const vbW = W + pad * 2, vbH = H + pad * 2 + 18;
+const x0 = pad, y0 = pad;
+const sockR = Math.min(side * .17, 15);
+---
+<svg class:list={['rfu', cls]} viewBox={`0 0 ${vbW} ${vbH}`} width={vbW} height={vbH} aria-hidden="true" {...rest}>
+  <!-- floor shadow -->
+  <ellipse cx={x0 + W / 2} cy={y0 + H + 10} rx={W * .52} ry="7" fill="rgba(15,30,28,.18)" />
+  <!-- body: front panel -->
+  <rect x={x0} y={y0 + lid * .6} width={front} height={H - lid * .6} rx="12" fill="#3B3F45" />
+  <!-- body: teal side panel -->
+  <rect x={x0 + front - 12} y={y0 + lid * .6} width={side + 12} height={H - lid * .6} rx="12" fill="#139E8A" />
+  <rect x={x0 + front + 6} y={y0 + lid + 12} width={side - 22} height={H - lid - 40} rx="8" fill="#0F8574" />
+  <!-- teal corner bumpers on the front -->
+  <rect x={x0} y={y0 + lid * .6} width={bump} height={H - lid * .6} rx="10" fill="#16AE97" />
+  <rect x={x0 + front - bump} y={y0 + lid * .6} width={bump} height={H - lid * .6} rx="8" fill="#16AE97" />
+  <!-- base rail -->
+  <rect x={x0} y={y0 + H - 16} width={W} height="16" rx="8" fill="#119884" />
+  <!-- lid -->
+  <rect x={x0 - 4} y={y0} width={W + 8} height={lid} rx="12" fill="#2A2D32" />
+  <rect x={x0 - 4} y={y0 + lid - 8} width={W + 8} height="8" rx="4" fill="#1F2226" />
+  <rect x={x0 + W - side * .55} y={y0 + lid * .3} width={side * .38} height={lid * .32} rx={lid * .16} fill="#16191C" />
+  <!-- front panel edge highlight -->
+  <rect x={x0 + bump + 6} y={y0 + lid + 6} width={front - bump * 2 - 12} height={H - lid - 30} rx="8" fill="none" stroke="rgba(255,255,255,.07)" />
+  <!-- RF badge -->
+  <g transform={`translate(${x0 + front / 2 - badge / 2} ${y0 + lid + (H - lid - 16) / 2 - badge / 2})`}>
+    <rect width={badge} height={badge} rx="4" fill="#E81A1A" />
+    <rect x={badge * .14} y={badge * .14} width={badge * .72} height={badge * .07} fill="rgba(255,255,255,.55)" />
+    <text x={badge / 2} y={badge * .8} text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size={badge * .52} fill="#fff" letter-spacing="-1">RF</text>
+  </g>
+  <!-- side panel: four sockets, or vents on the small units -->
+  {sockets
+    ? [0, 1].flatMap(r => [0, 1].map(c => {
+        const cx = x0 + front + 6 + (side - 22) * (c ? .7 : .3), cy = y0 + lid + 12 + (H - lid - 40) * (r ? .7 : .3);
+        return (
+          <g>
+            <rect x={cx - sockR * 1.25} y={cy - sockR * 1.25} width={sockR * 2.5} height={sockR * 2.5} rx="4" fill="#0B6C5E" />
+            <rect x={cx - sockR} y={cy - sockR} width={sockR * 2} height={sockR * 2} rx="3" fill="#1D2124" />
+            <rect x={cx - 1.5} y={cy - sockR * .7} width="3" height={sockR * .55} fill="#0B0D0F" />
+            <rect x={cx - sockR * .55} y={cy + sockR * .05} width="3" height={sockR * .5} fill="#0B0D0F" />
+            <rect x={cx + sockR * .55 - 3} y={cy + sockR * .05} width="3" height={sockR * .5} fill="#0B0D0F" />
+          </g>
+        );
+      }))
+    : [0, 1, 2, 3].map(i => <rect x={x0 + front + side * .22} y={y0 + lid + 20 + i * ((H - lid - 60) / 4)} width={side * .5} height="5" rx="2.5" fill="#0B6C5E" />)}
+  <!-- feet and wheel -->
+  <rect x={x0 + W - 46} y={y0 + H - 2} width="34" height="8" rx="4" fill="#1F2226" />
+  {wheels
+    ? <g><circle cx={x0 + 34} cy={y0 + H - 6} r="24" fill="#1A1C1F" /><circle cx={x0 + 34} cy={y0 + H - 6} r="10" fill="#4A4F55" /></g>
+    : <rect x={x0 + 12} y={y0 + H - 2} width="34" height="8" rx="4" fill="#1F2226" />}
+</svg>
+
+<style>
+  .rfu { display: block; overflow: visible; }
+</style>
