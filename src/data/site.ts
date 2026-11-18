@@ -3,9 +3,9 @@ export const site = {
   name: 'Rapdfly',
   legal: 'Rapdfly Private Limited',
   url: 'https://www.rapdfly.com',
-  title: 'Rapdfly | Enterprise technology that adds value',
+  title: 'Rapdfly | ERP, AI, IoT and Cloud Company in Bangalore, India',
   description:
-    'Rapdfly builds and runs ERP, AI, IoT and cloud for enterprises, plus products of its own. Bangalore, since 2018. AWS and IBM Cloud partner.',
+    'ISO-certified technology company in Bangalore. ERP, SAP, Odoo, Salesforce, AI, IoT and cloud for enterprises in India, Germany and the US, plus products like RF Power.',
   founded: 2018,
 };
 

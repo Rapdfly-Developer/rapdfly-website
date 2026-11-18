@@ -1,0 +1,74 @@
+---
+/* RF Cattle Smart Neck Band, as a split: on the left the cow wearing the band,
+   with a fever alert and a live reading pinned to the collar; on the right a
+   clean panel with the band itself and what it reports. Sample readings. */
+import field from '../../assets/products/cow-band-field.png';
+import band from '../../assets/products/cow-band-collar.png';
+import { getImage } from 'astro:assets';
+interface Props { class?: string; [key: string]: unknown }
+const { class: cls, ...rest } = Astro.props;
+const photo = await getImage({ src: field, width: 1100, format: 'webp', quality: 80 });
+const bandImg = await getImage({ src: band, width: 640, format: 'webp', quality: 82 });
+const readings = [
+  { icon: 'thermometer-simple', label: 'Temperature', value: '38.6 °C' },
+  { icon: 'person-simple-walk', label: 'Activity', value: 'Grazing' },
+  { icon: 'map-pin', label: 'Location', value: 'North pasture' },
+  { icon: 'broadcast', label: 'Signal', value: 'LoRa, 2.4 km' },
+];
+---
+<div class:list={['rfc', cls]} role="img" aria-label="A dairy cow wearing the RF Cattle Smart Neck Band, a fever alert as it reaches the farmer's phone, and the band itself with its temperature, activity, location and signal readings" {...rest}>
+  <div class="rfc-in" aria-hidden="true">
+    <div class="rfc-photo-wrap">
+      <img class="rfc-photo" src={photo.src} width={photo.attributes.width} height={photo.attributes.height} alt="" loading="lazy" decoding="async" />
+      <div class="rfc-alert">
+        <span class="rfc-alert-ico"><i class="ph ph-thermometer-hot"></i></span>
+        <div><b>Fever alert · Cow 142</b><small>39.9 °C and rising. Vet notified.</small></div>
+      </div>
+      <span class="rfc-pin"><span class="rfc-ping"></span>Live</span>
+    </div>
+
+    <div class="rfc-panel">
+      <img class="rfc-band" src={bandImg.src} width={bandImg.attributes.width} height={bandImg.attributes.height} alt="" loading="lazy" decoding="async" />
+      <b class="rfc-name">RF Cattle Smart Neck Band</b>
+      <ul class="rfc-read">
+        {readings.map(r => <li><i class={`ph ph-${r.icon}`}></i><span>{r.label}</span><b>{r.value}</b></li>)}
+      </ul>
+    </div>
+  </div>
+</div>
+
+<style>
+  .rfc { --u: min(1cqw, 1.7cqh); container-type: size; overflow: hidden; background: #fff; }
+  /* Reset the card and showcase photo rules for our own images */
+  .rfc img { position: static; inset: auto; transform: none; max-width: none; }
+  .rfc-in { position: absolute; inset: 0; display: grid; grid-template-columns: 60% 40%; font-size: calc(var(--u) * 1.6); }
+
+  .rfc-photo-wrap { position: relative; overflow: hidden; }
+  .rfc .rfc-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 52%; }
+  .rfc-alert { position: absolute; left: 5%; top: 6%; right: 8%; display: flex; align-items: center; gap: .7em; padding: .65em .8em; border-radius: 1em; background: rgba(255, 255, 255, .95); box-shadow: 0 .6em 1.6em -.6em rgba(0, 0, 0, .45); animation: rfc-in 9s ease-in-out infinite; }
+  @keyframes rfc-in { 0%, 8% { opacity: 0; transform: translateY(-.6em); } 14%, 88% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; } }
+  .rfc-alert-ico { flex: none; display: grid; place-items: center; width: 2.2em; height: 2.2em; border-radius: .6em; background: #E81A1A; color: #fff; font-size: 1.05em; }
+  .rfc-alert b { display: block; font-size: .95em; color: #13161b; }
+  .rfc-alert small { display: block; font-size: .78em; color: #5b6170; }
+  /* Marks the band on the cow's neck */
+  .rfc-pin { position: absolute; left: 10%; top: 76%; display: inline-flex; align-items: center; gap: .45em; padding: .35em .75em; border-radius: 2em; background: rgba(19, 22, 27, .8); color: #fff; font-size: .82em; font-weight: 700; }
+  .rfc-ping { position: relative; width: .6em; height: .6em; border-radius: 50%; background: #3fd69a; }
+  .rfc-ping::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #3fd69a; animation: rfc-ping 1.8s ease-out infinite; }
+  @keyframes rfc-ping { to { transform: scale(2.8); opacity: 0; } }
+
+  .rfc-panel { display: grid; align-content: center; gap: .9em; padding: 6% 7%; background: linear-gradient(180deg, #fafbf8, #f1f4ec); border-left: 1px solid rgba(0, 0, 0, .06); color: #13161b; }
+  .rfc .rfc-band { width: 100%; height: auto; filter: drop-shadow(0 .8em 1em rgba(0, 0, 0, .18)); }
+  .rfc-name { font-size: 1.1em; line-height: 1.2; letter-spacing: -.01em; }
+  .rfc-read { list-style: none; margin: 0; padding: 0; display: grid; gap: .45em; }
+  .rfc-read li { display: grid; grid-template-columns: 1.3em 1fr auto; align-items: center; gap: .4em; padding-bottom: .45em; border-bottom: 1px solid rgba(0, 0, 0, .07); font-size: .82em; }
+  .rfc-read li:last-child { border-bottom: 0; padding-bottom: 0; }
+  .rfc-read i { color: #3D7A2E; }
+  .rfc-read span { color: #5b6170; }
+  .rfc-read b { font-weight: 700; white-space: nowrap; }
+
+  @container (max-width: 520px) {
+    .rfc-in { grid-template-columns: 1fr; grid-template-rows: 1fr; font-size: calc(var(--u) * 2.4); }
+    .rfc-panel { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .rfc-alert, .rfc-ping::after { animation: none; } }
+</style>

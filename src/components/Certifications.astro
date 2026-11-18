@@ -15,18 +15,13 @@ const isos = [
   },
 ];
 const scope = 'IT services including software development and maintenance, e-commerce solutions, data processing, networking, system integration, IT infrastructure management and web applications, with related consultancy.';
-const tiles = [
-  { badge: 'IEC<br>II', title: 'IEC Class II', text: "RF Power's electrical protection class. No grounding needed." },
-  { badge: 'HL7<br>FHIR', title: 'HL7 / FHIR', text: 'Interoperability standard our healthcare systems are built on.' },
-  { icon: 'cloud', title: 'AWS and IBM Cloud', text: 'Cloud partner for provisioning and managed operations.' },
-];
 ---
 <section class="section" id="certifications" data-stop style="background:var(--bg-sunk)">
   <div class="wrap">
     <div class="section-head">
       <span class="t-label" data-lift>Certifications</span>
       <h2 class="t-h1" data-split>Certified, compliant, accountable.</h2>
-      <p class="t-body" data-lift style="--i:3">Rapdfly is certified to two ISO standards, independently assessed by QRO. Plus the standards our products are built to meet.</p>
+      <p class="t-body" data-lift style="--i:3">Rapdfly is certified to two international ISO standards, for quality and for information security, both independently assessed by QRO.</p>
     </div>
     <div class="iso-grid">
       {isos.map((c, i) => (
@@ -52,13 +47,5 @@ const tiles = [
       ))}
     </div>
     <p class="cert-scope" data-lift><i class="ph ph-info"></i><span><b>Scope of both certificates</b> includes {scope.charAt(0).toLowerCase() + scope.slice(1)}</span></p>
-    <div class="cert-grid">
-      {tiles.map((t, i) => (
-        <div class="cert-tile spot" data-lift style={`--i:${i + 1}`}>
-          <span class="badge">{t.icon ? <i class={`ph-light ph-${t.icon}`} style="font-size:22px"></i> : <Fragment set:html={t.badge} />}</span>
-          <div><b>{t.title}</b><p class="t-small">{t.text}</p></div>
-        </div>
-      ))}
-    </div>
   </div>
 </section>

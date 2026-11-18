@@ -4,7 +4,9 @@
    Sending uses the same /api/contact email as every other form. */
 import Base from '../../layouts/Base.astro';
 import ProductMedia from '../../components/ProductMedia.astro';
+import { Image } from 'astro:assets';
 import { products, earlyAccess } from '../../data/products';
+import { productNode, breadcrumbs } from '../../data/seo';
 import '../../styles/home.css';
 
 export function getStaticPaths() {
@@ -18,7 +20,7 @@ const others = products.filter(o => o.slug !== p.slug);
 const timing = ['This week', 'Next week', 'Later this month', 'Flexible'];
 const passQs = plan.questions.filter((q: any) => q.pass);
 ---
-<Base title={`${p.name} demo | Rapdfly`} description={`${plan.title}, ${plan.length}. ${plan.lead}`}>
+<Base title={`${p.name}: ${p.short.replace(/\.$/, '')} | Rapdfly`} description={`${(p.description ?? p.short).split('. ')[0]}. Book a ${plan.length} demo: ${plan.lead}`.slice(0, 300)} schema={[...(p.id !== 'Early access' ? [productNode(p)] : []), breadcrumbs([{ name: 'Products', path: '/#products' }, { name: p.name, path: `/demo/${p.slug}` }])]}>
   <div class="dm" style={`--acc:${p.accent}`} data-demo-page={p.id}>
     <section class="dm-hero" id="top" data-stop>
       <div class="wrap dm-hero-grid">
@@ -92,7 +94,7 @@ const passQs = plan.questions.filter((q: any) => q.pass);
                           <label class="model-pick">
                             <input type="radio" name={`q::${q.id}`} value={m.name}>
                             <span class="model-pick-card">
-                              <img src={m.image.src} width={m.image.width} height={m.image.height} alt={`${m.name} portable power station`} loading="lazy" decoding="async" />
+                              <Image src={m.image} width={280} format="webp" alt={`${m.name} portable power station`} loading="lazy" decoding="async" />
                               <b>{m.name}</b>
                               <dl>
                                 <div><dt>Capacity</dt><dd>{m.capacity}</dd></div>

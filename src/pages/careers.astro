@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { openRoles, usualRoles, life } from '../data/careers';
 import '../styles/home.css';
+import { breadcrumbs } from '../data/seo';
 
 const hiring = openRoles.length > 0;
 const roles = hiring ? openRoles : usualRoles;
@@ -37,7 +38,7 @@ const steps = [
 ];
 const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', 'Repeat'];
 ---
-<Base title="Careers | Rapdfly" description="Work at Rapdfly in Bangalore: real enterprise projects from day one, AI tools in every role, and founders who mentor. We read every note.">
+<Base title="Careers at Rapdfly | Tech jobs in Bangalore" description="Work at Rapdfly in Bangalore: frontend, backend and project roles on real enterprise projects from day one, AI tools in every role, and founders who mentor. Apply in two minutes." schema={[breadcrumbs([{ name: 'Careers', path: '/careers' }])]}>
   <!-- Hero: the honest status, with the energy of the place stuck on the wall beside it -->
   <section class="cj-hero" id="top" data-stop>
     <div class="wrap cj-hero-grid">
@@ -48,7 +49,7 @@ const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', '
           : <h1 class="t-display cj-title" data-split>No open roles today. <span class="t-quiet">The door is still open.</span></h1>}
         <p class="t-lead" data-lift style="--i:4">A small team doing big enterprise work. We hire a few people at a time, freshers as gladly as veterans, and AI skills are an advantage, never a requirement.</p>
         <div class="hero-actions" data-lift style="--i:5">
-          <a class="btn btn--signal" href="#note">Write to us<span class="btn-ico"><i class="ph ph-arrow-down"></i><i class="ph ph-arrow-down"></i></span></a>
+          <a class="btn btn--signal" href="#note">Apply now<span class="btn-ico"><i class="ph ph-arrow-down"></i><i class="ph ph-arrow-down"></i></span></a>
           <a class="btn btn--ghost" href="#hiring">How we hire<span class="btn-ico"><i class="ph ph-arrow-down"></i><i class="ph ph-arrow-down"></i></span></a>
         </div>
       </div>
@@ -171,10 +172,19 @@ const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', '
   <section class="section cr-note" id="note" data-stop>
     <div class="wrap">
       <div class="section-head">
-        <span class="t-label" data-lift>Write to us</span>
-        <h2 class="t-h1" data-split>Fill in the blanks. <span class="t-quiet">We'll read it.</span></h2>
+        <span class="t-label" data-lift>Apply here</span>
+        <h2 class="t-h1" data-split>Your application, <span class="t-quiet">in one paragraph.</span></h2>
+        <p class="t-body" data-lift style="--i:3">This letter is the whole application. Fill in the highlighted blanks and send it. No forms to upload, no cover letter.</p>
       </div>
-      <form class="letter card" id="letter" novalidate data-lift style="--i:2">
+      <form class="letter card" id="letter" novalidate data-lift style="--i:2" aria-label="Job application">
+        <div class="letter-top">
+          <span class="letter-badge"><i class="ph ph-file-text"></i>Application form</span>
+          <ol class="letter-how">
+            <li><span>1</span>Click a highlighted blank and type</li>
+            <li><span>2</span>Pick your role and experience</li>
+            <li><span>3</span>Press Send my application</li>
+          </ol>
+        </div>
         <div class="hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
         <p class="letter-text">
           Hi Rapdfly, I'm
@@ -192,7 +202,7 @@ const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', '
         </p>
         <div class="cj-meter" aria-hidden="true"><span class="cj-meter-bar"><i data-meter></i></span><span class="cj-meter-text" data-meter-text>0 of 4 blanks filled</span></div>
         <div class="letter-foot">
-          <button class="btn btn--signal" type="submit"><span>Send my note</span><span class="btn-ico"><i class="ph ph-paper-plane-tilt"></i><i class="ph ph-paper-plane-tilt"></i></span></button>
+          <button class="btn btn--signal" type="submit"><span>Send my application</span><span class="btn-ico"><i class="ph ph-paper-plane-tilt"></i><i class="ph ph-paper-plane-tilt"></i></span></button>
           <p class="form-note"><i class="ph ph-lock-simple"></i>Goes straight to the founders' inbox. Never shared.</p>
         </div>
         <p class="form-status" role="status" aria-live="polite"></p>
@@ -325,8 +335,15 @@ const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', '
   .letter { margin-top: clamp(32px, 4vw, 56px); padding: clamp(24px, 4vw, 56px); display: grid; gap: 28px; min-width: 0; grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
   .letter-text { font-size: clamp(1.25rem, 1rem + 1.1vw, 2rem); line-height: 2.1; letter-spacing: -.01em; color: var(--text-2); max-width: 46ch; min-width: 0; }
   .blank { display: inline-block; vertical-align: baseline; max-width: 100%; }
-  .blank input, .blank select { max-width: 100%; font: inherit; font-weight: 650; color: var(--text); background: transparent; border: 0; border-bottom: 2px solid var(--line-2); border-radius: 0; padding: 0 4px 2px; min-width: 7ch; field-sizing: content; transition: border-color var(--d-ui) ease, background-color var(--d-ui) ease; }
+  /* Blanks look like fields: a soft red tint and a dashed line, so nobody mistakes the letter for plain text */
+  .blank input, .blank select { max-width: 100%; font: inherit; font-weight: 650; color: var(--text); background: color-mix(in oklab, var(--r-500) 7%, transparent); border: 0; border-bottom: 2px dashed color-mix(in oklab, var(--r-500) 60%, var(--line-2)); border-radius: 8px 8px 0 0; padding: 0 8px 2px; min-width: 7ch; field-sizing: content; transition: border-color var(--d-ui) ease, background-color var(--d-ui) ease; }
   .blank--wide input { min-width: 14ch; }
+  .blank input:hover, .blank select:hover { background: color-mix(in oklab, var(--r-500) 11%, transparent); }
+  .letter-top { display: flex; align-items: center; justify-content: space-between; gap: 14px 24px; flex-wrap: wrap; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+  .letter-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: var(--r-pill); background: var(--r-500); color: #fff; font-size: .8125rem; font-weight: 700; letter-spacing: .02em; }
+  .letter-how { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; }
+  .letter-how li { display: inline-flex; align-items: center; gap: 8px; font-size: .875rem; color: var(--text-2); }
+  .letter-how span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--surface-2); font-size: .75rem; font-weight: 700; color: var(--text); }
   .blank select { appearance: none; cursor: pointer; padding-right: 1.1em; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23E81A1A' stroke-width='1.6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 2px center; background-size: .5em; }
   .blank select option { color: initial; }
   /* The dropdowns: a card in the site's own style where the browser allows it (Chrome, Edge); elsewhere the native list */
@@ -468,6 +485,6 @@ const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', '
     } catch (err) {
       status.dataset.state = 'error';
       status.textContent = `${(err as Error).message} You can also write to gowtham@rapdfly.com.`;
-    } finally { btn.removeAttribute('aria-busy'); label.textContent = 'Send my note'; }
+    } finally { btn.removeAttribute('aria-busy'); label.textContent = 'Send my application'; }
   });
 </script>

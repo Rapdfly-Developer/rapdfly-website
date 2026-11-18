@@ -1,6 +1,8 @@
 ---
 import ProductMedia from './ProductMedia.astro';
-import { products } from '../data/products';
+import { products as all } from '../data/products';
+/* The hero shows only the flagship products; the full list is in #products */
+const products = all.filter(p => p.featured);
 ---
 <section class="hero" id="top" data-stop>
   <svg class="flightpath" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">

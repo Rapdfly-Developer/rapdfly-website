@@ -1,7 +1,5 @@
 import type { ImageMetadata } from 'astro';
 import type { Visual } from '../components/ProductMedia.astro';
-import cowField from '../assets/products/cow-band-field.png';
-import cowCollar from '../assets/products/cow-band-collar.png';
 import rfp1 from '../assets/products/rf-power-1kwh.png';
 import rfp2 from '../assets/products/rf-power-2kwh.png';
 import rfp3 from '../assets/products/rf-power-3kwh.png';
@@ -37,6 +35,8 @@ export interface Product {
   type: string;
   icon: string;          // Phosphor icon name
   image?: ImageMetadata;
+  /** Shown in the hero showcase (only the flagship products). */
+  featured?: boolean;
   /** Short name for tight spots such as the hero tabs (defaults to name). */
   tab?: string;
   /** A closer product shot for the demo page, when the main image is a scene. */
@@ -66,6 +66,7 @@ export const products: Product[] = [
     slug: 'rf-power',
     accent: '#B7791F',
     name: 'RF Power',
+    featured: true,
     type: 'Clean energy hardware',
     icon: 'lightning',
     visual: 'rf-power',
@@ -122,6 +123,7 @@ export const products: Product[] = [
     slug: 'business-os',
     accent: '#E81A1A',
     name: 'Business OS',
+    featured: true,
     type: 'Software',
     icon: 'app-window',
     visual: 'business-os',
@@ -162,6 +164,7 @@ export const products: Product[] = [
     slug: 'rf-health',
     accent: '#13877A',
     name: 'RF Health',
+    featured: true,
     type: 'Healthcare software',
     icon: 'heartbeat',
     visual: 'rf-health',
@@ -409,11 +412,11 @@ export const products: Product[] = [
     slug: 'rf-cattle-neck-band',
     accent: '#3D7A2E',
     name: 'RF Cattle Smart Neck Band',
+    featured: true,
     tab: 'RF Cattle',
     type: 'Livestock IoT',
     icon: 'cow',
-    image: cowField,
-    uiImage: cowCollar,
+    visual: 'rf-cattle',
     alt: 'A dairy cow in a field wearing the RF Cattle Smart Neck Band',
     heroLine: 'that watches every cow.',
     short: 'Track, monitor and protect every cow, one band at a time.',

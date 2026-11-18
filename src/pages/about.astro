@@ -3,8 +3,9 @@ import Base from '../layouts/Base.astro';
 import { story, mission, vision, values, journey, founders, expertise, industries } from '../data/about';
 import { practices } from '../data/services';
 import { products } from '../data/products';
-import { contact, site } from '../data/site';
+import { contact, site, clients } from '../data/site';
 import '../styles/home.css';
+import { breadcrumbs } from '../data/seo';
 
 const facts = [
   { value: String(site.founded), label: 'Founded in Bangalore' },
@@ -12,15 +13,20 @@ const facts = [
   { count: industries.length, label: 'Industries served' },
   { count: 99, suffix: '%', label: 'Client satisfaction' },
 ];
-const practiceIcon: Record<string, string> = { enterprise: 'buildings', tech: 'cpu', consult: 'compass', cloud: 'cloud' };
-const inner = practices.map(p => ({ label: p.name, icon: practiceIcon[p.id] ?? 'circle' }));
-const outer = products.map(p => ({ label: p.tab ?? p.name.replace(' Platform', ''), icon: p.icon }));
+/* The profile card beside the hero: who Rapdfly is, at a glance */
+const countries = [...new Set(clients.map(c => c.country))].sort((a, b) => clients.filter(c => c.country === b).length - clients.filter(c => c.country === a).length);
+const profile = [
+  { icon: 'squares-four', label: 'Practices', items: practices.map(p => p.name) },
+  { icon: 'package', label: 'Flagship products', items: products.filter(p => p.featured).map(p => p.tab ?? p.name) },
+  { icon: 'globe-hemisphere-west', label: 'Clients in', items: countries },
+  { icon: 'seal-check', label: 'Certified', items: ['ISO 9001:2015', 'ISO/IEC 27001:2022'] },
+];
 const half = Math.ceil(expertise.length / 2);
 const rowA = expertise.slice(0, half), rowB = expertise.slice(half);
 ---
-<Base title="About | Rapdfly" description="Rapdfly is a value-adding technology partner from HSR Layout, Bangalore, founded in 2018. Our story, values, journey and founders.">
+<Base title="About Rapdfly | ISO-certified technology partner in Bangalore" description="Rapdfly Private Limited, founded in 2018 in HSR Layout, Bangalore: our story, founders and values, ISO 9001 and ISO/IEC 27001 certified, with clients in India, Germany and the US." schema={[{ '@type': 'AboutPage', name: 'About Rapdfly' }, breadcrumbs([{ name: 'About', path: '/about' }])]}>
 
-  <!-- Hero: the statement on the left; what Rapdfly does orbits the RF square on the right -->
+  <!-- Hero: the statement on the left; Rapdfly at a glance on the right -->
   <section class="ab-hero" id="top" data-stop>
     <div class="wrap ab-hero-grid">
       <div class="ab-hero-copy">
@@ -30,18 +36,20 @@ const rowA = expertise.slice(0, half), rowB = expertise.slice(half);
         <p class="ab-address" data-lift style="--i:5"><i class="ph ph-map-pin"></i>{contact.address}</p>
       </div>
 
-      <div class="orbit" data-lift style="--i:3" role="img" aria-label={`Rapdfly at the centre of ${inner.length} practices and ${products.length} products`}>
-        <span class="orbit-ring orbit-ring--a" aria-hidden="true"></span>
-        <span class="orbit-ring orbit-ring--b" aria-hidden="true"></span>
-        <div class="orbit-core" aria-hidden="true"><img src="/logo.svg" alt="" width="96" height="96" /></div>
-        <ul class="orbit-set orbit-set--a" aria-hidden="true">
-          {inner.map((c, i) => <li style={`--a:${(360 / inner.length) * i + 20}deg`}><span class="orbit-chip"><i class={`ph ph-${c.icon}`}></i>{c.label}</span></li>)}
-        </ul>
-        <ul class="orbit-set orbit-set--b" aria-hidden="true">
-          {outer.map((c, i) => <li style={`--a:${(360 / outer.length) * i + 65}deg`}><span class="orbit-chip orbit-chip--product"><i class={`ph ph-${c.icon}`}></i><span class="orbit-label">{c.label}</span></span></li>)}
-        </ul>
-        <span class="orbit-key" aria-hidden="true"><b></b>Practices<b class="is-p"></b>Products</span>
-      </div>
+      <aside class="ab-card" data-lift style="--i:3" aria-label="Rapdfly at a glance">
+        <div class="ab-card-head">
+          <img src="/logo.svg" alt="" width="52" height="52" />
+          <div><b>{site.legal}</b><small>Bangalore, India · since {site.founded}</small></div>
+        </div>
+        <dl class="ab-card-rows">
+          {profile.map(r => (
+            <div>
+              <dt><i class={`ph ph-${r.icon}`}></i>{r.label}</dt>
+              <dd>{r.items.map(t => <span>{t}</span>)}</dd>
+            </div>
+          ))}
+        </dl>
+      </aside>
     </div>
 
     <div class="wrap">
@@ -194,29 +202,19 @@ const rowA = expertise.slice(0, half), rowB = expertise.slice(half);
   .ab-address { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: .875rem; color: var(--text-3); }
   .ab-address i { color: var(--signal-ink); font-size: 16px; margin-top: 2px; }
 
-  /* The orbit: RF square at the centre, practices on the inner ring, products on the outer */
-  .orbit { position: relative; justify-self: center; width: min(100%, 600px); aspect-ratio: 1; container-type: inline-size; }
-  .orbit-ring { position: absolute; border-radius: 50%; border: 1px dashed var(--line-2); }
-  .orbit-ring--a { inset: 22%; }
-  .orbit-ring--b { inset: 4%; border-style: solid; border-color: var(--line-2); }
-  .orbit-core { position: absolute; inset: 39%; display: grid; place-items: center; border-radius: 26%; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-2); }
-  .orbit-core img { width: 62%; height: auto; }
-  .orbit-core::after { content: ""; position: absolute; inset: -40%; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in oklab, var(--r-500) 14%, transparent), transparent); z-index: -1; }
-  .orbit-set { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; animation: orbit-spin 90s linear infinite; }
-  .orbit-set--b { animation-duration: 140s; animation-direction: reverse; }
-  .orbit-set li { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: rotate(var(--a)) translateX(var(--r)) rotate(calc(-1 * var(--a))); }
-  .orbit-set--a li { --r: 28cqw; }
-  .orbit-set--b li { --r: 46cqw; }
-  .orbit-chip { position: absolute; left: 0; top: 0; translate: -50% -50%; display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px 6px 7px; border-radius: var(--r-pill); background: var(--surface); border: 1px solid var(--line-2); box-shadow: var(--shadow-1); font-size: clamp(.6875rem, .5rem + .6cqw, .875rem); font-weight: 650; white-space: nowrap; color: var(--text); animation: orbit-spin 90s linear infinite reverse; }
-  .orbit-set--b .orbit-chip { animation-duration: 140s; animation-direction: normal; }
-  .orbit-chip i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; background: var(--surface-2); color: var(--text-2); font-size: 13px; }
-  .orbit-chip--product i { background: var(--r-500); color: #fff; }
-  .orbit-key { position: absolute; left: 0; bottom: 0; display: inline-flex; align-items: center; gap: 8px; font-size: .75rem; color: var(--text-3); }
-  .orbit-key b { width: 10px; height: 10px; border-radius: 3px; background: var(--surface-2); border: 1px solid var(--line-2); }
-  .orbit-key b.is-p { margin-left: 8px; background: var(--r-500); border-color: transparent; }
-  @keyframes orbit-spin { to { rotate: 360deg; } }
-  @media (hover: hover) { .orbit:hover .orbit-set, .orbit:hover .orbit-chip { animation-play-state: paused; } }
-  @media (prefers-reduced-motion: reduce) { .orbit-set, .orbit-chip { animation: none; } }
+  /* The profile card: Rapdfly at a glance */
+  .ab-card { justify-self: center; width: min(100%, 540px); border-radius: 28px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-2); overflow: hidden; }
+  .ab-card-head { display: flex; align-items: center; gap: 14px; padding: 22px 26px; background: var(--n-900); color: #fff; }
+  .ab-card-head img { border-radius: 12px; }
+  .ab-card-head b { display: block; font-size: 1.125rem; letter-spacing: -.01em; }
+  .ab-card-head small { color: rgba(255, 255, 255, .7); font-size: .875rem; }
+  .ab-card-rows { margin: 0; padding: 8px 26px 20px; }
+  .ab-card-rows > div { display: grid; gap: 10px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .ab-card-rows > div:last-child { border-bottom: 0; }
+  .ab-card-rows dt { display: inline-flex; align-items: center; gap: 8px; font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+  .ab-card-rows dt i { font-size: 16px; color: var(--signal-ink); }
+  .ab-card-rows dd { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .ab-card-rows dd span { padding: 6px 12px; border-radius: var(--r-pill); background: var(--surface-2); font-size: .875rem; font-weight: 600; color: var(--text); }
 
   .ab-rail { margin: clamp(40px, 5vw, 72px) 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--text); }
   .ab-rail > div { display: grid; gap: 6px; align-content: start; padding: 20px clamp(12px, 2vw, 28px) 0; border-left: 1px solid var(--line); }
@@ -226,12 +224,9 @@ const rowA = expertise.slice(0, half), rowB = expertise.slice(half);
   .ab-rail dt { font-size: .875rem; color: var(--text-3); line-height: 1.35; }
   @media (max-width: 960px) {
     .ab-hero-grid { grid-template-columns: minmax(0, 1fr); }
-    .orbit { width: min(100%, 460px); margin-top: 8px; }
     .ab-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 24px; }
     .ab-rail > div:nth-child(3) { border-left: 0; padding-left: 0; }
   }
-  @media (max-width: 640px) { .orbit-chip--product .orbit-label { display: none; } .orbit-chip--product { padding: 5px; } }
-  @media (max-width: 480px) { .orbit-chip { padding: 4px 9px 4px 5px; gap: 5px; } .orbit-chip.orbit-chip--product { padding: 4px; } .orbit-chip i { width: 18px; height: 18px; font-size: 11px; } }
 
   /* ---------- Chapters ---------- */
   .ab-chapters { background: var(--bg-sunk); padding: clamp(72px, 8vw, 120px) 0; overflow: hidden; }

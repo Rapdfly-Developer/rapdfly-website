@@ -20,8 +20,8 @@ const groups = practices.map(p => ({ ...p, rows: p.services.map(s => ({ ...s, k:
 
     <div class="svc-index" data-svc>
       <div class="svc-cols">
-        {groups.map((p, gi) => (
-          <div class="svc-col" data-practice={p.id} data-lift style={`--i:${gi}`}>
+        {[[0, 2], [1, 3]].map(col => <div class="svc-stack">{col.map(gi => groups[gi]).filter(Boolean).map((p, n) => (
+          <div class="svc-col" data-practice={p.id} data-lift style={`--i:${n}`}>
             <h3 class="svc-col-head">{p.name}<sup>{p.rows.length}</sup></h3>
             <ul>
               {p.rows.map(s => (
@@ -29,7 +29,7 @@ const groups = practices.map(p => ({ ...p, rows: p.services.map(s => ({ ...s, k:
                   <button class:list={['svc-row', { 'is-on': s.k === 0 }]} type="button" data-k={s.k} aria-expanded="false" aria-controls={`svc-m-${s.k}`}>
                     <span class="svc-row-ico" aria-hidden="true">{s.logo ? <span class="svc-logo" set:html={mark(s.logo)} /> : <i class={`ph-light ph-${s.icon}`}></i>}</span>
                     <span class="svc-row-name">{s.name}</span>
-                    {s.isNew && <span class="chip chip--signal svc-new">New</span>}
+                    
                     <i class="ph ph-arrow-right svc-row-go" aria-hidden="true"></i>
                   </button>
                   <div class="svc-more" id={`svc-m-${s.k}`} hidden>
@@ -42,7 +42,7 @@ const groups = practices.map(p => ({ ...p, rows: p.services.map(s => ({ ...s, k:
               ))}
             </ul>
           </div>
-        ))}
+        ))}</div>)}
       </div>
 
       <aside class="svc-view" aria-label="Selected service" data-lift style="--i:2">
@@ -52,7 +52,7 @@ const groups = practices.map(p => ({ ...p, rows: p.services.map(s => ({ ...s, k:
               <ServiceVisual service={s} practice={s.practice.id as 'enterprise' | 'tech' | 'consult' | 'cloud'} />
             </div>
             <div class="svc-panel-copy">
-              <h3>{s.name}{s.isNew && <span class="chip chip--signal svc-new">New</span>}</h3>
+              <h3>{s.name}</h3>
               <p>{s.description}</p>
               <ul class="svc-points">{s.points.map(pt => <li><i class="ph ph-check"></i>{pt}</li>)}</ul>
 {s.link && <a class="svc-link" href={s.link.href} target="_blank" rel="noopener">{s.link.label}<i class="ph ph-arrow-up-right"></i></a>}
@@ -71,7 +71,9 @@ const groups = practices.map(p => ({ ...p, rows: p.services.map(s => ({ ...s, k:
   .svc-index { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 72px); align-items: start; }
 
   /* The index: four practice groups in a 2 x 2 grid of plain rows */
-  .svc-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(36px, 4vw, 56px) clamp(24px, 3vw, 48px); }
+  /* Two columns, each stacking its own practices, so a short list never leaves a gap */
+  .svc-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 3vw, 48px); align-items: start; }
+  .svc-stack { display: grid; gap: clamp(36px, 4vw, 56px); }
   .svc-col ul { list-style: none; margin: 0; padding: 0; }
   .svc-col-head { display: flex; align-items: flex-start; gap: 6px; margin: 0 0 6px; padding-bottom: 14px; border-bottom: 1px solid var(--text); font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(1.375rem, 1.1rem + .8vw, 1.875rem); letter-spacing: -.03em; line-height: 1; }
   .svc-col-head sup { font-family: var(--font-sans); font-size: .75rem; font-weight: 650; letter-spacing: 0; color: var(--text-3); font-variant-numeric: tabular-nums; top: 0; line-height: 1.4; }
@@ -82,7 +84,6 @@ const groups = practices.map(p => ({ ...p, rows: p.services.map(s => ({ ...s, k:
   .svc-logo { display: inline-flex; height: 12px; }
   .svc-logo svg { height: 100%; width: auto; max-width: 24px; fill: currentColor; }
   .svc-row-name { min-width: 0; transition: transform 500ms var(--ease-out); }
-  .svc-new { height: 20px; font-size: .6875rem; padding: 0 7px; }
   .svc-row-go { font-size: 15px; color: var(--signal-ink); opacity: 0; transform: translateX(-8px); transition: opacity 240ms ease, transform 400ms var(--ease-out); }
 
   /* Pointing at the index dims the rest, so the row under the pointer reads first */
@@ -133,7 +134,7 @@ const groups = practices.map(p => ({ ...p, rows: p.services.map(s => ({ ...s, k:
     .svc-row.is-on:not([aria-expanded="true"]) .svc-row-ico { background: none; color: var(--text-3); }
     .svc-row.is-on .svc-row-name { transform: none; }
   }
-  @media (max-width: 640px) { .svc-cols { grid-template-columns: minmax(0, 1fr); } .svc-points { grid-template-columns: 1fr; } .svc-more { padding-left: 4px; } }
+  @media (max-width: 640px) { .svc-cols { grid-template-columns: minmax(0, 1fr); gap: clamp(36px, 4vw, 56px); } .svc-points { grid-template-columns: 1fr; } .svc-more { padding-left: 4px; } }
 </style>
 
 <script>

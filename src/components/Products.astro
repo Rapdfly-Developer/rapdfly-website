@@ -1,5 +1,6 @@
 ---
 import ProductMedia from './ProductMedia.astro';
+import { Image } from 'astro:assets';
 import { products } from '../data/products';
 ---
 <section class="section" id="products" data-stop>
@@ -26,7 +27,7 @@ import { products } from '../data/products';
               )}
               {p.models && (
                 <a class="model-strip" href={`/demo/${p.slug}#models`} style={`--acc:${p.accent}`}>
-                  <span class="model-strip-row">{p.models.map(m => <span class="model-chip"><img src={m.image.src} width={m.image.width} height={m.image.height} alt="" loading="lazy" decoding="async" /><b>{m.name.replace('RF ', '')}</b></span>)}</span>
+                  <span class="model-strip-row">{p.models.map(m => <span class="model-chip"><Image src={m.image} width={160} format="webp" alt="" loading="lazy" decoding="async" /><b>{m.name.replace('RF ', '')}</b></span>)}</span>
                   <span class="model-strip-cta">Compare the {p.models.length} models when you book a demo<i class="ph ph-arrow-right"></i></span>
                 </a>
               )}

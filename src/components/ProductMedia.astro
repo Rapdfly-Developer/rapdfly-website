@@ -16,8 +16,9 @@ import EarlyAccessVisual from './visuals/EarlyAccessVisual.astro';
 import EduSphereScene from './visuals/EduSphereScene.astro';
 import SlipStreamScene from './visuals/SlipStreamScene.astro';
 import AgriTrailScene from './visuals/AgriTrailScene.astro';
+import RFCattleScene from './visuals/RFCattleScene.astro';
 
-export type Visual = 'rf-health' | 'business-os' | 'rf-power' | 'husk-wood' | 'early-access' | 'edusphere' | 'slipstream' | 'agritrail';
+export type Visual = 'rf-health' | 'business-os' | 'rf-power' | 'husk-wood' | 'early-access' | 'edusphere' | 'slipstream' | 'agritrail' | 'rf-cattle';
 
 interface Props {
   image?: ImageMetadata;
@@ -41,7 +42,7 @@ interface Props {
 }
 const { image, visual, shot, tint = '#E81A1A', ui = false, facts, alt = '', width, widths, sizes, loading = 'lazy', fetchpriority, class: cls, ...rest } = Astro.props;
 
-const scenes: Partial<Record<Visual, any>> = { 'business-os': BusinessOSScene, 'husk-wood': HuskWoodScene, 'rf-power': RFPowerRange, 'early-access': EarlyAccessVisual, edusphere: EduSphereScene, slipstream: SlipStreamScene, agritrail: AgriTrailScene };
+const scenes: Partial<Record<Visual, any>> = { 'business-os': BusinessOSScene, 'husk-wood': HuskWoodScene, 'rf-power': RFPowerRange, 'early-access': EarlyAccessVisual, edusphere: EduSphereScene, slipstream: SlipStreamScene, agritrail: AgriTrailScene, 'rf-cattle': RFCattleScene };
 const screens: Partial<Record<Visual, { C: any; tint: string }>> = {
   'rf-health': { C: RFHealthVisual, tint: '#13877A' },
   'business-os': { C: BusinessOSVisual, tint: '#3A4C80' },
