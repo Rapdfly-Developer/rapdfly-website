@@ -70,12 +70,11 @@ const code = Array.from({ length: N * N }, (_, i) => {
 <style>
   .atp { --u: min(1cqw, 1.7cqh); --g: #3F6B35; --b: #B5531F; container-type: size; overflow: hidden; background: radial-gradient(120% 100% at 30% 40%, #f8f3e6, #efe7d2); }
   .atp-in { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 4%; }
-  /* The phone overlaps the label's edge, so the two read as one scene */
-  .atp-label { position: relative; z-index: 1; margin-right: calc(var(--u) * -5); }
-  .atp-phone { position: relative; z-index: 2; }
+  /* Label and phone side by side on one plane */
+  .atp-in { gap: 5%; }
 
   /* The pack label */
-  .atp-label { width: min(36cqw, 52cqh); display: grid; gap: calc(var(--u) * 1.6); padding: calc(var(--u) * 2.6); border-radius: calc(var(--u) * 1.6); background: #fffdf7; border: 1px solid #e6dcc3; box-shadow: 0 calc(var(--u) * 2) calc(var(--u) * 4) calc(var(--u) * -2) rgba(80, 60, 20, .35); rotate: -4deg; color: #1c1a12; }
+  .atp-label { width: min(36cqw, 52cqh); display: grid; gap: calc(var(--u) * 1.6); padding: calc(var(--u) * 2.6); border-radius: calc(var(--u) * 1.6); background: #fffdf7; border: 1px solid #e6dcc3; box-shadow: 0 calc(var(--u) * 2) calc(var(--u) * 4) calc(var(--u) * -2) rgba(80, 60, 20, .35); color: #1c1a12; }
   .atp-brand { display: flex; justify-content: space-between; align-items: baseline; gap: .5em; }
   .atp-brand b { font-family: Georgia, 'Times New Roman', serif; font-size: calc(var(--u) * 2.6); color: var(--b); }
   .atp-brand b span { font-style: italic; color: #1c1a12; margin-left: .12em; }

@@ -1,6 +1,6 @@
 ---
 /* RF Cattle, shown in use: the cow wearing the band as a rounded picture,
-   and overlapping its edge the farmer's phone running the herd app. A fever alert for Cow 142
+   and beside it the farmer's phone running the herd app. A fever alert for Cow 142
    slides in at the top and its row in the herd list turns red. Sample herd. */
 import { getImage } from 'astro:assets';
 import field from '../../assets/products/cow-band-field.png';
@@ -49,9 +49,9 @@ const herd = [
 </div>
 
 <style>
-  /* One scene: the photo as a rounded picture, the phone overlapping its edge */
+  /* One flat scene: the photo and the phone side by side, nothing covering the cow */
   .rcp { --u: min(1cqw, 1.7cqh); container-type: size; overflow: hidden; background: radial-gradient(120% 90% at 70% 50%, #eef3e7, #e3ebd8); }
-  .rcp img.rcp-photo { position: absolute; left: 5%; top: 8%; width: 66%; height: 84%; right: auto; bottom: auto; max-width: none; transform: none; object-fit: cover; object-position: 30% 45%; border-radius: calc(var(--u) * 2.4); box-shadow: 0 calc(var(--u) * 2) calc(var(--u) * 4) calc(var(--u) * -2) rgba(30, 50, 20, .35); }
+  .rcp img.rcp-photo { position: absolute; left: 5%; top: 8%; width: 60%; height: 84%; right: auto; bottom: auto; max-width: none; transform: none; object-fit: cover; object-position: 58% 45%; border-radius: calc(var(--u) * 2.4); box-shadow: 0 calc(var(--u) * 2) calc(var(--u) * 4) calc(var(--u) * -2) rgba(30, 50, 20, .35); }
   .rcp-phone { position: absolute; right: 6%; top: 50%; translate: 0 -50%; font-size: min(2.1cqh, 2.05cqw); }
   .app { flex: 1; display: flex; flex-direction: column; gap: .7em; padding: .4em 1em 0; font-size: .86em; color: #13161b; min-height: 0; }
   .app-head { display: grid; gap: .1em; }
@@ -77,7 +77,7 @@ const herd = [
   .app-tabs .is-on { color: #3D7A2E; }
 
   @container (aspect-ratio < 1.35) {
-    .rcp img.rcp-photo { width: 62%; height: 80%; top: 10%; object-position: 30% 40%; }
+    .rcp img.rcp-photo { width: 49%; height: 80%; top: 10%; object-position: 62% 40%; }
     .rcp-phone { right: 5%; font-size: min(1.98cqh, 2.6cqw); }
   }
   @media (prefers-reduced-motion: reduce) { .app-alert, .app-list li.is-sick { animation: none; } .app-list li.is-sick { background: #fdecec; border-color: #f5b8b8; color: #b4161b; } }
