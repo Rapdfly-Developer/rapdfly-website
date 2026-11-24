@@ -1,75 +1,84 @@
 ---
-/* RF Cattle: the cow wearing the band beside the alert as it happens, a
-   timestamped timeline from the band's reading to the vet's SMS, under a
-   minute end to end. The line fills as the alert moves along and the current
-   step is highlighted. Sample readings and times. */
+/* RF Cattle, shown in use: the cow wearing the band as a rounded picture,
+   and overlapping its edge the farmer's phone running the herd app. A fever alert for Cow 142
+   slides in at the top and its row in the herd list turns red. Sample herd. */
 import { getImage } from 'astro:assets';
 import field from '../../assets/products/cow-band-field.png';
+import Phone from './Phone.astro';
 interface Props { class?: string; [key: string]: unknown }
 const { class: cls, ...rest } = Astro.props;
-const photo = await getImage({ src: field, width: 1000, format: 'webp', quality: 80 });
-const steps = [
-  { t: '08:42:03', icon: 'thermometer-hot', title: 'Band reads 39.9 °C', detail: 'Above the safe limit for Cow 142' },
-  { t: '08:42:05', icon: 'broadcast', title: 'Sent over LoRa', detail: 'Received by the farm gateway, 2.4 km away' },
-  { t: '08:42:21', icon: 'warning-circle', title: 'Dashboard flags Cow 142', detail: 'Red on the herd map, north pasture' },
-  { t: '08:42:50', icon: 'chat-circle-text', title: 'Vet gets an SMS', detail: '47 seconds after the reading' },
+const photo = await getImage({ src: field, width: 1400, format: 'webp', quality: 80 });
+const herd = [
+  { id: 118, t: '38.4', act: 'Grazing' },
+  { id: 126, t: '38.6', act: 'Resting' },
+  { id: 142, t: '39.9', act: 'Not moving', sick: true },
+  { id: 151, t: '38.5', act: 'Grazing' },
+  { id: 163, t: '38.7', act: 'Walking' },
+  { id: 170, t: '38.3', act: 'Grazing' },
+  { id: 177, t: '38.6', act: 'Ruminating' },
+  { id: 184, t: '38.5', act: 'Resting' },
 ];
-const beat = 2.4;
 ---
-<div class:list={['rct', cls]} role="img" aria-label="RF Cattle: a cow wearing the band, and the fever alert timeline: the band reads 39.9 °C, the reading is sent over LoRa, the dashboard flags Cow 142, and the vet gets an SMS 47 seconds after the reading" style={`--n:${steps.length};--beat:${beat}s`} {...rest}>
-  <img class="rct-photo" src={photo.src} width={photo.attributes.width} height={photo.attributes.height} alt="" loading="lazy" decoding="async" />
-  <div class="rct-panel" aria-hidden="true">
-    <div class="rct-head">
-      <span class="rct-kicker">Fever alert · Cow 142</span>
-      <span class="rct-total">Reading to vet in <b>47 s</b></span>
-    </div>
-    <ol class="rct-steps">
-      <li class="rct-rail"><i></i></li>
-      {steps.map((s, i) => (
-        <li class="rct-step" style={`--i:${i}`}>
-          <time>{s.t}</time>
-          <span class="rct-node"><i class={`ph ph-${s.icon}`}></i></span>
-          <span class="rct-text"><b>{s.title}</b><small>{s.detail}</small></span>
-        </li>
-      ))}
-    </ol>
+<div class:list={['rcp', cls]} role="img" aria-label="RF Cattle in use: a cow wearing the neck band, and the farmer's phone showing the herd app with a fever alert for Cow 142 at 39.9 °C while the rest of the herd reads normal" {...rest}>
+  <img class="rcp-photo" src={photo.src} width={photo.attributes.width} height={photo.attributes.height} alt="" loading="lazy" decoding="async" />
+  <div class="rcp-phone" aria-hidden="true">
+    <Phone>
+      <div class="app">
+        <div class="app-head">
+          <small>RF Cattle</small>
+          <b>North farm</b>
+          <span>18 cows · 1 alert</span>
+        </div>
+        <div class="app-alert">
+          <i class="ph ph-thermometer-hot"></i>
+          <div><b>Fever alert · Cow 142</b><small>39.9 °C and rising · vet notified</small></div>
+        </div>
+        <ul class="app-list">
+          {herd.map(c => (
+            <li class:list={{ 'is-sick': c.sick }}>
+              <span class="app-tag">#{c.id}</span>
+              <span class="app-act">{c.act}</span>
+              <b>{c.t} °C</b>
+            </li>
+          ))}
+        </ul>
+        <nav class="app-tabs"><span class="is-on"><i class="ph ph-cow"></i>Herd</span><span><i class="ph ph-map-trifold"></i>Map</span><span><i class="ph ph-bell"></i>Alerts</span></nav>
+      </div>
+    </Phone>
   </div>
 </div>
 
 <style>
-  .rct { --u: min(1cqw, 1.7cqh); --a: #3D7A2E; container-type: size; overflow: hidden; background: #F1F5EA; display: grid; grid-template-columns: 44% 56%; }
-  .rct img.rct-photo { position: static; inset: auto; transform: none; max-width: none; width: 100%; height: 100%; object-fit: cover; object-position: 38% 50%; }
-  .rct-panel { display: grid; align-content: center; gap: calc(var(--u) * 3); padding: calc(var(--u) * 4.5) calc(var(--u) * 4.5) calc(var(--u) * 4.5) calc(var(--u) * 4); font-size: calc(var(--u) * 1.6); color: #13161b; }
-  .rct-head { display: grid; gap: .3em; }
-  .rct-kicker { font-size: .95em; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; color: var(--a); }
-  .rct-total { font-size: 1.05em; color: #4b5563; }
-  .rct-total b { color: #13161b; }
-
-  /* The timeline: time, node on the line, what happened */
-  .rct-steps { position: relative; list-style: none; margin: 0; padding: 0; display: grid; gap: calc(var(--u) * .8); }
-  .rct-rail { position: absolute; left: calc(5.6em + var(--u) * 4.15 - 1px); top: calc(var(--u) * 3); bottom: calc(var(--u) * 3); width: 2px; background: color-mix(in oklab, var(--a) 18%, transparent); }
-  .rct-rail i { position: absolute; inset: 0; background: var(--a); transform-origin: 50% 0; animation: rct-fill calc(var(--beat) * var(--n)) linear infinite; }
-  @keyframes rct-fill { 0% { transform: scaleY(0); } 75%, 96% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
-  .rct-step { position: relative; display: grid; grid-template-columns: 5.6em calc(var(--u) * 5.5) minmax(0, 1fr); align-items: center; gap: calc(var(--u) * 1.4); padding: calc(var(--u) * 1) calc(var(--u) * 1.2) calc(var(--u) * 1) 0; border-radius: calc(var(--u) * 1.4);
-    animation: rct-row calc(var(--beat) * var(--n)) ease-in-out infinite; animation-delay: calc(var(--beat) * var(--i)); }
-  @keyframes rct-row { 0%, 25%, 100% { background: transparent; } 3%, 22% { background: rgba(255, 255, 255, .85); box-shadow: 0 .6em 1.4em -.8em rgba(40, 70, 30, .35); } }
-  .rct-step time { justify-self: end; font: 600 .9em ui-monospace, Consolas, monospace; color: #6b7a63; font-variant-numeric: tabular-nums; }
-  .rct-node { position: relative; z-index: 1; display: grid; place-items: center; width: calc(var(--u) * 5.5); height: calc(var(--u) * 5.5); border-radius: 50%; background: #fff; border: 2px solid color-mix(in oklab, var(--a) 30%, #fff); color: var(--a); font-size: calc(var(--u) * 2.4);
-    animation: rct-node calc(var(--beat) * var(--n)) ease-in-out infinite; animation-delay: calc(var(--beat) * var(--i)); }
-  @keyframes rct-node { 0%, 25%, 100% { background: #fff; color: var(--a); } 3%, 22% { background: var(--a); color: #fff; border-color: var(--a); } }
-  .rct-text { display: grid; gap: .2em; min-width: 0; }
-  .rct-text b { font-size: 1.15em; line-height: 1.2; }
-  .rct-text small { font-size: .9em; color: #5b6562; line-height: 1.35; }
+  /* One scene: the photo as a rounded picture, the phone overlapping its edge */
+  .rcp { --u: min(1cqw, 1.7cqh); container-type: size; overflow: hidden; background: radial-gradient(120% 90% at 70% 50%, #eef3e7, #e3ebd8); }
+  .rcp img.rcp-photo { position: absolute; left: 5%; top: 8%; width: 66%; height: 84%; right: auto; bottom: auto; max-width: none; transform: none; object-fit: cover; object-position: 30% 45%; border-radius: calc(var(--u) * 2.4); box-shadow: 0 calc(var(--u) * 2) calc(var(--u) * 4) calc(var(--u) * -2) rgba(30, 50, 20, .35); }
+  .rcp-phone { position: absolute; right: 6%; top: 50%; translate: 0 -50%; font-size: min(2.1cqh, 2.05cqw); }
+  .app { flex: 1; display: flex; flex-direction: column; gap: .7em; padding: .4em 1em 0; font-size: .86em; color: #13161b; min-height: 0; }
+  .app-head { display: grid; gap: .1em; }
+  .app-head small { font-size: .72em; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #3D7A2E; }
+  .app-head b { font-size: 1.45em; letter-spacing: -.02em; }
+  .app-head span { font-size: .8em; color: #6b7280; }
+  .app-alert { display: flex; align-items: center; gap: .6em; padding: .7em .75em; border-radius: 1em; background: #E81A1A; color: #fff; box-shadow: 0 .6em 1.2em -.6em rgba(232, 26, 26, .6); animation: app-alert 7s ease-in-out infinite; }
+  .app-alert > i { flex: none; display: grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: .6em; background: rgba(255, 255, 255, .2); font-size: 1.1em; }
+  .app-alert b { display: block; font-size: .92em; }
+  .app-alert small { display: block; font-size: .74em; opacity: .9; }
+  @keyframes app-alert { 0%, 6% { opacity: 0; transform: translateY(-1.2em) scale(.96); } 12%, 90% { opacity: 1; transform: none; } 97%, 100% { opacity: 0; transform: translateY(-.4em); } }
+  .app-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .35em; }
+  .app-list li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .6em; padding: .6em .7em; border-radius: .8em; background: #fff; border: 1px solid #e6e9e3; font-size: .86em; }
+  .app-tag { font-weight: 800; color: #3D7A2E; }
+  .app-act { color: #6b7280; font-size: .9em; }
+  .app-list b { font-variant-numeric: tabular-nums; }
+  .app-list li.is-sick { animation: app-sick 7s ease-in-out infinite; }
+  .app-list li.is-sick .app-tag { color: inherit; }
+  @keyframes app-sick { 0%, 10% { background: #fff; border-color: #e6e9e3; color: inherit; } 16%, 90% { background: #fdecec; border-color: #f5b8b8; color: #b4161b; } 97%, 100% { background: #fff; } }
+  .app-tabs { margin-top: auto; display: grid; grid-template-columns: repeat(3, 1fr); padding: .6em 0 1.1em; border-top: 1px solid #e6e9e3; }
+  .app-tabs span { display: grid; justify-items: center; gap: .15em; font-size: .7em; color: #9aa1a8; }
+  .app-tabs i { font-size: 1.6em; }
+  .app-tabs .is-on { color: #3D7A2E; }
 
   @container (aspect-ratio < 1.35) {
-    .rct { grid-template-columns: 1fr; grid-template-rows: 42% 58%; }
-    .rct-panel { font-size: calc(var(--u) * 1.9); padding: calc(var(--u) * 4) calc(var(--u) * 5); gap: calc(var(--u) * 2.2); }
+    .rcp img.rcp-photo { width: 62%; height: 80%; top: 10%; object-position: 30% 40%; }
+    .rcp-phone { right: 5%; font-size: min(1.98cqh, 2.6cqw); }
   }
-  @container (max-width: 560px) {
-    .rct-panel { font-size: calc(var(--u) * 2.4); }
-    .rct-text small, .rct-step time { display: none; }
-    .rct-step { grid-template-columns: calc(var(--u) * 6) minmax(0, 1fr); }
-    .rct-rail { left: calc(var(--u) * 2.75 - 1px); }
-  }
-  @media (prefers-reduced-motion: reduce) { .rct-rail i, .rct-step, .rct-node { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .app-alert, .app-list li.is-sick { animation: none; } .app-list li.is-sick { background: #fdecec; border-color: #f5b8b8; color: #b4161b; } }
 </style>
