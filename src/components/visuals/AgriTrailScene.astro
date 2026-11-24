@@ -1,79 +1,76 @@
 ---
-/* AgriTrail, drawn as a trail across a contour map: from the plantation to the
-   shelf, with the six checkpoints a batch passes, ending at the code a buyer
-   scans. Vector, sharp at any size. Sample lot. */
+/* AgriTrail in its own interface language (from the AgriTrail site): one
+   batch's stage cards, each with its monospace data fields and the verified
+   footer, taking turns while a rail of the six stages marks where the batch
+   is. Sample lot data, as on the AgriTrail site. */
 interface Props { class?: string; [key: string]: unknown }
 const { class: cls, ...rest } = Astro.props;
-const trail = 'M300 820 C 420 760, 380 640, 520 610 S 700 690, 780 590 S 760 420, 900 400 S 1080 470, 1140 360 S 1180 220, 1300 200';
-const stops = [
-  { x: 300, y: 820, name: 'Enrolment', dx: 22, dy: 8 },
-  { x: 520, y: 610, name: 'Sowing', dx: -10, dy: -26, end: true },
-  { x: 780, y: 590, name: 'Growth', dx: 22, dy: 34 },
-  { x: 900, y: 400, name: 'Harvest', dx: -20, dy: -26, end: true },
-  { x: 1140, y: 360, name: 'Intake', dx: 24, dy: 32 },
-  { x: 1300, y: 200, name: 'Dispatch', dx: -24, dy: -28, end: true },
+const stages = [
+  { name: 'Enrolment', fields: [['PLOT_ID', 'COIMB-GROVE-42'], ['AGRONOMIST_REF', 'AG-SENTHIL-09'], ['SOIL_PH', '6.8 (OPTIMAL)'], ['GPS_LOCK', '11.0184° N']] },
+  { name: 'Sowing', fields: [['NURSERY_BATCH', 'NUR-SEED-88A'], ['GERM_RATE', '98.4% SUCCESS'], ['WATER_PH', '7.1 STABLE'], ['ORG_CERT_ID', 'USDA-ORG-TN91']] },
+  { name: 'Growth', fields: [['NDVI_INDEX', '0.82 (OPTIMAL)'], ['MOIST_STRESS', 'MINIMAL (12%)'], ['RAIN_YIELD', '14mm / WEEK'], ['SYSTEM_STATE', 'CALIBRATED']] },
+  { name: 'Harvest', fields: [['BAG_HASH', '0x3f9e…2a01'], ['LOT_WEIGHT', '2.4 METRIC TONS'], ['TEMP_LOG', '28.5°C DRY'], ['DE-HUSK_STAGE', 'COMPLETED']] },
+  { name: 'Intake', fields: [['INGEST_GATE', 'ZONE_2_BAY_C'], ['LOT_GENEALOGY', 'LOT-4492-TN'], ['MOIST_RATIO', '4.8% (PASS)'], ['QC_DECISION', 'ACCEPTED']] },
+  { name: 'Dispatch', fields: [['PALLET_REF', 'DISP-COIM-91'], ['BOX_COUNT', '144 UNITS'], ['TEMP_CONTROL', '18.2°C STABLE'], ['BLOCK_REF', 'BLOCK_892902']] },
 ];
-/* Contour lines: concentric wobbly rings around two hills */
-const ring = (cx: number, cy: number, r: number, wob: number) => {
-  const pts = Array.from({ length: 24 }, (_, i) => {
-    const a = (i / 24) * Math.PI * 2;
-    const rr = r + Math.sin(a * 3 + r) * wob + Math.cos(a * 2) * wob * .6;
-    return [cx + Math.cos(a) * rr * 1.35, cy + Math.sin(a) * rr];
-  });
-  return 'M' + pts.map(p => p.map(n => n.toFixed(1)).join(' ')).join(' L') + ' Z';
-};
-let seed = 5;
-const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-const code = Array.from({ length: 81 }, (_, i) => {
-  const r = Math.floor(i / 9), c = i % 9;
-  const finder = (r < 3 && c < 3) || (r < 3 && c > 5) || (r > 5 && c < 3);
-  return finder || rnd() > .52;
-});
+const beat = 2.4;
 ---
-<div class:list={['agt', cls]} role="img" aria-label="AgriTrail: a trail across a contour map through six checkpoints, enrolment, sowing, growth, harvest, intake and dispatch, ending at the code a buyer scans" {...rest}>
-  <svg class="agt-art" viewBox="170 90 1340 820" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-    <rect x="-3000" y="-3000" width="8000" height="7000" fill="#F3EEDF" />
-    {[60, 120, 180, 240, 300, 360].map(r => <path d={ring(560, 420, r, 14)} fill="none" stroke="#DDD3B8" stroke-width="2" />)}
-    {[50, 105, 160, 215, 270].map(r => <path d={ring(1180, 690, r, 12)} fill="none" stroke="#DDD3B8" stroke-width="2" />)}
-
-    <!-- the trail -->
-    <path d={trail} fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" />
-    <path class="agt-trail" d={trail} fill="none" stroke="#8A5A2B" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 14" />
-
-    {stops.map((s, i) => (
-      <g transform={`translate(${s.x} ${s.y})`}>
-        <circle r="17" fill="#3F6B35" stroke="#F3EEDF" stroke-width="5" />
-        <text y="6" text-anchor="middle" class="agt-n">{i + 1}</text>
-        <text x={s.dx} y={s.dy} text-anchor={s.end ? 'end' : 'start'} class="agt-stop">{s.name}</text>
-      </g>
-    ))}
-
-    <!-- start: the plantation -->
-    <g transform="translate(210 860)" class="agt-palms">
-      {[[0, 0], [40, 18], [-36, 22]].map(([x, y]) => (
-        <g transform={`translate(${x} ${y})`}>
-          <path d="M0 0 C 2 -30, -2 -50, 4 -70" fill="none" stroke="#6B5A3A" stroke-width="5" stroke-linecap="round" />
-          {[-60, -20, 20, 60, 100].map(a => <path d="M4 -70 q 20 -8 38 6" transform={`rotate(${a} 4 -70)`} fill="none" stroke="#3F6B35" stroke-width="6" stroke-linecap="round" />)}
-        </g>
+<div class:list={['atx', cls]} role="img" aria-label="AgriTrail: Lot 4492 traced through six stages, enrolment, sowing, growth, harvest, intake and dispatch, each with its verified data" style={`--n:${stages.length};--beat:${beat}s`} {...rest}>
+  <div class="atx-in" aria-hidden="true">
+    <div class="atx-head"><b>Agri<span>Trail</span></b><small>LOT #4492-TN · soil to shelf</small></div>
+    <ol class="atx-rail">
+      {stages.map((s, i) => <li style={`--i:${i}`}><em>{String(i + 1).padStart(2, '0')}</em>{s.name}</li>)}
+    </ol>
+    <div class="atx-deck">
+      {stages.map((s, i) => (
+        <article class="atx-card" style={`--i:${i}`}>
+          <header><span>DIAG_NODE</span><span>STAGE {String(i + 1).padStart(2, '0')}</span></header>
+          <h4>{s.name}</h4>
+          <dl>{s.fields.map(([k, v]) => <div><dt>[{k}]</dt><dd>{v}</dd></div>)}</dl>
+          <footer><span>VERIFIED_GENEALOGY</span><b>ACTIVE</b></footer>
+        </article>
       ))}
-    </g>
-
-    <!-- end: the pack and its code -->
-    <g transform="translate(1330 120)">
-      <rect width="150" height="150" rx="14" fill="#fff" stroke="#D8CFB4" stroke-width="2" />
-      {code.map((on, i) => on && <rect x={15 + (i % 9) * 13.3} y={15 + Math.floor(i / 9) * 13.3} width="12.3" height="12.3" fill="#1D2A1A" />)}
-      <text x="75" y="186" text-anchor="middle" class="agt-lot">LOT 4492 · SCAN TO TRACE</text>
-    </g>
-
-    <text x="300" y="200" class="agt-cap">FROM SOIL TO SHELF</text>
-  </svg>
+    </div>
+  </div>
 </div>
 
 <style>
-  .agt { container-type: size; overflow: hidden; background: #F3EEDF; }
-  .agt-art { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .agt-n { font: 800 16px var(--font-sans); fill: #fff; }
-  .agt-stop { font: 700 24px var(--font-sans); fill: #2A2416; }
-  .agt-lot { font: 700 14px var(--font-sans); letter-spacing: .08em; fill: #6B5A3A; }
-  .agt-cap { font: 700 22px var(--font-sans); letter-spacing: .14em; fill: #8A5A2B; }
+  .atx { --u: min(1cqw, 1.7cqh); --g: #3F6B35; --b: #B5531F; container-type: size; overflow: hidden; background: #F4F0E4; }
+  .atx-in { position: absolute; inset: 0; display: grid; grid-template-rows: auto auto 1fr; gap: calc(var(--u) * 2.4); padding: calc(var(--u) * 4.5) calc(var(--u) * 5); font-size: calc(var(--u) * 1.5); color: #1c1a12; }
+  .atx-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .atx-head b { font-family: Georgia, 'Times New Roman', serif; font-size: 2em; font-weight: 700; color: var(--b); letter-spacing: -.01em; }
+  .atx-head b span { font-style: italic; color: #1c1a12; margin-left: .15em; }
+  .atx-head small { font: 600 .9em ui-monospace, Consolas, monospace; letter-spacing: .06em; color: #6b5a3a; }
+  .atx-rail { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: calc(var(--u) * .6); }
+  .atx-rail li { display: grid; gap: .25em; padding-top: .7em; border-top: .25em solid #ddd4bd; font-size: .9em; font-weight: 700; color: #8a7b5c;
+    animation: atx-rail calc(var(--beat) * var(--n)) step-end infinite; animation-delay: calc(var(--beat) * var(--i)); }
+  .atx-rail em { font: 700 .85em ui-monospace, Consolas, monospace; font-style: normal; }
+  @keyframes atx-rail { 0% { border-color: var(--g); color: #1c1a12; } 16.66% { border-color: #ddd4bd; color: #8a7b5c; } }
+  .atx-deck { position: relative; }
+  .atx-card { position: absolute; inset: 0; display: grid; grid-template-rows: auto auto 1fr auto; gap: .8em; padding: 1.3em 1.5em; border-radius: 1em; background: #1d2a1a; color: #e9eadf; box-shadow: 0 1.2em 2.4em -1.2em rgba(40, 30, 10, .45); opacity: 0;
+    animation: atx-card calc(var(--beat) * var(--n)) ease-in-out infinite; animation-delay: calc(var(--beat) * var(--i)); }
+  @keyframes atx-card { 0% { opacity: 0; transform: translateY(.6em); } 2.5%, 15% { opacity: 1; transform: none; } 17.5%, 100% { opacity: 0; transform: translateY(-.4em); } }
+  .atx-card header, .atx-card footer { display: flex; justify-content: space-between; font: 600 .8em ui-monospace, Consolas, monospace; letter-spacing: .12em; color: rgba(233, 234, 223, .55); }
+  .atx-card h4 { margin: 0; font-family: Georgia, 'Times New Roman', serif; font-size: 2.2em; font-weight: 700; letter-spacing: -.01em; color: #fff; }
+  .atx-card dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .7em 1.2em; align-content: start; }
+  .atx-card dt { font: 600 .78em ui-monospace, Consolas, monospace; letter-spacing: .06em; color: #9fbf8a; }
+  .atx-card dd { margin: .15em 0 0; font: 700 1.05em ui-monospace, Consolas, monospace; color: #fff; }
+  .atx-card footer b { color: #7ee2a8; }
+  /* Squarer frames: a card of set shape, larger type, centred */
+  @container (aspect-ratio < 1.35) and (min-width: 561px) {
+    .atx-in { grid-template-rows: auto auto auto; align-content: center; font-size: calc(var(--u) * 1.95); padding: calc(var(--u) * 6); gap: calc(var(--u) * 3); }
+    .atx-deck { aspect-ratio: 4 / 3; }
+    .atx-card { align-content: space-between; }
+  }
+  @container (max-width: 560px) {
+    .atx-in { font-size: calc(var(--u) * 2.1); }
+    .atx-rail li { font-size: 0; } .atx-rail em { font-size: calc(var(--u) * 1.8); }
+    .atx-card dl { grid-template-columns: 1fr; }
+    .atx-card dl div:nth-child(n + 3) { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .atx-rail li, .atx-card { animation: none; }
+    .atx-card:first-child { opacity: 1; }
+    .atx-rail li:first-child { border-color: var(--g); color: #1c1a12; }
+  }
 </style>

@@ -42,7 +42,9 @@ const big = models[2]; // the 3 kWh: on wheels, with proportions that fill the f
     background-image: linear-gradient(rgba(17, 152, 132, .07) 1px, transparent 1px), linear-gradient(90deg, rgba(17, 152, 132, .07) 1px, transparent 1px);
     background-size: calc(var(--u) * 4) calc(var(--u) * 4); }
   :global([data-theme="dark"]) .rps { background-color: #121918; background-image: linear-gradient(rgba(25, 179, 156, .08) 1px, transparent 1px), linear-gradient(90deg, rgba(25, 179, 156, .08) 1px, transparent 1px); }
-  .rps-in { position: absolute; inset: 0; display: grid; grid-template-columns: 1.25fr 1fr; align-items: center; gap: calc(var(--u) * 4); padding: calc(var(--u) * 5) calc(var(--u) * 5) calc(var(--u) * 5) calc(var(--u) * 4); }
+  .rps-in { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: calc(var(--u) * 4); padding: calc(var(--u) * 5) calc(var(--u) * 5) calc(var(--u) * 5) calc(var(--u) * 4); }
+  .rps-hero { min-width: 0; display: grid; place-items: center; }
+  .rps-copy { min-width: 0; }
   .rps-hero :global(.rfu3) { width: 100%; height: auto; filter: drop-shadow(0 calc(var(--u) * 2) calc(var(--u) * 2) rgba(15, 60, 55, .18)); }
   .rps-copy { display: grid; gap: calc(var(--u) * 1.6); }
   .rps-kicker { font-size: calc(var(--u) * 1.7); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #119884; }

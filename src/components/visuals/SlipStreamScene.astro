@@ -1,94 +1,63 @@
 ---
-/* RF SlipStream: the face of a CCS2 charging connector, drawn precisely, with
-   its cable running out of frame and energy moving along it; beside it the
-   session reading as a driver's app would show it, and the protocols the API
-   speaks. Vector, so sharp at any size. Readings are sample values. */
+/* RF SlipStream is an SDK, so it is shown the way its own developer portal
+   shows it: the portals above, and a terminal where a roaming charging session
+   is started with one API call and the live response comes back. Lines appear
+   one after another, then the session reads active. Sample keys and IDs. */
 interface Props { class?: string; [key: string]: unknown }
 const { class: cls, ...rest } = Astro.props;
-/* Type 2 pin layout on the upper face: two signal pins, then the power pins round protective earth */
-const pins = [
-  { x: -46, y: -78, r: 13 }, { x: 46, y: -78, r: 13 },
-  { x: -96, y: -14, r: 20 }, { x: 0, y: -14, r: 24 }, { x: 96, y: -14, r: 20 },
-  { x: -50, y: 62, r: 20 }, { x: 50, y: 62, r: 20 },
+const lines = [
+  { t: '# Start a roaming-enabled charging session', c: 'cm' },
+  { t: 'curl -X POST https://api.rfconnector.io/v1/sessions/start \\', c: 'cmd' },
+  { t: '  -H "Authorization: Bearer rfc_your_api_key" \\', c: 'str' },
+  { t: `  -d '{"driverId":"drv_abc","portId":"port_gh_001","roaming":true}'`, c: 'str' },
+  { t: '', c: '' },
+  { t: '# Response: the charge record streams immediately', c: 'cm' },
+  { t: '{ "sessionId": "ses_01J8…", "status": "active",', c: 'json' },
+  { t: '  "energyKwh": 18.4, "powerKw": 48, "cdrStream": "wss://…" }', c: 'json' },
 ];
 ---
-<div class:list={['sls', cls]} role="img" aria-label="RF SlipStream: a CCS2 charging connector with energy flowing along its cable, a live session at 18.4 kWh, and the OCPP, OCPI and eMIP protocols the API speaks" {...rest}>
-  <svg class="sls-art" viewBox="300 160 1140 680" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-    <defs>
-      <radialGradient id="sls-bg" cx="38%" cy="48%" r="75%">
-        <stop offset="0" stop-color="#2B2670" />
-        <stop offset=".55" stop-color="#17143F" />
-        <stop offset="1" stop-color="#0D0B24" />
-      </radialGradient>
-      <linearGradient id="sls-head" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#3A3F4A" />
-        <stop offset="1" stop-color="#1E2128" />
-      </linearGradient>
-      <linearGradient id="sls-cable" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#2A2E37" />
-        <stop offset="1" stop-color="#14161B" />
-      </linearGradient>
-    </defs>
-    <rect x="-3000" y="-3000" width="8000" height="7000" fill="#0D0B24" /><rect x="-400" y="-300" width="2400" height="1600" fill="url(#sls-bg)" />
-    <!-- faint guide circles behind the connector -->
-    {[260, 360, 460].map(r => <circle cx="560" cy="470" r={r} fill="none" stroke="rgba(255,255,255,.05)" />)}
-
-    <!-- The cable, leaving the frame bottom left, with energy moving along it -->
-    <path d="M520 700 C 500 820, 360 900, 120 940 S -120 1000, -200 1040 L -1600 1700" fill="none" stroke="url(#sls-cable)" stroke-width="86" stroke-linecap="round" />
-
-    <!-- The connector head -->
-    <g transform="translate(560 470)">
-      <path d="M-210 -150 Q -210 -250 -110 -250 H 110 Q 210 -250 210 -150 V 230 Q 210 300 140 300 H -140 Q -210 300 -210 230 Z" fill="url(#sls-head)" />
-      <path d="M-210 -150 Q -210 -250 -110 -250 H 110 Q 210 -250 210 -150" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="3" />
-      <!-- Upper face: Type 2 -->
-      <path d="M-150 -118 Q -120 -150 -60 -150 H 60 Q 120 -150 150 -118 A 158 158 0 1 1 -150 -118 Z" fill="#0E1015" stroke="#4A4F5C" stroke-width="3" transform="translate(0 -10) scale(.92)" />
-      {pins.map(p => (
-        <g transform={`translate(${p.x} ${p.y - 10})`}>
-          <circle r={p.r + 7} fill="#1B1E25" />
-          <circle r={p.r} fill="#05060A" stroke="#5B6170" stroke-width="2" />
-          <circle r={p.r * .35} fill="#C9A45C" />
-        </g>
-      ))}
-      <!-- Lower face: the two DC pins -->
-      <rect x="-150" y="150" width="300" height="118" rx="59" fill="#0E1015" stroke="#4A4F5C" stroke-width="3" />
-      {[-72, 72].map(x => (
-        <g transform={`translate(${x} 209)`}>
-          <circle r="44" fill="#1B1E25" />
-          <circle r="36" fill="#05060A" stroke="#5B6170" stroke-width="2" />
-          <circle r="13" fill="#C9A45C" />
-        </g>
-      ))}
-      <!-- the RF badge on the grip -->
-      <rect x="-24" y="-232" width="48" height="28" rx="5" fill="#E81A1A" />
-      <text x="0" y="-212" text-anchor="middle" class="sls-rf">RF</text>
-    </g>
-
-    <!-- The session, as the driver sees it -->
-    <g transform="translate(900 360)">
-      <text class="sls-cap" y="0">CHARGING SESSION · BAY 2</text>
-      <text class="sls-big" y="150">18.4<tspan class="sls-unit" dx="14">kWh</tspan></text>
-      <rect y="186" width="440" height="8" rx="4" fill="rgba(255,255,255,.12)" />
-      <rect y="186" width="290" height="8" rx="4" fill="#7C83FF" />
-      <text class="sls-meta" y="240">48 kW · 22 min · roaming</text>
-      <g transform="translate(0 300)">
-        {['OCPP 2.0.1', 'OCPI 2.2', 'eMIP'].map((t, i) => (
-          <g transform={`translate(${i * 150} 0)`}>
-            <rect width={136} height="46" rx="23" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2" />
-            <text x="68" y="30" text-anchor="middle" class="sls-proto">{t}</text>
-          </g>
-        ))}
-      </g>
-    </g>
-  </svg>
+<div class:list={['ssk', cls]} role="img" aria-label="RF SlipStream developer view: a roaming charging session started with one API call, and the live response showing the session active at 18.4 kWh" {...rest}>
+  <div class="ssk-in" aria-hidden="true">
+    <div class="ssk-tabs"><span>Client</span><span>Vendor</span><span class="is-on">Developer</span></div>
+    <div class="ssk-win">
+      <div class="ssk-bar"><i></i><i></i><i></i><span>start_session.sh</span><b class="ssk-live">active</b></div>
+      <pre class="ssk-code">{lines.map((l, i) => <span class:list={['ssk-line', l.c]} style={`--i:${i}`}>{l.t || ' '}</span>)}</pre>
+    </div>
+    <div class="ssk-meta"><span>OCPP 1.6J · 2.0.1</span><span>OCPI 2.2</span><span>eMIP</span><span>32+ endpoints</span></div>
+  </div>
 </div>
 
 <style>
-  .sls { container-type: size; overflow: hidden; background: #0D0B24; }
-  .sls-art { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .sls-rf { font: 900 18px Arial, sans-serif; fill: #fff; }
-  .sls-cap { font: 700 22px var(--font-sans); letter-spacing: .14em; fill: rgba(255, 255, 255, .55); }
-  .sls-big { font: 800 150px var(--font-display); font-stretch: var(--display-stretch); letter-spacing: -6px; fill: #fff; }
-  .sls-unit { font-size: 48px; font-weight: 600; letter-spacing: 0; fill: rgba(255, 255, 255, .6); }
-  .sls-meta { font: 500 24px var(--font-sans); fill: rgba(255, 255, 255, .7); }
-  .sls-proto { font: 700 19px var(--font-sans); fill: #fff; }
+  .ssk { --u: min(1cqw, 1.7cqh); --a: #6366F1; container-type: size; overflow: hidden; background: radial-gradient(120% 90% at 50% 0%, #2a2770, #15133a 60%, #0e0c26); }
+  .ssk-in { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: calc(var(--u) * 2.4); padding: calc(var(--u) * 5); }
+  .ssk-tabs { display: flex; gap: calc(var(--u) * .6); padding: calc(var(--u) * .5); border-radius: 2em; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .1); }
+  .ssk-tabs span { padding: .45em 1.1em; border-radius: 2em; font-size: calc(var(--u) * 1.5); font-weight: 650; color: rgba(255, 255, 255, .6); }
+  .ssk-tabs .is-on { background: var(--a); color: #fff; }
+  .ssk-win { width: 100%; max-width: calc(var(--u) * 86); border-radius: calc(var(--u) * 1.6); background: #0b0d17; border: 1px solid rgba(124, 131, 255, .35); box-shadow: 0 calc(var(--u) * 3) calc(var(--u) * 6) calc(var(--u) * -2) rgba(0, 0, 0, .6), 0 0 calc(var(--u) * 6) rgba(99, 102, 241, .18); overflow: hidden; }
+  .ssk-bar { display: flex; align-items: center; gap: calc(var(--u) * .7); padding: calc(var(--u) * 1.3) calc(var(--u) * 1.8); border-bottom: 1px solid rgba(255, 255, 255, .08); }
+  .ssk-bar i { width: calc(var(--u) * 1.1); height: calc(var(--u) * 1.1); border-radius: 50%; background: #3a3f52; }
+  .ssk-bar i:nth-child(1) { background: #e5484d; } .ssk-bar i:nth-child(2) { background: #e0a73d; } .ssk-bar i:nth-child(3) { background: #3dbc6e; }
+  .ssk-bar span { margin-left: calc(var(--u) * 1); font: 500 calc(var(--u) * 1.4) ui-monospace, Consolas, monospace; color: rgba(255, 255, 255, .5); }
+  .ssk-live { margin-left: auto; padding: .2em .8em; border-radius: 2em; font: 700 calc(var(--u) * 1.25) var(--font-sans); letter-spacing: .06em; text-transform: uppercase; background: rgba(61, 188, 110, .15); color: #4ade80; opacity: 0; animation: ssk-live 10s ease-in-out infinite; }
+  @keyframes ssk-live { 0%, 62% { opacity: 0; } 66%, 94% { opacity: 1; } 100% { opacity: 0; } }
+  .ssk-code { margin: 0; padding: calc(var(--u) * 2) calc(var(--u) * 2.2); display: grid; gap: .35em; font: 500 calc(var(--u) * 1.55) ui-monospace, 'SFMono-Regular', Consolas, monospace; white-space: pre; overflow: hidden; color: #e5e7eb; }
+  .ssk-line { opacity: 0; clip-path: inset(0 100% 0 0); animation: ssk-type 10s steps(32, end) infinite; animation-delay: calc(var(--i) * .7s); }
+  @keyframes ssk-type { 0% { opacity: 1; clip-path: inset(0 100% 0 0); } 7% { opacity: 1; clip-path: inset(0 0 0 0); } 90% { opacity: 1; clip-path: inset(0 0 0 0); } 96%, 100% { opacity: 0; clip-path: inset(0 0 0 0); } }
+  .ssk-line.cm { color: #7c8597; }
+  .ssk-line.cmd { color: #a5b4fc; }
+  .ssk-line.str { color: #fcd34d; }
+  .ssk-line.json { color: #86efac; }
+  .ssk-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--u) * .8); }
+  .ssk-meta span { padding: .35em .9em; border-radius: 2em; border: 1px solid rgba(255, 255, 255, .16); font-size: calc(var(--u) * 1.35); font-weight: 650; color: rgba(255, 255, 255, .75); }
+  @container (aspect-ratio < 1.35) and (min-width: 561px) {
+    .ssk-code { font-size: calc(var(--u) * 1.95); }
+    .ssk-tabs span, .ssk-meta span { font-size: calc(var(--u) * 1.8); }
+    .ssk-bar span { font-size: calc(var(--u) * 1.7); }
+  }
+  @container (max-width: 560px) {
+    .ssk-code { font-size: calc(var(--u) * 1.9); }
+    .ssk-line:nth-child(3), .ssk-line:nth-child(4), .ssk-line:nth-child(5), .ssk-line:nth-child(6) { display: none; }
+    .ssk-meta span:last-child { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ssk-line, .ssk-live { animation: none; opacity: 1; clip-path: none; } }
 </style>

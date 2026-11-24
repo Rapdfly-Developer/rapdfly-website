@@ -1,62 +1,84 @@
 ---
-/* EduSphere 360, set as a grading poster: the IB 1 to 7 scale in large type,
-   a student moving from a current 5 to a predicted 6, and the colours of the
-   six IB subject groups underneath, the way EduSphere marks every subject.
-   Vector type and shapes, sharp at any size. Sample data. */
+/* EduSphere 360, shown with two of its own screens (from the EduSphere site):
+   an MYP unit assessment, where criteria A to D add up to a grade on the IB
+   boundaries, and the AI marking card, where a mark is drafted, reviewed by
+   the teacher and only then published to the family. Bars fill and the three
+   checks appear in turn. Sample student work. */
 interface Props { class?: string; [key: string]: unknown }
 const { class: cls, ...rest } = Astro.props;
-const groups = [
-  { name: 'Literature', c: '#E4572E' },
-  { name: 'Languages', c: '#F3A712' },
-  { name: 'Societies', c: '#A8C686' },
-  { name: 'Sciences', c: '#29B6A8' },
-  { name: 'Mathematics', c: '#4F86F7' },
-  { name: 'Arts', c: '#B07CE8' },
+const criteria = [
+  { k: 'A', name: 'Knowing and understanding', v: 6 },
+  { k: 'B', name: 'Inquiring and designing', v: 5 },
+  { k: 'C', name: 'Processing and evaluating', v: 7 },
+  { k: 'D', name: 'Reflecting on impacts', v: 6 },
 ];
-const X0 = 330, STEP = 160; // grade numerals across the safe centre
+const total = criteria.reduce((n, c) => n + c.v, 0);
+const checks = ['Marks drafted by AI', 'Reviewed by Ms Joshi', 'Published to the family'];
 ---
-<div class:list={['eds', cls]} role="img" aria-label="EduSphere 360: the IB 1 to 7 grade scale, with a Chemistry HL student moving from a current grade of 5 to a predicted 6, and the six IB subject groups" {...rest}>
-  <svg class="eds-art" viewBox="290 205 1130 560" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-    <rect x="-3000" y="-3000" width="8000" height="7000" fill="#0F2148" />
-    <!-- ruled lines, like an exercise book -->
-    {Array.from({ length: 14 }, (_, i) => <line x1="0" x2="1600" y1={110 + i * 64} y2={110 + i * 64} stroke="rgba(255,255,255,.045)" />)}
-    <line x1="250" x2="250" y1="0" y2="1000" stroke="rgba(232,87,46,.35)" stroke-width="2" />
+<div class:list={['esx', cls]} role="img" aria-label={`EduSphere 360 screens: an MYP 4 Sciences assessment totalling ${total} of 32 for grade 6, and an AI-marked Physics answer, reviewed by the teacher before it is published to the family`} {...rest}>
+  <div class="esx-in" aria-hidden="true">
+    <section class="esx-card esx-myp">
+      <header><small>MYP 4 · Sciences</small><b>Energy transfer: unit assessment</b></header>
+      <ul>
+        {criteria.map((c, i) => (
+          <li style={`--v:${c.v / 8};--i:${i}`}>
+            <span class="esx-k">{c.k}</span>
+            <span class="esx-name">{c.name}</span>
+            <span class="esx-v">{c.v}/8</span>
+            <span class="esx-track"><i></i></span>
+          </li>
+        ))}
+      </ul>
+      <footer><span>{total} / 32 · boundary 24 to 27</span><b>6</b></footer>
+    </section>
 
-    <text x={X0} y="250" class="eds-cap">CHEMISTRY HL · DP 1 · SAMPLE STUDENT</text>
-
-    <!-- The grade scale -->
-    {Array.from({ length: 7 }, (_, i) => {
-      const g = i + 1, x = X0 + i * STEP;
-      return <text x={x} y="520" class:list={['eds-num', { 'is-cur': g === 5, 'is-pred': g === 6 }]}>{g}</text>;
-    })}
-    <!-- current 5 circled in pencil, predicted 6 underlined -->
-    <ellipse cx={X0 + 4 * STEP + 46} cy="455" rx="86" ry="106" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3" transform={`rotate(-8 ${X0 + 4 * STEP + 46} 455)`} />
-    <path d={`M${X0 + 5 * STEP - 6} 560 q 60 14 120 -4`} fill="none" stroke="#F3A712" stroke-width="10" stroke-linecap="round" />
-    <path class="eds-arrow" d={`M${X0 + 4 * STEP + 70} 330 C ${X0 + 4 * STEP + 120} 270, ${X0 + 5 * STEP + 20} 270, ${X0 + 5 * STEP + 50} 330`} fill="none" stroke="#F3A712" stroke-width="4" stroke-linecap="round" />
-    <path d={`M${X0 + 5 * STEP + 34} 318 l 18 14 l 6 -22`} fill="none" stroke="#F3A712" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
-    <text x={X0 + 4 * STEP + 46} y="610" text-anchor="middle" class="eds-tag">current</text>
-    <text x={X0 + 5 * STEP + 56} y="610" text-anchor="middle" class="eds-tag is-pred">predicted</text>
-
-    <!-- The six IB subject groups -->
-    <g transform={`translate(${X0} 700)`}>
-      {groups.map((g, i) => (
-        <g transform={`translate(${i * 162} 0)`}>
-          <rect width="148" height="10" rx="5" fill={g.c} />
-          <text y="40" class="eds-group">{g.name}</text>
-        </g>
-      ))}
-    </g>
-  </svg>
+    <section class="esx-card esx-ai">
+      <header><small>Physics HL · Paper 2 · Q1(b)</small><span class="esx-sample">Sample</span></header>
+      <p class="esx-eq">F = Δp / Δt = (0.16 × 12) / 0.030 = 64</p>
+      <div class="esx-mark"><small>Suggested mark</small><b>1 / 2</b></div>
+      <p class="esx-why">Method correct. The answer has no unit (N), so the answer mark is withheld.</p>
+      <ol class="esx-checks">
+        {checks.map((t, i) => <li style={`--i:${i}`}><i class="ph ph-check"></i>{t}</li>)}
+      </ol>
+    </section>
+  </div>
 </div>
 
 <style>
-  .eds { container-type: size; overflow: hidden; background: #0F2148; }
-  .eds-art { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .eds-cap { font: 700 22px var(--font-sans); letter-spacing: .14em; fill: rgba(255, 255, 255, .6); }
-  .eds-num { font: 800 196px var(--font-display); font-stretch: var(--display-stretch); fill: rgba(255, 255, 255, .14); }
-  .eds-num.is-cur { fill: rgba(255, 255, 255, .9); }
-  .eds-num.is-pred { fill: #fff; }
-  .eds-tag { font: 600 22px var(--font-sans); fill: rgba(255, 255, 255, .6); }
-  .eds-tag.is-pred { fill: #F3A712; }
-  .eds-group { font: 650 18px var(--font-sans); fill: rgba(255, 255, 255, .7); }
+  .esx { --u: min(1cqw, 1.7cqh); --a: #2563EB; container-type: size; overflow: hidden; background: linear-gradient(160deg, #eef3fd, #e3ebfb); }
+  .esx-in { position: absolute; inset: 0; display: grid; grid-template-columns: 1.05fr 1fr; align-items: center; gap: calc(var(--u) * 2.4); padding: calc(var(--u) * 5); font-size: calc(var(--u) * 1.5); color: #12203d; }
+  .esx-card { display: grid; gap: 1em; padding: 1.4em; border-radius: 1.2em; background: #fff; border: 1px solid #dbe3f3; box-shadow: 0 1.2em 2.4em -1.2em rgba(30, 60, 120, .3); }
+  .esx-card header { display: flex; justify-content: space-between; align-items: flex-start; gap: .6em; }
+  .esx-card header small { display: block; font-size: .85em; font-weight: 650; color: #5c6b8a; }
+  .esx-card header b { display: block; margin-top: .2em; font-size: 1.05em; }
+  .esx-myp header { display: grid; gap: 0; }
+  .esx-myp ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .8em; }
+  .esx-myp li { display: grid; grid-template-columns: 1.8em 1fr auto; grid-template-areas: 'k n v' 'k t t'; align-items: center; column-gap: .7em; row-gap: .35em; }
+  .esx-k { grid-area: k; display: grid; place-items: center; width: 1.8em; height: 1.8em; border-radius: .5em; background: #e8efff; color: var(--a); font-weight: 800; }
+  .esx-name { grid-area: n; font-size: .9em; color: #3c4a68; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .esx-v { grid-area: v; font-weight: 750; font-variant-numeric: tabular-nums; }
+  .esx-track { grid-area: t; height: .5em; border-radius: 1em; background: #edf1f8; overflow: hidden; }
+  .esx-track i { display: block; height: 100%; width: calc(var(--v) * 100%); border-radius: inherit; background: var(--a); transform-origin: 0 50%; animation: esx-fill 9s var(--ease-out) infinite; animation-delay: calc(var(--i) * .25s); }
+  @keyframes esx-fill { 0% { transform: scaleX(0); } 12%, 92% { transform: scaleX(1); } 100% { transform: scaleX(1); opacity: .4; } }
+  .esx-myp footer { display: flex; justify-content: space-between; align-items: center; padding-top: .9em; border-top: 1px solid #e6ebf5; color: #5c6b8a; font-size: .9em; }
+  .esx-myp footer b { display: grid; place-items: center; width: 2em; height: 2em; border-radius: .6em; background: var(--a); color: #fff; font-size: 1.5em; }
+
+  .esx-sample { padding: .2em .7em; border-radius: 2em; background: #fff4e0; color: #b26a00; font-size: .8em; font-weight: 700; }
+  .esx-eq { margin: 0; padding: .7em .9em; border-radius: .7em; background: #f5f7fb; font: 600 1em ui-monospace, Consolas, monospace; color: #12203d; }
+  .esx-mark { display: flex; justify-content: space-between; align-items: baseline; }
+  .esx-mark small { color: #5c6b8a; font-weight: 650; }
+  .esx-mark b { font-size: 2em; letter-spacing: -.02em; color: var(--a); }
+  .esx-why { margin: 0; font-size: .92em; line-height: 1.45; color: #3c4a68; }
+  .esx-checks { list-style: none; margin: 0; padding: .9em 0 0; border-top: 1px solid #e6ebf5; display: grid; gap: .5em; }
+  .esx-checks li { display: flex; align-items: center; gap: .6em; font-weight: 650; opacity: .25; animation: esx-check 9s ease-in-out infinite; animation-delay: calc(1.6s + var(--i) * 1.2s); }
+  .esx-checks i { display: grid; place-items: center; width: 1.5em; height: 1.5em; border-radius: 50%; background: #e8efff; color: var(--a); font-size: .9em; }
+  @keyframes esx-check { 0% { opacity: .25; } 6%, 70% { opacity: 1; } 78%, 100% { opacity: .25; } }
+  .esx-checks li:last-child i { background: #dcfce7; color: #15803d; }
+
+  @container (aspect-ratio < 1.35) {
+    .esx-in { grid-template-columns: 1fr; padding: calc(var(--u) * 6); gap: calc(var(--u) * 2.4); font-size: calc(var(--u) * 1.75); align-content: center; }
+    .esx-why, .esx-eq { display: none; }
+  }
+  @container (max-width: 560px) { .esx-myp { display: none; } .esx-in { font-size: calc(var(--u) * 2.4); } }
+  @media (prefers-reduced-motion: reduce) { .esx-track i, .esx-checks li { animation: none; opacity: 1; } }
 </style>
