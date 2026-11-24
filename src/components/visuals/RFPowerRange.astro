@@ -45,7 +45,8 @@ const big = models[2]; // the 3 kWh: on wheels, with proportions that fill the f
   .rps-in { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: calc(var(--u) * 4); padding: calc(var(--u) * 5) calc(var(--u) * 5) calc(var(--u) * 5) calc(var(--u) * 4); }
   .rps-hero { min-width: 0; display: grid; place-items: center; }
   .rps-copy { min-width: 0; }
-  .rps-hero :global(.rfu3) { width: 100%; height: auto; filter: drop-shadow(0 calc(var(--u) * 2) calc(var(--u) * 2) rgba(15, 60, 55, .18)); }
+  /* Never taller than the frame allows: the drawing scales down inside its box */
+  .rps-hero :global(.rfu3) { width: 100%; height: auto; max-height: 62cqh; filter: drop-shadow(0 calc(var(--u) * 2) calc(var(--u) * 2) rgba(15, 60, 55, .18)); }
   .rps-copy { display: grid; gap: calc(var(--u) * 1.6); }
   .rps-kicker { font-size: calc(var(--u) * 1.7); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #119884; }
   .rps-big { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 800; font-size: calc(var(--u) * 9.5); letter-spacing: -.045em; line-height: .9; color: #13161b; }
@@ -62,7 +63,8 @@ const big = models[2]; // the 3 kWh: on wheels, with proportions that fill the f
   /* Squarer frames (the product card): unit on top, words and strip below */
   @container (aspect-ratio < 1.35) and (min-width: 521px) {
     .rps-in { grid-template-columns: 1fr; align-content: center; gap: calc(var(--u) * 5); padding: calc(var(--u) * 7); }
-    .rps-hero { width: 88%; justify-self: center; }
+    .rps-hero { width: 80%; justify-self: center; }
+    .rps-hero :global(.rfu3) { max-height: 40cqh; }
     .rps-big { font-size: calc(var(--u) * 11); }
     .rps-note { font-size: calc(var(--u) * 2); max-width: none; }
     .rps-kicker { font-size: calc(var(--u) * 1.8); }
@@ -72,6 +74,7 @@ const big = models[2]; // the 3 kWh: on wheels, with proportions that fill the f
   @container (max-width: 520px) {
     .rps-in { grid-template-columns: 1fr; padding: calc(var(--u) * 7); gap: calc(var(--u) * 3); align-content: center; }
     .rps-hero { width: 82%; justify-self: center; }
+    .rps-hero :global(.rfu3) { max-height: 52cqh; }
     .rps-row, .rps-scale, .rps-note { display: none; }
     .rps-big { font-size: calc(var(--u) * 13); }
   }

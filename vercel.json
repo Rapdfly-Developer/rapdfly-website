@@ -4,6 +4,7 @@
   "installCommand": "npm install",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "trailingSlash": false,
   "redirects": [
     {
       "source": "/careers.html",
@@ -23,6 +24,26 @@
     {
       "source": "/demo/cow-neck-band",
       "destination": "/demo/rf-cattle-neck-band",
+      "permanent": true
+    },
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/projects.html",
+      "destination": "/#products",
+      "permanent": true
+    },
+    {
+      "source": "/services.html",
+      "destination": "/#services",
+      "permanent": true
+    },
+    {
+      "source": "/collaborate.html",
+      "destination": "/#contact",
       "permanent": true
     }
   ]

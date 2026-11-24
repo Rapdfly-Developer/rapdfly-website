@@ -4,6 +4,8 @@ import sitemap from '@astrojs/sitemap';
 // Static site. The contact mail function stays in /api (Vercel serverless).
 export default defineConfig({
   site: 'https://www.rapdfly.com',
+  // One address per page: /about, never /about/, to match every link on the site
+  trailingSlash: 'never',
   integrations: [sitemap()],
   server: { port: 4321 },
   devToolbar: { enabled: false },

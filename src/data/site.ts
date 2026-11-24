@@ -5,7 +5,7 @@ export const site = {
   url: 'https://www.rapdfly.com',
   title: 'Rapdfly | ERP, AI, IoT and Cloud Company in Bangalore, India',
   description:
-    'ISO-certified technology company in Bangalore. ERP, SAP, Odoo, Salesforce, AI, IoT and cloud for enterprises in India, Germany and the US, plus products like RF Power.',
+    'ISO-certified technology company in Bangalore. ERP, SAP, Odoo, Salesforce, AI, IoT and cloud for enterprises in India, Germany and the US, plus RF Power.',
   founded: 2018,
 };
 

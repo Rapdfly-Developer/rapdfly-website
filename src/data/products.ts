@@ -1,10 +1,5 @@
 import type { ImageMetadata } from 'astro';
 import type { Visual } from '../components/ProductMedia.astro';
-import rfp1 from '../assets/products/rf-power-1kwh.png';
-import rfp2 from '../assets/products/rf-power-2kwh.png';
-import rfp3 from '../assets/products/rf-power-3kwh.png';
-import rfp4 from '../assets/products/rf-power-4kwh.png';
-import rfp5 from '../assets/products/rf-power-5kwh.png';
 
 export interface Fact { value?: string; count?: number; unit?: string; label: string }
 
@@ -55,7 +50,7 @@ export interface Product {
   uses?: { icon: string; label: string }[];
   features?: string[];
   /** A range of models: shown on the product card and chosen on the demo page. */
-  models?: { name: string; image: ImageMetadata; capacity: string; rated: string; weight: string; size: string; wheels?: boolean }[];
+  models?: { name: string; capacity: string; rated: string; weight: string; size: string; wheels?: boolean }[];
   links: { label: string; href: string; external?: boolean }[];
   demo: DemoPlan;
 }
@@ -82,11 +77,11 @@ export const products: Product[] = [
     ],
     specs: ['220V AC, 50/60Hz', 'LiFePO4 battery', 'Battery management system', 'Rolling wheels on 3 to 5 kWh', 'Industrial grade'],
     models: [
-      { name: 'RF 1kWh', image: rfp1, capacity: '1004.8Wh', rated: '500W', weight: '9kg', size: '258 × 212 × 208 mm' },
-      { name: 'RF 2kWh', image: rfp2, capacity: '2016Wh', rated: '1000W', weight: '17kg', size: '258 × 260 × 268 mm' },
-      { name: 'RF 3kWh', image: rfp3, capacity: '3024Wh', rated: '1500W', weight: '26kg', size: '458 × 260 × 268 mm', wheels: true },
-      { name: 'RF 4kWh', image: rfp4, capacity: '4032Wh', rated: '2000W', weight: '35kg', size: '558 × 260 × 268 mm', wheels: true },
-      { name: 'RF 5kWh', image: rfp5, capacity: '5040Wh', rated: '2500W', weight: '45kg', size: '658 × 260 × 268 mm', wheels: true },
+      { name: 'RF 1kWh', capacity: '1004.8Wh', rated: '500W', weight: '9kg', size: '258 × 212 × 208 mm' },
+      { name: 'RF 2kWh', capacity: '2016Wh', rated: '1000W', weight: '17kg', size: '258 × 260 × 268 mm' },
+      { name: 'RF 3kWh', capacity: '3024Wh', rated: '1500W', weight: '26kg', size: '458 × 260 × 268 mm', wheels: true },
+      { name: 'RF 4kWh', capacity: '4032Wh', rated: '2000W', weight: '35kg', size: '558 × 260 × 268 mm', wheels: true },
+      { name: 'RF 5kWh', capacity: '5040Wh', rated: '2500W', weight: '45kg', size: '658 × 260 × 268 mm', wheels: true },
     ],
     uses: [
       { icon: 'van', label: 'Food trucks' },
@@ -385,7 +380,7 @@ export const products: Product[] = [
       'Traceability dashboard for certification',
       'Earns verified carbon credits',
     ],
-    links: [{ label: 'How it works', href: '/projects.html' }],
+    links: [],
     demo: {
       headline: 'Watch husk become board.',
       lead: 'A 45 minute tour of the process, the sensors and the boards that come out, at the plant or over video.',

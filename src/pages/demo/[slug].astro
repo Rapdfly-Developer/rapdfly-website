@@ -20,8 +20,10 @@ const plan = p.demo;
 const others = products.filter(o => o.slug !== p.slug);
 const timing = ['This week', 'Next week', 'Later this month', 'Flexible'];
 const passQs = plan.questions.filter((q: any) => q.pass);
+/* Search results show about 160 characters: cut at a word, never mid-word */
+const clip = (t: string, n = 158) => (t.length <= n ? t : t.slice(0, t.lastIndexOf(' ', n - 1)).replace(/[,.;:]$/, '') + '…');
 ---
-<Base title={`${p.name}: ${p.short.replace(/\.$/, '')} | Rapdfly`} description={`${(p.description ?? p.short).split('. ')[0]}. Book a ${plan.length} demo: ${plan.lead}`.slice(0, 300)} schema={[...(p.id !== 'Early access' ? [productNode(p)] : []), breadcrumbs([{ name: 'Products', path: '/#products' }, { name: p.name, path: `/demo/${p.slug}` }])]}>
+<Base title={`${p.name} | ${p.type} by Rapdfly`} description={clip(`${p.description ?? p.short} Book a ${plan.length} demo.`)} schema={[...(p.id !== 'Early access' ? [productNode(p)] : []), breadcrumbs([{ name: 'Products', path: '/#products' }, { name: p.name, path: `/demo/${p.slug}` }])]}>
   <div class="dm" style={`--acc:${p.accent}`} data-demo-page={p.id}>
     <section class="dm-hero" id="top" data-stop>
       <div class="wrap dm-hero-grid">
