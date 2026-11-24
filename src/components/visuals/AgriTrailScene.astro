@@ -27,7 +27,8 @@ const beat = 2.4;
           <header><span>DIAG_NODE</span><span>STAGE {String(i + 1).padStart(2, '0')}</span></header>
           <h4>{s.name}</h4>
           <dl>{s.fields.map(([k, v]) => <div><dt>[{k}]</dt><dd>{v}</dd></div>)}</dl>
-          <footer><span>VERIFIED_GENEALOGY</span><b>ACTIVE</b></footer>
+          <div class="atx-prog" style={`--p:${(i + 1) / stages.length}`}><span><i></i></span><small>Stage {i + 1} of {stages.length}</small></div>
+          <footer><span>VERIFIED_GENEALOGY</span><b><i class="ph ph-seal-check"></i>ACTIVE</b></footer>
         </article>
       ))}
     </div>
@@ -36,7 +37,7 @@ const beat = 2.4;
 
 <style>
   .atx { --u: min(1cqw, 1.7cqh); --g: #3F6B35; --b: #B5531F; container-type: size; overflow: hidden; background: #F4F0E4; }
-  .atx-in { position: absolute; inset: 0; display: grid; grid-template-rows: auto auto 1fr; gap: calc(var(--u) * 2.4); padding: calc(var(--u) * 4.5) calc(var(--u) * 5); font-size: calc(var(--u) * 1.5); color: #1c1a12; }
+  .atx-in { position: absolute; inset: 0; display: grid; grid-template-rows: auto auto auto; align-content: center; gap: calc(var(--u) * 2.6); padding: calc(var(--u) * 4.5) calc(var(--u) * 5); font-size: calc(var(--u) * 1.5); color: #1c1a12; }
   .atx-head { display: flex; justify-content: space-between; align-items: baseline; }
   .atx-head b { font-family: Georgia, 'Times New Roman', serif; font-size: 2em; font-weight: 700; color: var(--b); letter-spacing: -.01em; }
   .atx-head b span { font-style: italic; color: #1c1a12; margin-left: .15em; }
@@ -46,21 +47,25 @@ const beat = 2.4;
     animation: atx-rail calc(var(--beat) * var(--n)) step-end infinite; animation-delay: calc(var(--beat) * var(--i)); }
   .atx-rail em { font: 700 .85em ui-monospace, Consolas, monospace; font-style: normal; }
   @keyframes atx-rail { 0% { border-color: var(--g); color: #1c1a12; } 16.66% { border-color: #ddd4bd; color: #8a7b5c; } }
-  .atx-deck { position: relative; }
-  .atx-card { position: absolute; inset: 0; display: grid; grid-template-rows: auto auto 1fr auto; gap: .8em; padding: 1.3em 1.5em; border-radius: 1em; background: #1d2a1a; color: #e9eadf; box-shadow: 0 1.2em 2.4em -1.2em rgba(40, 30, 10, .45); opacity: 0;
+  /* All six cards share one cell, so the deck is exactly as tall as a card */
+  .atx-deck { display: grid; }
+  .atx-card { grid-area: 1 / 1; display: grid; gap: 1.1em; padding: 1.5em 1.7em 1.3em; border-radius: 1em; background: #1d2a1a; color: #e9eadf; box-shadow: 0 1.2em 2.4em -1.2em rgba(40, 30, 10, .45); opacity: 0;
     animation: atx-card calc(var(--beat) * var(--n)) ease-in-out infinite; animation-delay: calc(var(--beat) * var(--i)); }
   @keyframes atx-card { 0% { opacity: 0; transform: translateY(.6em); } 2.5%, 15% { opacity: 1; transform: none; } 17.5%, 100% { opacity: 0; transform: translateY(-.4em); } }
   .atx-card header, .atx-card footer { display: flex; justify-content: space-between; font: 600 .8em ui-monospace, Consolas, monospace; letter-spacing: .12em; color: rgba(233, 234, 223, .55); }
-  .atx-card h4 { margin: 0; font-family: Georgia, 'Times New Roman', serif; font-size: 2.2em; font-weight: 700; letter-spacing: -.01em; color: #fff; }
-  .atx-card dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .7em 1.2em; align-content: start; }
-  .atx-card dt { font: 600 .78em ui-monospace, Consolas, monospace; letter-spacing: .06em; color: #9fbf8a; }
-  .atx-card dd { margin: .15em 0 0; font: 700 1.05em ui-monospace, Consolas, monospace; color: #fff; }
-  .atx-card footer b { color: #7ee2a8; }
-  /* Squarer frames: a card of set shape, larger type, centred */
+  .atx-card h4 { margin: 0; font-family: Georgia, 'Times New Roman', serif; font-size: 2.5em; font-weight: 700; letter-spacing: -.01em; color: #fff; }
+  .atx-card dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1em 1.4em; }
+  .atx-card dl div { padding: .7em .8em; border-radius: .6em; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .07); }
+  .atx-card dt { font: 600 .82em ui-monospace, Consolas, monospace; letter-spacing: .06em; color: #9fbf8a; }
+  .atx-card dd { margin: .3em 0 0; font: 700 1.2em ui-monospace, Consolas, monospace; color: #fff; }
+  .atx-card footer b { display: inline-flex; align-items: center; gap: .4em; color: #7ee2a8; }
+  .atx-prog { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 1em; }
+  .atx-prog span { height: .4em; border-radius: 1em; background: rgba(255, 255, 255, .1); overflow: hidden; }
+  .atx-prog i { display: block; height: 100%; width: calc(var(--p) * 100%); border-radius: inherit; background: #7ee2a8; }
+  .atx-prog small { font: 600 .8em ui-monospace, Consolas, monospace; color: rgba(233, 234, 223, .7); }
+  /* Squarer frames: larger type */
   @container (aspect-ratio < 1.35) and (min-width: 561px) {
-    .atx-in { grid-template-rows: auto auto auto; align-content: center; font-size: calc(var(--u) * 1.95); padding: calc(var(--u) * 6); gap: calc(var(--u) * 3); }
-    .atx-deck { aspect-ratio: 4 / 3; }
-    .atx-card { align-content: space-between; }
+    .atx-in { font-size: calc(var(--u) * 1.95); padding: calc(var(--u) * 6); gap: calc(var(--u) * 3); }
   }
   @container (max-width: 560px) {
     .atx-in { font-size: calc(var(--u) * 2.1); }

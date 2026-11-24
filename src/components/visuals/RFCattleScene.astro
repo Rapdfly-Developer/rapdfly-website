@@ -1,14 +1,75 @@
 ---
-/* RF Cattle: the cow wearing the band, and how a fever reaches the vet. */
-import FlowScene from './FlowScene.astro';
-import photo from '../../assets/products/cow-band-field.png';
+/* RF Cattle: the cow wearing the band beside the alert as it happens, a
+   timestamped timeline from the band's reading to the vet's SMS, under a
+   minute end to end. The line fills as the alert moves along and the current
+   step is highlighted. Sample readings and times. */
+import { getImage } from 'astro:assets';
+import field from '../../assets/products/cow-band-field.png';
 interface Props { class?: string; [key: string]: unknown }
 const { class: cls, ...rest } = Astro.props;
+const photo = await getImage({ src: field, width: 1000, format: 'webp', quality: 80 });
 const steps = [
-  { icon: 'thermometer-hot', title: 'The band reads 39.9 °C', detail: 'Temperature and activity, every few minutes', log: 'COW-142 temp 39.9 °C · above safe limit' },
-  { icon: 'broadcast', title: 'Sent over LoRa', detail: 'Several km, no SIM or Wi-Fi', log: 'Gateway received COW-142 · 2.4 km away' },
-  { icon: 'warning-circle', title: 'Dashboard flags Cow 142', detail: 'Colour-coded, on its map', log: 'Dashboard: fever alert, Cow 142, north pasture' },
-  { icon: 'chat-circle-text', title: 'The vet gets an SMS', detail: 'Under a minute from reading', log: 'SMS sent to the nearest vet · 47 s' },
+  { t: '08:42:03', icon: 'thermometer-hot', title: 'Band reads 39.9 °C', detail: 'Above the safe limit for Cow 142' },
+  { t: '08:42:05', icon: 'broadcast', title: 'Sent over LoRa', detail: 'Received by the farm gateway, 2.4 km away' },
+  { t: '08:42:21', icon: 'warning-circle', title: 'Dashboard flags Cow 142', detail: 'Red on the herd map, north pasture' },
+  { t: '08:42:50', icon: 'chat-circle-text', title: 'Vet gets an SMS', detail: '47 seconds after the reading' },
 ];
+const beat = 2.4;
 ---
-<FlowScene class={cls} {...rest} steps={steps} accent="#3D7A2E" tint="#F1F5EA" kicker="How a fever is caught" photo={photo} photoPos="38% 50%" label="RF Cattle: the band reads a fever of 39.9 °C, sends it over LoRa, the dashboard flags the cow, and the vet gets an SMS within a minute" />
+<div class:list={['rct', cls]} role="img" aria-label="RF Cattle: a cow wearing the band, and the fever alert timeline: the band reads 39.9 °C, the reading is sent over LoRa, the dashboard flags Cow 142, and the vet gets an SMS 47 seconds after the reading" style={`--n:${steps.length};--beat:${beat}s`} {...rest}>
+  <img class="rct-photo" src={photo.src} width={photo.attributes.width} height={photo.attributes.height} alt="" loading="lazy" decoding="async" />
+  <div class="rct-panel" aria-hidden="true">
+    <div class="rct-head">
+      <span class="rct-kicker">Fever alert · Cow 142</span>
+      <span class="rct-total">Reading to vet in <b>47 s</b></span>
+    </div>
+    <ol class="rct-steps">
+      <li class="rct-rail"><i></i></li>
+      {steps.map((s, i) => (
+        <li class="rct-step" style={`--i:${i}`}>
+          <time>{s.t}</time>
+          <span class="rct-node"><i class={`ph ph-${s.icon}`}></i></span>
+          <span class="rct-text"><b>{s.title}</b><small>{s.detail}</small></span>
+        </li>
+      ))}
+    </ol>
+  </div>
+</div>
+
+<style>
+  .rct { --u: min(1cqw, 1.7cqh); --a: #3D7A2E; container-type: size; overflow: hidden; background: #F1F5EA; display: grid; grid-template-columns: 44% 56%; }
+  .rct img.rct-photo { position: static; inset: auto; transform: none; max-width: none; width: 100%; height: 100%; object-fit: cover; object-position: 38% 50%; }
+  .rct-panel { display: grid; align-content: center; gap: calc(var(--u) * 3); padding: calc(var(--u) * 4.5) calc(var(--u) * 4.5) calc(var(--u) * 4.5) calc(var(--u) * 4); font-size: calc(var(--u) * 1.6); color: #13161b; }
+  .rct-head { display: grid; gap: .3em; }
+  .rct-kicker { font-size: .95em; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; color: var(--a); }
+  .rct-total { font-size: 1.05em; color: #4b5563; }
+  .rct-total b { color: #13161b; }
+
+  /* The timeline: time, node on the line, what happened */
+  .rct-steps { position: relative; list-style: none; margin: 0; padding: 0; display: grid; gap: calc(var(--u) * .8); }
+  .rct-rail { position: absolute; left: calc(5.6em + var(--u) * 4.15 - 1px); top: calc(var(--u) * 3); bottom: calc(var(--u) * 3); width: 2px; background: color-mix(in oklab, var(--a) 18%, transparent); }
+  .rct-rail i { position: absolute; inset: 0; background: var(--a); transform-origin: 50% 0; animation: rct-fill calc(var(--beat) * var(--n)) linear infinite; }
+  @keyframes rct-fill { 0% { transform: scaleY(0); } 75%, 96% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+  .rct-step { position: relative; display: grid; grid-template-columns: 5.6em calc(var(--u) * 5.5) minmax(0, 1fr); align-items: center; gap: calc(var(--u) * 1.4); padding: calc(var(--u) * 1) calc(var(--u) * 1.2) calc(var(--u) * 1) 0; border-radius: calc(var(--u) * 1.4);
+    animation: rct-row calc(var(--beat) * var(--n)) ease-in-out infinite; animation-delay: calc(var(--beat) * var(--i)); }
+  @keyframes rct-row { 0%, 25%, 100% { background: transparent; } 3%, 22% { background: rgba(255, 255, 255, .85); box-shadow: 0 .6em 1.4em -.8em rgba(40, 70, 30, .35); } }
+  .rct-step time { justify-self: end; font: 600 .9em ui-monospace, Consolas, monospace; color: #6b7a63; font-variant-numeric: tabular-nums; }
+  .rct-node { position: relative; z-index: 1; display: grid; place-items: center; width: calc(var(--u) * 5.5); height: calc(var(--u) * 5.5); border-radius: 50%; background: #fff; border: 2px solid color-mix(in oklab, var(--a) 30%, #fff); color: var(--a); font-size: calc(var(--u) * 2.4);
+    animation: rct-node calc(var(--beat) * var(--n)) ease-in-out infinite; animation-delay: calc(var(--beat) * var(--i)); }
+  @keyframes rct-node { 0%, 25%, 100% { background: #fff; color: var(--a); } 3%, 22% { background: var(--a); color: #fff; border-color: var(--a); } }
+  .rct-text { display: grid; gap: .2em; min-width: 0; }
+  .rct-text b { font-size: 1.15em; line-height: 1.2; }
+  .rct-text small { font-size: .9em; color: #5b6562; line-height: 1.35; }
+
+  @container (aspect-ratio < 1.35) {
+    .rct { grid-template-columns: 1fr; grid-template-rows: 42% 58%; }
+    .rct-panel { font-size: calc(var(--u) * 1.9); padding: calc(var(--u) * 4) calc(var(--u) * 5); gap: calc(var(--u) * 2.2); }
+  }
+  @container (max-width: 560px) {
+    .rct-panel { font-size: calc(var(--u) * 2.4); }
+    .rct-text small, .rct-step time { display: none; }
+    .rct-step { grid-template-columns: calc(var(--u) * 6) minmax(0, 1fr); }
+    .rct-rail { left: calc(var(--u) * 2.75 - 1px); }
+  }
+  @media (prefers-reduced-motion: reduce) { .rct-rail i, .rct-step, .rct-node { animation: none; } }
+</style>
