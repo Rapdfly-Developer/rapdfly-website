@@ -1,88 +1,94 @@
 ---
-/* RF SlipStream, shown by what it does: a charge point on the left, the one
-   API in the middle speaking OCPP, OCPI and eMIP, and a driver's app on the
-   right with a live charging session. Sample data only. */
+/* RF SlipStream: the face of a CCS2 charging connector, drawn precisely, with
+   its cable running out of frame and energy moving along it; beside it the
+   session reading as a driver's app would show it, and the protocols the API
+   speaks. Vector, so sharp at any size. Readings are sample values. */
 interface Props { class?: string; [key: string]: unknown }
 const { class: cls, ...rest } = Astro.props;
+/* Type 2 pin layout on the upper face: two signal pins, then the power pins round protective earth */
+const pins = [
+  { x: -46, y: -78, r: 13 }, { x: 46, y: -78, r: 13 },
+  { x: -96, y: -14, r: 20 }, { x: 0, y: -14, r: 24 }, { x: 96, y: -14, r: 20 },
+  { x: -50, y: 62, r: 20 }, { x: 50, y: 62, r: 20 },
+];
 ---
-<div class:list={['sls', cls]} role="img" aria-label="RF SlipStream: a charge point connects over OCPP to one API, which also handles OCPI and eMIP roaming, and a driver's app shows the live charging session" {...rest}>
-  <div class="sls-in" aria-hidden="true">
-    <div class="sls-charger">
-      <span class="sls-ico"><i class="ph ph-charging-station"></i></span>
-      <b>Charge point</b>
-      <small>Bay 2 · CCS2</small>
-      <span class="sls-chip"><i></i>Charging</span>
-      <dl><div><dt>Power</dt><dd>48 kW</dd></div><div><dt>Protocol</dt><dd>OCPP 2.0.1</dd></div></dl>
-    </div>
+<div class:list={['sls', cls]} role="img" aria-label="RF SlipStream: a CCS2 charging connector with energy flowing along its cable, a live session at 18.4 kWh, and the OCPP, OCPI and eMIP protocols the API speaks" {...rest}>
+  <svg class="sls-art" viewBox="300 160 1140 680" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+    <defs>
+      <radialGradient id="sls-bg" cx="38%" cy="48%" r="75%">
+        <stop offset="0" stop-color="#2B2670" />
+        <stop offset=".55" stop-color="#17143F" />
+        <stop offset="1" stop-color="#0D0B24" />
+      </radialGradient>
+      <linearGradient id="sls-head" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#3A3F4A" />
+        <stop offset="1" stop-color="#1E2128" />
+      </linearGradient>
+      <linearGradient id="sls-cable" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#2A2E37" />
+        <stop offset="1" stop-color="#14161B" />
+      </linearGradient>
+    </defs>
+    <rect x="-3000" y="-3000" width="8000" height="7000" fill="#0D0B24" /><rect x="-400" y="-300" width="2400" height="1600" fill="url(#sls-bg)" />
+    <!-- faint guide circles behind the connector -->
+    {[260, 360, 460].map(r => <circle cx="560" cy="470" r={r} fill="none" stroke="rgba(255,255,255,.05)" />)}
 
-    <span class="sls-link"><span></span></span>
+    <!-- The cable, leaving the frame bottom left, with energy moving along it -->
+    <path d="M520 700 C 500 820, 360 900, 120 940 S -120 1000, -200 1040 L -1600 1700" fill="none" stroke="url(#sls-cable)" stroke-width="86" stroke-linecap="round" />
 
-    <div class="sls-hub">
-      <span class="sls-logo">RF</span>
-      <b>RF SlipStream</b>
-      <small>One API</small>
-      <ul>{['OCPP', 'OCPI', 'eMIP'].map(p => <li>{p}</li>)}</ul>
-    </div>
+    <!-- The connector head -->
+    <g transform="translate(560 470)">
+      <path d="M-210 -150 Q -210 -250 -110 -250 H 110 Q 210 -250 210 -150 V 230 Q 210 300 140 300 H -140 Q -210 300 -210 230 Z" fill="url(#sls-head)" />
+      <path d="M-210 -150 Q -210 -250 -110 -250 H 110 Q 210 -250 210 -150" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="3" />
+      <!-- Upper face: Type 2 -->
+      <path d="M-150 -118 Q -120 -150 -60 -150 H 60 Q 120 -150 150 -118 A 158 158 0 1 1 -150 -118 Z" fill="#0E1015" stroke="#4A4F5C" stroke-width="3" transform="translate(0 -10) scale(.92)" />
+      {pins.map(p => (
+        <g transform={`translate(${p.x} ${p.y - 10})`}>
+          <circle r={p.r + 7} fill="#1B1E25" />
+          <circle r={p.r} fill="#05060A" stroke="#5B6170" stroke-width="2" />
+          <circle r={p.r * .35} fill="#C9A45C" />
+        </g>
+      ))}
+      <!-- Lower face: the two DC pins -->
+      <rect x="-150" y="150" width="300" height="118" rx="59" fill="#0E1015" stroke="#4A4F5C" stroke-width="3" />
+      {[-72, 72].map(x => (
+        <g transform={`translate(${x} 209)`}>
+          <circle r="44" fill="#1B1E25" />
+          <circle r="36" fill="#05060A" stroke="#5B6170" stroke-width="2" />
+          <circle r="13" fill="#C9A45C" />
+        </g>
+      ))}
+      <!-- the RF badge on the grip -->
+      <rect x="-24" y="-232" width="48" height="28" rx="5" fill="#E81A1A" />
+      <text x="0" y="-212" text-anchor="middle" class="sls-rf">RF</text>
+    </g>
 
-    <span class="sls-link"><span></span></span>
-
-    <div class="sls-phone">
-      <div class="sls-notch"></div>
-      <small class="sls-app">Your charging app</small>
-      <span class="sls-chip"><i></i>Session live</span>
-      <b class="sls-kwh">18.4<em>kWh</em></b>
-      <span class="sls-prog"><i></i></span>
-      <div class="sls-rows">
-        <div><span>Time</span><b>22 min</b></div>
-        <div><span>Network</span><b>Roaming partner</b></div>
-        <div><span>Wallet</span><b>Updated live</b></div>
-      </div>
-      <span class="sls-stop">Stop charging</span>
-    </div>
-  </div>
+    <!-- The session, as the driver sees it -->
+    <g transform="translate(900 360)">
+      <text class="sls-cap" y="0">CHARGING SESSION · BAY 2</text>
+      <text class="sls-big" y="150">18.4<tspan class="sls-unit" dx="14">kWh</tspan></text>
+      <rect y="186" width="440" height="8" rx="4" fill="rgba(255,255,255,.12)" />
+      <rect y="186" width="290" height="8" rx="4" fill="#7C83FF" />
+      <text class="sls-meta" y="240">48 kW · 22 min · roaming</text>
+      <g transform="translate(0 300)">
+        {['OCPP 2.0.1', 'OCPI 2.2', 'eMIP'].map((t, i) => (
+          <g transform={`translate(${i * 150} 0)`}>
+            <rect width={136} height="46" rx="23" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2" />
+            <text x="68" y="30" text-anchor="middle" class="sls-proto">{t}</text>
+          </g>
+        ))}
+      </g>
+    </g>
+  </svg>
 </div>
 
 <style>
-  .sls { --u: min(1cqw, 1.75cqh); --a: #4F46E5; --ok: #16a34a; container-type: size; overflow: hidden; display: grid; place-items: center;
-    background: radial-gradient(110% 90% at 50% 45%, color-mix(in oklab, var(--a) 9%, var(--bg-sunk)), var(--bg-sunk) 70%); }
-  .sls-in { display: grid; grid-template-columns: 1fr .45fr 1fr .45fr .95fr; align-items: center; width: calc(var(--u) * 92); font-size: calc(var(--u) * 1.75); color: var(--text); }
-
-  .sls-charger, .sls-hub { display: grid; gap: .35em; justify-items: start; padding: 1em; border-radius: 1em; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 1em 2em -1em rgba(19, 22, 26, .3); }
-  .sls-ico { display: grid; place-items: center; width: 2.4em; height: 2.4em; border-radius: .7em; background: color-mix(in oklab, var(--ok) 12%, var(--surface)); color: var(--ok); font-size: 1.2em; margin-bottom: .2em; }
-  .sls-charger b, .sls-hub b { font-size: 1em; }
-  .sls-charger small, .sls-hub small { font-size: .74em; color: var(--text-3); }
-  .sls-charger dl { display: grid; gap: .3em; width: 100%; margin: .4em 0 0; padding-top: .6em; border-top: 1px solid var(--line); }
-  .sls-charger dl div { display: flex; justify-content: space-between; font-size: .74em; }
-  .sls-charger dt { color: var(--text-3); } .sls-charger dd { margin: 0; font-weight: 700; }
-  .sls-chip { display: inline-flex; align-items: center; gap: .4em; padding: .2em .65em; border-radius: 2em; background: color-mix(in oklab, var(--ok) 12%, var(--surface)); color: var(--ok); font-size: .7em; font-weight: 750; }
-  .sls-chip i { width: .55em; height: .55em; border-radius: 50%; background: currentColor; animation: sls-blink 1.6s ease-in-out infinite; }
-  @keyframes sls-blink { 50% { opacity: .3; } }
-
-  .sls-hub { justify-items: center; text-align: center; border-color: color-mix(in oklab, var(--a) 40%, var(--line)); box-shadow: 0 0 0 .35em color-mix(in oklab, var(--a) 8%, transparent), 0 1em 2em -1em rgba(19, 22, 26, .3); }
-  .sls-logo { display: grid; place-items: center; width: 2.4em; height: 2.4em; border-radius: .7em; background: var(--r-500); color: #fff; font-weight: 800; font-size: .95em; margin-bottom: .2em; }
-  .sls-hub ul { list-style: none; margin: .4em 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: .3em; }
-  .sls-hub li { padding: .2em .55em; border-radius: .4em; background: color-mix(in oklab, var(--a) 10%, var(--surface)); color: var(--a); font-size: .68em; font-weight: 750; }
-
-  /* Moving dashes between the parts */
-  .sls-link { height: 2px; margin: 0 .4em; background: repeating-linear-gradient(90deg, color-mix(in oklab, var(--a) 55%, transparent) 0 .5em, transparent .5em 1em); background-size: 1em 2px; animation: sls-flow 1s linear infinite; }
-  @keyframes sls-flow { to { background-position: 1em 0; } }
-
-  .sls-phone { position: relative; display: grid; gap: .5em; padding: 1.6em .9em 1em; border-radius: 1.6em; background: var(--surface); border: .35em solid #1d2027; box-shadow: 0 1.4em 2.6em -1.2em rgba(19, 22, 26, .45); }
-  .sls-notch { position: absolute; top: .4em; left: 50%; translate: -50% 0; width: 3.2em; height: .5em; border-radius: 1em; background: #1d2027; }
-  .sls-app { font-size: .7em; color: var(--text-3); }
-  .sls-kwh { font-size: 2.2em; font-weight: 800; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
-  .sls-kwh em { font-style: normal; font-size: .42em; font-weight: 650; color: var(--text-3); margin-left: .2em; }
-  .sls-prog { height: .45em; border-radius: .3em; background: var(--surface-2); overflow: hidden; }
-  .sls-prog i { display: block; width: 62%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--ok), color-mix(in oklab, var(--ok) 60%, #7ee2a8)); animation: sls-fill 6s ease-in-out infinite alternate; }
-  @keyframes sls-fill { from { width: 54%; } to { width: 70%; } }
-  .sls-rows { display: grid; gap: .3em; padding-top: .4em; border-top: 1px solid var(--line); }
-  .sls-rows div { display: flex; justify-content: space-between; gap: .5em; font-size: .68em; }
-  .sls-rows span { color: var(--text-3); } .sls-rows b { font-weight: 700; white-space: nowrap; }
-  .sls-stop { margin-top: .2em; padding: .45em; border-radius: .6em; background: var(--a); color: #fff; text-align: center; font-size: .72em; font-weight: 750; }
-
-  @container (max-width: 520px) {
-    .sls-in { grid-template-columns: 1fr .3fr 1fr; width: calc(var(--u) * 86); font-size: calc(var(--u) * 2.3); }
-    .sls-charger, .sls-in > .sls-link:first-of-type { display: none; }
-  }
-  @media (prefers-reduced-motion: reduce) { .sls-chip i, .sls-link, .sls-prog i { animation: none; } }
+  .sls { container-type: size; overflow: hidden; background: #0D0B24; }
+  .sls-art { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .sls-rf { font: 900 18px Arial, sans-serif; fill: #fff; }
+  .sls-cap { font: 700 22px var(--font-sans); letter-spacing: .14em; fill: rgba(255, 255, 255, .55); }
+  .sls-big { font: 800 150px var(--font-display); font-stretch: var(--display-stretch); letter-spacing: -6px; fill: #fff; }
+  .sls-unit { font-size: 48px; font-weight: 600; letter-spacing: 0; fill: rgba(255, 255, 255, .6); }
+  .sls-meta { font: 500 24px var(--font-sans); fill: rgba(255, 255, 255, .7); }
+  .sls-proto { font: 700 19px var(--font-sans); fill: #fff; }
 </style>

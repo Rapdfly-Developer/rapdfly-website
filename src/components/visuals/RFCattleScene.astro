@@ -1,74 +1,80 @@
 ---
-/* RF Cattle Smart Neck Band, as a split: on the left the cow wearing the band,
-   with a fever alert and a live reading pinned to the collar; on the right a
-   clean panel with the band itself and what it reports. Sample readings. */
-import field from '../../assets/products/cow-band-field.png';
+/* RF Cattle Smart Neck Band, drawn as what the farmer sees: a top-down map of
+   the pasture with the herd inside its geo-fence and one cow flagged with a
+   fever, beside the band itself. The map is vector, so it is sharp at any
+   size; the band is the real product shot. Readings are sample values. */
 import band from '../../assets/products/cow-band-collar.png';
 import { getImage } from 'astro:assets';
 interface Props { class?: string; [key: string]: unknown }
 const { class: cls, ...rest } = Astro.props;
-const photo = await getImage({ src: field, width: 1100, format: 'webp', quality: 80 });
-const bandImg = await getImage({ src: band, width: 640, format: 'webp', quality: 82 });
-const readings = [
-  { icon: 'thermometer-simple', label: 'Temperature', value: '38.6 °C' },
-  { icon: 'person-simple-walk', label: 'Activity', value: 'Grazing' },
-  { icon: 'map-pin', label: 'Location', value: 'North pasture' },
-  { icon: 'broadcast', label: 'Signal', value: 'LoRa, 2.4 km' },
-];
----
-<div class:list={['rfc', cls]} role="img" aria-label="A dairy cow wearing the RF Cattle Smart Neck Band, a fever alert as it reaches the farmer's phone, and the band itself with its temperature, activity, location and signal readings" {...rest}>
-  <div class="rfc-in" aria-hidden="true">
-    <div class="rfc-photo-wrap">
-      <img class="rfc-photo" src={photo.src} width={photo.attributes.width} height={photo.attributes.height} alt="" loading="lazy" decoding="async" />
-      <div class="rfc-alert">
-        <span class="rfc-alert-ico"><i class="ph ph-thermometer-hot"></i></span>
-        <div><b>Fever alert · Cow 142</b><small>39.9 °C and rising. Vet notified.</small></div>
-      </div>
-      <span class="rfc-pin"><span class="rfc-ping"></span>Live</span>
-    </div>
+const bandImg = await getImage({ src: band, width: 900, format: 'webp', quality: 85 });
 
-    <div class="rfc-panel">
-      <img class="rfc-band" src={bandImg.src} width={bandImg.attributes.width} height={bandImg.attributes.height} alt="" loading="lazy" decoding="async" />
-      <b class="rfc-name">RF Cattle Smart Neck Band</b>
-      <ul class="rfc-read">
-        {readings.map(r => <li><i class={`ph ph-${r.icon}`}></i><span>{r.label}</span><b>{r.value}</b></li>)}
-      </ul>
-    </div>
-  </div>
+/* The herd: positions inside the fence, and the angle each cow faces */
+const herd = [
+  [520, 330, 20], [600, 300, -30], [680, 360, 60], [560, 420, 10], [470, 470, -50], [640, 470, 35],
+  [740, 430, -15], [810, 330, 80], [880, 400, 20], [520, 560, 45], [610, 590, -20], [720, 540, 70],
+  [800, 600, 0], [900, 520, -40], [430, 380, 90], [960, 330, 30], [700, 250, -60],
+];
+const sick = [760, 500];
+---
+<div class:list={['rfc', cls]} role="img" aria-label="RF Cattle: a map of the pasture with the herd inside its geo-fence and one cow flagged with a fever of 39.9 °C, beside the RF Cattle Smart Neck Band" {...rest}>
+  <svg class="rfc-map" viewBox="360 180 820 590" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+    <rect x="-3000" y="-3000" width="8000" height="7000" fill="#E7EEDC" />
+    <!-- Paddocks and a track, like a satellite view simplified to flat colour -->
+    <path d="M0 120 C 260 90, 420 160, 640 120 S 1100 60, 1600 140 L1600 0 L0 0 Z" fill="#DCE6CC" />
+    <path d="M0 820 C 300 760, 520 860, 820 800 S 1300 720, 1600 790 L1600 1000 L0 1000 Z" fill="#D5E1C2" />
+    <path d="M-20 700 C 200 640, 300 520, 330 380 S 420 120, 560 -20" fill="none" stroke="#CBBF9C" stroke-width="22" stroke-linecap="round" opacity=".7" />
+    {Array.from({ length: 7 }, (_, i) => <path d={`M${1080 + i * 6} ${170 + i * 95} C ${1180 + i * 10} ${150 + i * 95}, ${1300} ${210 + i * 95}, ${1600} ${180 + i * 95}`} fill="none" stroke="#C9D8B4" stroke-width="2" />)}
+    <!-- Trees -->
+    {[[300, 200], [340, 240], [260, 260], [1120, 860], [1170, 900], [180, 880]].map(([x, y]) => <circle cx={x} cy={y} r="30" fill="#B9CDA0" />)}
+    <!-- The geo-fence -->
+    <path class="rfc-fence" d="M400 250 L 760 200 L 1010 280 L 1000 620 L 760 680 L 420 620 Z" fill="rgba(61,122,46,.07)" stroke="#3D7A2E" stroke-width="3" stroke-dasharray="14 10" stroke-linejoin="round" />
+    <text x="412" y="236" class="rfc-label">North pasture · geo-fence</text>
+    <!-- The herd, seen from above -->
+    {herd.map(([x, y, a]) => (
+      <g transform={`translate(${x} ${y}) rotate(${a})`}>
+        <ellipse rx="17" ry="10" fill="#fff" stroke="#55624a" stroke-width="2" />
+        <circle cx="19" cy="0" r="6" fill="#fff" stroke="#55624a" stroke-width="2" />
+        <circle cx="-3" cy="-1" r="3" fill="#3D7A2E" />
+      </g>
+    ))}
+    <!-- The cow with a fever -->
+    <g transform={`translate(${sick[0]} ${sick[1]})`}>
+      <circle r="36" fill="rgba(232,26,26,.12)" stroke="#E81A1A" stroke-width="2" />
+      <g transform="rotate(-25)">
+        <ellipse rx="17" ry="10" fill="#E81A1A" />
+        <circle cx="19" cy="0" r="6" fill="#E81A1A" />
+      </g>
+      <path d="M22 -20 L 70 -70 H 112" fill="none" stroke="#13161b" stroke-width="2" />
+    </g>
+    <g transform={`translate(${sick[0] + 118} ${sick[1] - 98})`}>
+      <rect width="254" height="58" rx="29" fill="#13161b" />
+      <circle cx="30" cy="29" r="8" fill="#E81A1A" />
+      <text x="50" y="26" class="rfc-chip-a">Cow 142 · 39.9 °C</text>
+      <text x="50" y="45" class="rfc-chip-b">Fever alert sent to the vet</text>
+    </g>
+    <!-- Map furniture: north arrow and scale -->
+    <g transform="translate(1110 250)" class="rfc-ink">
+      <path d="M0 -26 L 10 6 L 0 0 L -10 6 Z" fill="#13161b" />
+      <text y="28" text-anchor="middle" class="rfc-small">N</text>
+    </g>
+    <g transform="translate(430 715)" class="rfc-ink">
+      <path d="M0 0 H 160 M0 -6 V 6 M80 -4 V 4 M160 -6 V 6" stroke="#13161b" stroke-width="2" />
+      <text x="0" y="26" class="rfc-small">0</text>
+      <text x="160" y="26" text-anchor="end" class="rfc-small">200 m</text>
+    </g>
+  </svg>
+  <img class="rfc-band" src={bandImg.src} width={bandImg.attributes.width} height={bandImg.attributes.height} alt="" loading="lazy" decoding="async" />
 </div>
 
 <style>
-  .rfc { --u: min(1cqw, 1.7cqh); container-type: size; overflow: hidden; background: #fff; }
-  /* Reset the card and showcase photo rules for our own images */
-  .rfc img { position: static; inset: auto; transform: none; max-width: none; }
-  .rfc-in { position: absolute; inset: 0; display: grid; grid-template-columns: 60% 40%; font-size: calc(var(--u) * 1.6); }
-
-  .rfc-photo-wrap { position: relative; overflow: hidden; }
-  .rfc .rfc-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 52%; }
-  .rfc-alert { position: absolute; left: 5%; top: 6%; right: 8%; display: flex; align-items: center; gap: .7em; padding: .65em .8em; border-radius: 1em; background: rgba(255, 255, 255, .95); box-shadow: 0 .6em 1.6em -.6em rgba(0, 0, 0, .45); animation: rfc-in 9s ease-in-out infinite; }
-  @keyframes rfc-in { 0%, 8% { opacity: 0; transform: translateY(-.6em); } 14%, 88% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; } }
-  .rfc-alert-ico { flex: none; display: grid; place-items: center; width: 2.2em; height: 2.2em; border-radius: .6em; background: #E81A1A; color: #fff; font-size: 1.05em; }
-  .rfc-alert b { display: block; font-size: .95em; color: #13161b; }
-  .rfc-alert small { display: block; font-size: .78em; color: #5b6170; }
-  /* Marks the band on the cow's neck */
-  .rfc-pin { position: absolute; left: 10%; top: 76%; display: inline-flex; align-items: center; gap: .45em; padding: .35em .75em; border-radius: 2em; background: rgba(19, 22, 27, .8); color: #fff; font-size: .82em; font-weight: 700; }
-  .rfc-ping { position: relative; width: .6em; height: .6em; border-radius: 50%; background: #3fd69a; }
-  .rfc-ping::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #3fd69a; animation: rfc-ping 1.8s ease-out infinite; }
-  @keyframes rfc-ping { to { transform: scale(2.8); opacity: 0; } }
-
-  .rfc-panel { display: grid; align-content: center; gap: .9em; padding: 6% 7%; background: linear-gradient(180deg, #fafbf8, #f1f4ec); border-left: 1px solid rgba(0, 0, 0, .06); color: #13161b; }
-  .rfc .rfc-band { width: 100%; height: auto; filter: drop-shadow(0 .8em 1em rgba(0, 0, 0, .18)); }
-  .rfc-name { font-size: 1.1em; line-height: 1.2; letter-spacing: -.01em; }
-  .rfc-read { list-style: none; margin: 0; padding: 0; display: grid; gap: .45em; }
-  .rfc-read li { display: grid; grid-template-columns: 1.3em 1fr auto; align-items: center; gap: .4em; padding-bottom: .45em; border-bottom: 1px solid rgba(0, 0, 0, .07); font-size: .82em; }
-  .rfc-read li:last-child { border-bottom: 0; padding-bottom: 0; }
-  .rfc-read i { color: #3D7A2E; }
-  .rfc-read span { color: #5b6170; }
-  .rfc-read b { font-weight: 700; white-space: nowrap; }
-
-  @container (max-width: 520px) {
-    .rfc-in { grid-template-columns: 1fr; grid-template-rows: 1fr; font-size: calc(var(--u) * 2.4); }
-    .rfc-panel { display: none; }
-  }
-  @media (prefers-reduced-motion: reduce) { .rfc-alert, .rfc-ping::after { animation: none; } }
+  .rfc { container-type: size; overflow: hidden; background: #E7EEDC; }
+  .rfc-map { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .rfc-label { font: 700 22px var(--font-sans); fill: #3D7A2E; letter-spacing: .02em; }
+  .rfc-chip-a { font: 750 19px var(--font-sans); fill: #fff; }
+  .rfc-chip-b { font: 500 14px var(--font-sans); fill: rgba(255, 255, 255, .7); }
+  .rfc-small { font: 650 15px var(--font-sans); fill: #13161b; }
+  /* The band itself, blended onto the map */
+  .rfc .rfc-band { position: absolute; right: 3%; bottom: 4%; left: auto; top: auto; width: 34%; height: auto; max-width: none; transform: rotate(-6deg); mix-blend-mode: multiply; filter: drop-shadow(0 12px 18px rgba(30, 50, 20, .22)); }
+  @container (max-width: 520px) { .rfc .rfc-band { width: 46%; right: 2%; bottom: 3%; } }
 </style>

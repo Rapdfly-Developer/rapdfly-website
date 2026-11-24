@@ -291,6 +291,22 @@ p { margin: 0; text-wrap: pretty; }
 }
 .textarea { height: auto; min-height: 120px; padding: 12px 14px; resize: vertical; line-height: 1.5; }
 .select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%237D8590' stroke-width='1.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+/* Dropdowns open as a card in the site's style where supported (Chrome, Edge);
+   other browsers keep their native list. */
+@supports (appearance: base-select) {
+  .select, .select::picker(select) { appearance: base-select; }
+  .select { display: flex; align-items: center; background-image: none; padding-right: 14px; }
+  .select::picker-icon { content: ""; margin-left: auto; width: 12px; height: 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%237D8590' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat center / contain; transition: rotate var(--d-ui) var(--ease-out); }
+  .select:open::picker-icon { rotate: 180deg; }
+  .select::picker(select) { margin-top: 6px; padding: 6px; max-height: min(380px, 56vh); overflow-y: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow-2); }
+  .select option { padding: 9px 12px; border-radius: 10px; font-size: .9375rem; color: var(--text-2); cursor: pointer; }
+  .select option:hover, .select option:focus-visible { outline: none; background: var(--surface-2); color: var(--text); }
+  .select option:checked { background: var(--signal-wash); color: var(--signal-ink); font-weight: 650; }
+  .select option::checkmark { display: none; }
+  .select optgroup { padding-top: 4px; font-size: .6875rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+  .select optgroup + optgroup { margin-top: 4px; border-top: 1px solid var(--line); }
+  .select optgroup option { text-transform: none; letter-spacing: 0; font-weight: 500; }
+}
 .input::placeholder, .textarea::placeholder { color: var(--text-3); }
 .input:hover, .select:hover, .textarea:hover { border-color: var(--text-3); }
 .input:focus, .select:focus, .textarea:focus {

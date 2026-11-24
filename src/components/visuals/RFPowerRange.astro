@@ -1,103 +1,76 @@
 ---
-/* RF Power as a spec sheet: each model drawn in vector at its real size, with
-   dimension lines, taking turns on a clean blueprint grid while its name,
-   capacity, output and weight show beside it. Crisp at any size. With reduced
-   motion the 3 kWh model simply stands still. */
+/* RF Power, the whole range at once: all five units drawn in vector and to
+   scale, standing on one floor of a light blueprint grid, each labelled with
+   its capacity, rated power and weight. Still, and sharp at any size. */
 import { products } from '../../data/products';
 import RFPowerUnit from './RFPowerUnit.astro';
+import RFPowerUnit3D from './RFPowerUnit3D.astro';
 interface Props { class?: string; [key: string]: unknown }
 const { class: cls, ...rest } = Astro.props;
 const models = (products.find(p => p.id === 'RF Power')?.models ?? []).map(m => {
   const [l, , h] = m.size.replace(' mm', '').split(' × ').map(Number);
   return { ...m, l, h };
 });
-const step = 3.4; // seconds per model
-/* Drawing scale: the longest unit (658 mm) spans most of the stage */
-const PX = 1.05;
-const maxL = Math.max(...models.map(m => m.l));
+const total = models.reduce((n, m) => n + m.l, 0);
+const big = models[2]; // the 3 kWh: on wheels, with proportions that fill the frame
 ---
-<div class:list={['rps', cls]} role="img" aria-label={`RF Power portable power stations, five models from 1 to 5 kWh: ${models.map(m => `${m.name} ${m.rated} rated, ${m.weight}`).join('; ')}`} style={`--n:${models.length};--step:${step}s`} {...rest}>
+<div class:list={['rps', cls]} role="img" aria-label={`The RF Power range, drawn to scale: ${models.map(m => `${m.name.replace('RF ', '')}, ${m.rated} rated, ${m.weight}`).join('; ')}`} {...rest}>
   <div class="rps-in" aria-hidden="true">
-    <div class="rps-stage">
-      {models.map((m, i) => (
-        <figure class:list={['rps-model', { 'is-still': i === 2 }]} style={`--i:${i};--w:${(m.l / maxL) * 100}%`}>
-          <div class="rps-draw">
-            <RFPowerUnit length={m.l} height={m.h} wheels={m.wheels} sockets={m.l > 300} scale={PX} />
-            <span class="rps-dim rps-dim--w"><i></i><b>{m.l} mm</b><i></i></span>
-            <span class="rps-dim rps-dim--h"><i></i><b>{m.h} mm</b><i></i></span>
-          </div>
-        </figure>
-      ))}
+    <div class="rps-hero">
+      <RFPowerUnit3D length={big.l} height={big.h} wheels={big.wheels} />
     </div>
-
-    <div class="rps-info">
+    <div class="rps-copy">
       <span class="rps-kicker">RF Power range</span>
-      {models.map((m, i) => (
-        <dl class:list={['rps-spec', { 'is-still': i === 2 }]} style={`--i:${i}`}>
-          <dt class="rps-name">{m.name.replace('kWh', ' kWh')}</dt>
-          <div><dt>Capacity</dt><dd>{m.capacity.replace('Wh', ' Wh')}</dd></div>
-          <div><dt>Rated</dt><dd>{m.rated.replace('W', ' W')}</dd></div>
-          <div><dt>Weight</dt><dd>{m.weight.replace('kg', ' kg')}</dd></div>
-        </dl>
-      ))}
-      <span class="rps-steps">{models.map((m, i) => <i style={`--i:${i}`}>{m.name.replace('RF ', '').replace('kWh', '')}</i>)}</span>
+      <b class="rps-big">1–5<span>kWh</span></b>
+      <span class="rps-note">Five portable power stations. LiFePO4, 220V AC, from 9 kg.</span>
+      <ul class="rps-row">
+        {models.map(m => (
+          <li style={`--share:${m.l / total}`}>
+            <RFPowerUnit length={m.l} height={m.h} wheels={m.wheels} sockets={m.l > 300} />
+            <span class="rps-tag">{m.name.replace('RF ', '').replace('kWh', '')}</span>
+          </li>
+        ))}
+      </ul>
+      <span class="rps-scale">All five, drawn to scale</span>
     </div>
   </div>
 </div>
 
 <style>
-  .rps { --u: min(1cqw, 1.7cqh); --t: #119884; container-type: size; overflow: hidden;
+  .rps { --u: min(1cqw, 1.7cqh); container-type: size; overflow: hidden;
     background-color: #f5f8f7;
     background-image: linear-gradient(rgba(17, 152, 132, .07) 1px, transparent 1px), linear-gradient(90deg, rgba(17, 152, 132, .07) 1px, transparent 1px);
     background-size: calc(var(--u) * 4) calc(var(--u) * 4); }
   :global([data-theme="dark"]) .rps { background-color: #121918; background-image: linear-gradient(rgba(25, 179, 156, .08) 1px, transparent 1px), linear-gradient(90deg, rgba(25, 179, 156, .08) 1px, transparent 1px); }
-  .rps-in { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr calc(var(--u) * 27); align-items: center; gap: calc(var(--u) * 2); padding: calc(var(--u) * 5) calc(var(--u) * 5) calc(var(--u) * 5) calc(var(--u) * 6); }
+  .rps-in { position: absolute; inset: 0; display: grid; grid-template-columns: 1.25fr 1fr; align-items: center; gap: calc(var(--u) * 4); padding: calc(var(--u) * 5) calc(var(--u) * 5) calc(var(--u) * 5) calc(var(--u) * 4); }
+  .rps-hero :global(.rfu3) { width: 100%; height: auto; filter: drop-shadow(0 calc(var(--u) * 2) calc(var(--u) * 2) rgba(15, 60, 55, .18)); }
+  .rps-copy { display: grid; gap: calc(var(--u) * 1.6); }
+  .rps-kicker { font-size: calc(var(--u) * 1.7); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #119884; }
+  .rps-big { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 800; font-size: calc(var(--u) * 9.5); letter-spacing: -.045em; line-height: .9; color: #13161b; }
+  .rps-big span { font-size: .38em; letter-spacing: -.01em; margin-left: .15em; color: #119884; }
+  .rps-note { font-size: calc(var(--u) * 2); line-height: 1.45; color: #4b5563; max-width: 30ch; }
+  .rps-row { list-style: none; margin: calc(var(--u) * 1.5) 0 0; padding: 0 0 calc(var(--u) * .4); display: flex; align-items: flex-end; gap: calc(var(--u) * 1.2); border-bottom: 2px solid rgba(17, 152, 132, .35); }
+  .rps-row li { flex: var(--share) 1 0; min-width: 0; position: relative; }
+  .rps-row li :global(.rfu) { width: 100%; height: auto; }
+  .rps-tag { position: absolute; left: 0; right: 0; top: calc(100% + var(--u) * 1); text-align: center; font-size: calc(var(--u) * 1.6); font-weight: 700; color: #3b6b63; }
+  .rps-scale { margin-top: calc(var(--u) * 3); font-size: calc(var(--u) * 1.25); color: #6b7280; }
+  :global([data-theme="dark"]) .rps-big { color: #fff; }
+  :global([data-theme="dark"]) .rps-note, :global([data-theme="dark"]) .rps-scale { color: #9fb8b3; }
 
-  /* The drawing area: models stand on one floor and take turns */
-  .rps-stage { position: relative; height: 100%; }
-  .rps-model { position: absolute; left: 0; right: calc(var(--u) * 5); bottom: 24%; margin: 0; display: flex; justify-content: center; opacity: 0;
-    animation: rps-turn calc(var(--step) * var(--n)) ease-in-out infinite; animation-delay: calc(var(--step) * var(--i)); }
-  @keyframes rps-turn { 0% { opacity: 0; transform: translateY(calc(var(--u) * 1.2)); } 5%, 17% { opacity: 1; transform: none; } 21%, 100% { opacity: 0; } }
-  .rps-draw { position: relative; width: var(--w); }
-  .rps-draw :global(.rfu) { width: 100%; height: auto; }
-
-  /* Dimension lines, like a technical drawing */
-  .rps-dim { position: absolute; display: flex; align-items: center; gap: .5em; font-size: calc(var(--u) * 1.45); color: #3b6b63; white-space: nowrap; }
-  .rps-dim b { font-weight: 650; font-variant-numeric: tabular-nums; }
-  .rps-dim i { flex: 1; height: 1px; background: currentColor; position: relative; }
-  .rps-dim--w { left: 1%; right: 1%; bottom: calc(var(--u) * -4); }
-  .rps-dim--w i:first-child::before, .rps-dim--w i:last-child::after { content: ""; position: absolute; top: -4px; width: 1px; height: 9px; background: currentColor; }
-  .rps-dim--w i:first-child::before { left: 0; } .rps-dim--w i:last-child::after { right: 0; }
-  .rps-dim--h { flex-direction: column; top: 2%; bottom: 6%; right: calc(var(--u) * -4.2); gap: .4em; }
-  .rps-dim--h i { width: 1px; height: auto; flex: 1; }
-  .rps-dim--h b { writing-mode: vertical-rl; transform: rotate(180deg); }
-  :global([data-theme="dark"]) .rps-dim { color: #7fc9bd; }
-
-  /* The spec column */
-  .rps-info { position: relative; display: grid; align-content: center; gap: calc(var(--u) * 2.2); height: 100%; border-left: 1px solid rgba(17, 152, 132, .25); padding-left: calc(var(--u) * 3); }
-  .rps-kicker { font-size: calc(var(--u) * 1.35); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--t); }
-  .rps-spec { grid-area: 2 / 1; margin: 0; display: grid; gap: calc(var(--u) * 1.3); opacity: 0;
-    animation: rps-turn calc(var(--step) * var(--n)) ease-in-out infinite; animation-delay: calc(var(--step) * var(--i)); }
-  .rps-name { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 800; font-size: calc(var(--u) * 4.6); letter-spacing: -.03em; line-height: 1; color: #13161b; }
-  .rps-spec div { display: grid; gap: .1em; padding-top: calc(var(--u) * 1); border-top: 1px solid rgba(19, 22, 27, .1); }
-  .rps-spec div dt { font-size: calc(var(--u) * 1.25); font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: #6b7280; }
-  .rps-spec dd { margin: 0; font-size: calc(var(--u) * 2.1); font-weight: 700; color: #13161b; font-variant-numeric: tabular-nums; }
-  :global([data-theme="dark"]) .rps-name, :global([data-theme="dark"]) .rps-spec dd { color: #fff; }
-  :global([data-theme="dark"]) .rps-spec div { border-color: rgba(255, 255, 255, .12); }
-  .rps-steps { grid-area: 3 / 1; display: flex; gap: calc(var(--u) * .6); }
-  .rps-steps i { flex: 1; padding: .35em 0; border-radius: .5em; background: rgba(17, 152, 132, .1); text-align: center; font-style: normal; font-size: calc(var(--u) * 1.3); font-weight: 700; color: #3b6b63;
-    animation: rps-step calc(var(--step) * var(--n)) step-end infinite; animation-delay: calc(var(--step) * var(--i)); }
-  @keyframes rps-step { 0% { background: var(--t); color: #fff; } 20% { background: rgba(17, 152, 132, .1); color: #3b6b63; } }
-
-  @container (max-width: 520px) {
-    .rps-in { grid-template-columns: 1fr; grid-template-rows: 1fr auto; padding: calc(var(--u) * 6); }
-    .rps-info { border: 0; padding: 0; gap: calc(var(--u) * 2); }
-    .rps-spec div, .rps-kicker, .rps-steps { display: none; }
-    .rps-name { font-size: calc(var(--u) * 7); }
-    .rps-dim { font-size: calc(var(--u) * 2.4); }
+  /* Squarer frames (the product card): unit on top, words and strip below */
+  @container (aspect-ratio < 1.35) and (min-width: 521px) {
+    .rps-in { grid-template-columns: 1fr; align-content: center; gap: calc(var(--u) * 5); padding: calc(var(--u) * 7); }
+    .rps-hero { width: 88%; justify-self: center; }
+    .rps-big { font-size: calc(var(--u) * 11); }
+    .rps-note { font-size: calc(var(--u) * 2); max-width: none; }
+    .rps-kicker { font-size: calc(var(--u) * 1.8); }
+    .rps-tag { font-size: calc(var(--u) * 1.7); }
+    .rps-scale { font-size: calc(var(--u) * 1.6); }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .rps-model, .rps-spec, .rps-steps i { animation: none; }
-    .rps-model.is-still, .rps-spec.is-still { opacity: 1; }
+  @container (max-width: 520px) {
+    .rps-in { grid-template-columns: 1fr; padding: calc(var(--u) * 7); gap: calc(var(--u) * 3); align-content: center; }
+    .rps-hero { width: 82%; justify-self: center; }
+    .rps-row, .rps-scale, .rps-note { display: none; }
+    .rps-big { font-size: calc(var(--u) * 13); }
   }
 </style>

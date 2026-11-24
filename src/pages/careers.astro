@@ -10,7 +10,7 @@ const roleOptions = [...new Set([...roles.map(r => r.title), 'Something else'])]
 
 /* The sticker wall in the hero */
 const stickers = [
-  { cls: 'st-dark', icon: '', big: String(openRoles.length), text: hiring ? 'roles open now' : 'open roles today', foot: 'Notes always read' },
+  { cls: 'st-dark', icon: '', big: String(openRoles.length), text: hiring ? 'roles open now' : 'open roles today' },
   { cls: 'st-red', icon: 'sparkle', text: 'AI tools in every role' },
   { cls: 'st-light', icon: 'briefcase', text: 'Real client work from week one' },
   { cls: 'st-light', icon: 'chalkboard-teacher', text: 'Learn straight from the founders' },
@@ -30,11 +30,11 @@ const day = [
 
 /* How we hire: the path from a note to day one */
 const steps = [
-  { icon: 'paper-plane-tilt', title: 'Send a note', text: 'Fill in the blanks below. It takes two minutes and needs no cover letter.' },
-  { icon: 'envelope-open', title: 'We read it', text: 'Every note is read by the founders. When there is a fit, now or later, we write back.' },
-  { icon: 'chats-circle', title: 'A real conversation', text: 'A relaxed chat about what you have built and what you want to learn. No trick questions.' },
-  { icon: 'code', title: 'A small, real task', text: 'Something close to the work you would do here, so both sides can see the fit.' },
-  { icon: 'handshake', title: 'Day one', text: 'You start on a live project, with someone beside you to learn from.' },
+  { icon: 'paper-plane-tilt', who: 'You', title: 'Send a note', text: 'Fill in the blanks below. It takes two minutes and needs no cover letter.' },
+  { icon: 'envelope-open', who: 'Our founders', title: 'We read it', text: 'Every note is read by the founders. When there is a fit, now or later, we write back.' },
+  { icon: 'chats-circle', who: 'You and the team', title: 'A real conversation', text: 'A relaxed chat about what you have built and what you want to learn. No trick questions.' },
+  { icon: 'code', who: 'You, with help on hand', title: 'A small, real task', text: 'Something close to the work you would do here, so both sides can see the fit.' },
+  { icon: 'handshake', who: 'You and your mentor', title: 'Day one', text: 'You start on a live project, with someone beside you to learn from.' },
 ];
 const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', 'Repeat'];
 ---
@@ -58,7 +58,7 @@ const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', '
         {stickers.map((s, i) => (
           <div class:list={['cj-st', s.cls]} style={`--n:${i}`} data-depth={(i % 3) + 1}>
             {s.big
-              ? <><b class="cj-st-big">{s.big}</b><span class="cj-st-text">{s.text}</span><span class="cj-st-foot"><span class="cj-dot" aria-hidden="true"></span>{s.foot}</span></>
+              ? <><b class="cj-st-big">{s.big}</b><span class="cj-st-text">{s.text}</span></>
               : <><span class="cj-st-ico"><i class={`ph ph-${s.icon}`}></i></span><span class="cj-st-text">{s.text}</span></>}
           </div>
         ))}
@@ -107,13 +107,12 @@ const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', '
         <p class="t-body" data-lift style="--i:3">A short, human process. You always know where you stand and what comes next.</p>
       </div>
       <ol class="cj-path" data-path style={`--steps:${steps.length}`}>
-        <li class="cj-path-line" aria-hidden="true"><i data-path-fill></i></li>
         {steps.map((st, i) => (
           <li class="cj-step" data-step style={`--i:${i}`}>
-            <span class="cj-step-dot" aria-hidden="true"><i class={`ph ph-${st.icon}`}></i></span>
-            <span class="cj-step-n">Step {i + 1}</span>
+            <span class="cj-step-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
             <h3>{st.title}</h3>
             <p>{st.text}</p>
+            <span class="cj-step-who"><i class={`ph ph-${st.icon}`}></i>{st.who}</span>
           </li>
         ))}
       </ol>
@@ -237,12 +236,9 @@ const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', '
   .st-line .cj-st-text { font-size: .9375rem; }
   .cj-st-big { font-family: var(--font-display); font-stretch: 75%; font-weight: 800; font-size: clamp(5rem, 4rem + 4vw, 7.5rem); line-height: .8; letter-spacing: -.05em; color: transparent; -webkit-text-stroke: 2px #fff; }
   .cj-st-text { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(1.125rem, 1rem + .5vw, 1.375rem); letter-spacing: -.02em; line-height: 1.15; }
-  .cj-st-foot { display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; font-size: .8125rem; opacity: .8; }
   .cj-st-ico { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; font-size: 20px; background: color-mix(in oklab, currentColor 12%, transparent); }
   .st-light .cj-st-ico { color: var(--signal-ink); background: var(--signal-wash); }
   .st-line .cj-st-ico { display: none; }
-  .cj-dot { width: 8px; height: 8px; border-radius: 50%; background: #3FD69A; box-shadow: 0 0 0 0 rgba(63, 214, 154, .6); animation: cj-pulse 2.2s ease-out infinite; }
-  @keyframes cj-pulse { 70% { box-shadow: 0 0 0 9px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
   @media (max-width: 960px) {
     .cj-hero-grid { grid-template-columns: minmax(0, 1fr); }
     .cj-wall { height: auto; display: flex; gap: 14px; overflow-x: auto; margin-inline: calc(-1 * var(--gutter)); padding: 18px var(--gutter) 26px; scroll-snap-type: x mandatory; scrollbar-width: none; }
@@ -276,23 +272,23 @@ const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', '
   .cj-moment.is-hot .cj-moment-line, .cj-moment.is-hot p { color: rgba(255,255,255,.88); }
 
   /* ---------- How we hire ---------- */
-  .cj-path { --fill: 0; position: relative; list-style: none; margin: clamp(40px, 5vw, 64px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(var(--steps), minmax(0, 1fr)); --gap: clamp(14px, 2vw, 28px); gap: var(--gap); }
-  .cj-path-line { position: absolute; left: 32px; right: calc((100% - (var(--steps) - 1) * var(--gap)) / var(--steps) - 32px); top: 31px; height: 3px; border-radius: 3px; background: var(--line-2); }
-  .cj-path-line i { position: absolute; inset: 0; border-radius: inherit; background: var(--r-500); transform-origin: 0 50%; transform: scaleX(var(--fill)); }
-  .cj-step { position: relative; display: grid; align-content: start; gap: 10px; }
-  .cj-step-dot { position: relative; z-index: 1; display: grid; place-items: center; width: 64px; height: 64px; margin-bottom: 14px; border-radius: 50%; background: var(--surface); border: 2px solid var(--line-2); color: var(--text-3); font-size: 26px; transition: background-color 400ms ease, border-color 400ms ease, color 400ms ease, transform 500ms var(--ease-out); }
-  .cj-step.is-on .cj-step-dot { background: var(--r-500); border-color: var(--r-500); color: #fff; transform: scale(1.06); box-shadow: 0 10px 30px -10px color-mix(in oklab, var(--r-500) 70%, transparent); }
-  .cj-step-n { font-size: .75rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--text-3); transition: color 400ms ease; }
-  .cj-step.is-on .cj-step-n { color: var(--signal-ink); }
-  .cj-step h3 { font-size: clamp(1.25rem, 1.05rem + .6vw, 1.625rem); letter-spacing: -.025em; line-height: 1.1; }
+  /* Five columns, each led by a large outlined numeral that fills as you reach it */
+  .cj-path { list-style: none; margin: clamp(40px, 5vw, 64px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(var(--steps), minmax(0, 1fr)); }
+  .cj-step { position: relative; display: grid; align-content: start; gap: 12px; padding: 22px clamp(14px, 1.6vw, 24px) 6px; border-left: 1px solid var(--line); }
+  .cj-step:first-child { border-left: 0; padding-left: 0; }
+  .cj-step::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--line-2); transition: background-color 500ms ease; }
+  .cj-step.is-on::before { background: var(--r-500); }
+  .cj-step-num { font-family: var(--font-display); font-stretch: 75%; font-weight: 800; font-size: clamp(3.75rem, 2.6rem + 3.2vw, 6rem); line-height: .9; letter-spacing: -.04em; color: transparent; -webkit-text-stroke: 1.5px var(--text-3); transition: color 500ms ease, -webkit-text-stroke-color 500ms ease; }
+  .cj-step.is-on .cj-step-num { color: var(--r-500); -webkit-text-stroke-color: var(--r-500); }
+  .cj-step h3 { margin-top: 6px; font-size: clamp(1.25rem, 1.05rem + .6vw, 1.625rem); letter-spacing: -.025em; line-height: 1.1; }
   .cj-step p { font-size: .9375rem; line-height: 1.55; color: var(--text-2); max-width: 30ch; }
+  .cj-step-who { display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; font-size: .8125rem; font-weight: 650; color: var(--text-3); }
+  .cj-step-who i { font-size: 16px; color: var(--signal-ink); }
   .cj-hire-cta { margin-top: clamp(32px, 4vw, 48px); }
   @media (max-width: 900px) {
-    .cj-path { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-    .cj-path-line { left: 30px; right: auto; top: 32px; bottom: 32px; width: 3px; height: auto; }
-    .cj-path-line i { transform-origin: 50% 0; transform: scaleY(var(--fill)); }
-    .cj-step { grid-template-columns: 64px minmax(0, 1fr); column-gap: 20px; row-gap: 6px; }
-    .cj-step-dot { grid-row: span 3; margin: 0; }
+    .cj-path { grid-template-columns: minmax(0, 1fr); }
+    .cj-step { grid-template-columns: auto minmax(0, 1fr); column-gap: 20px; padding: 22px 0 24px; border-left: 0; }
+    .cj-step-num { grid-row: span 3; font-size: 3.5rem; }
   }
 
   /* ---------- Roles ---------- */
@@ -381,7 +377,7 @@ const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', '
   :global([data-theme="dark"]) .cj-band { background: var(--r-500); }
   :global([data-theme="dark"]) .cj-word::after { background: #fff; }
 
-  @media (prefers-reduced-motion: reduce) { .cj-st, .cj-dot { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .cj-st { animation: none; } }
 </style>
 
 <script>
@@ -438,7 +434,6 @@ const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', '
   /* How we hire: the line fills and each step lights up as the section scrolls past */
   const path = document.querySelector<HTMLElement>('[data-path]');
   if (path) {
-    const fill = path.querySelector<HTMLElement>('[data-path-fill]')!;
     const stepEls = [...path.querySelectorAll<HTMLElement>('[data-step]')];
     let ticking = false;
     const update = () => {

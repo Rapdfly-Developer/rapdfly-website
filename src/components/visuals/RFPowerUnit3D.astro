@@ -1,0 +1,85 @@
+---
+/* One RF Power unit in a three-quarter view, like the product sheet's render:
+   the dark lid on top, the grey front with teal bumpers and the RF badge, and
+   the teal side with its four sockets. Oblique projection in vector, so it is
+   sharp at any size. Sizes in mm from the product sheet. */
+interface Props { length: number; height: number; depth?: number; wheels?: boolean; class?: string; [key: string]: unknown }
+const { length: L, height: H, depth: D = 260, wheels = false, class: cls, ...rest } = Astro.props;
+const dx = D * .5, dy = D * .32;          // how far the depth recedes, up and to the right
+const lid = H * .16;                       // lid band on the front
+const bump = 26;                           // teal corner bumpers
+const pad = 30;
+const W = L + dx, T = H + dy;
+const s = dy / dx;                         // slope of receding edges
+/* Faces: front, top and right side, each drawn in its own flat space */
+const top = `matrix(1 0 1 ${-s} 0 ${dy})`;    // (u along length, w along depth)
+const side = `matrix(1 ${-s} 0 1 ${L} ${dy})`; // (w along depth, v down)
+const badge = Math.min(78, L * .17);
+---
+<svg class:list={['rfu3', cls]} viewBox={`${-pad} ${-pad} ${W + pad * 2} ${T + pad * 2 + 20}`} aria-hidden="true" {...rest}>
+  <defs>
+    <linearGradient id="rfu3-front" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#474B52" />
+      <stop offset="1" stop-color="#33363C" />
+    </linearGradient>
+    <linearGradient id="rfu3-side" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#14A08B" />
+      <stop offset="1" stop-color="#0E7F6F" />
+    </linearGradient>
+    <linearGradient id="rfu3-top" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#3A3E45" />
+      <stop offset="1" stop-color="#2A2D32" />
+    </linearGradient>
+  </defs>
+
+  <!-- ground shadow -->
+  <ellipse cx={L * .55 + dx * .4} cy={T + 6} rx={W * .56} ry="16" fill="rgba(15,40,36,.18)" />
+
+  <!-- right side: teal, with the socket panel -->
+  <g transform={side}>
+    <rect width={dx} height={H} fill="url(#rfu3-side)" />
+    <rect x={dx * .12} y={lid + 18} width={dx * .76} height={H - lid - 54} rx="10" fill="#0B6F61" />
+    {[0, 1].flatMap(r => [0, 1].map(c => (
+      <g transform={`translate(${dx * (c ? .63 : .37)} ${lid + 18 + (H - lid - 54) * (r ? .7 : .3)})`}>
+        <rect x="-19" y="-19" width="38" height="38" rx="5" fill="#0A5A4F" />
+        <rect x="-14" y="-14" width="28" height="28" rx="4" fill="#15181B" />
+        <rect x="-2" y="-10" width="4" height="7" fill="#050607" />
+        <rect x="-8" y="1" width="4" height="7" fill="#050607" />
+        <rect x="4" y="1" width="4" height="7" fill="#050607" />
+      </g>
+    )))}
+    <rect y={H - 20} width={dx} height="20" fill="#0C7364" />
+  </g>
+
+  <!-- front: grey panel, teal bumpers, lid band and base rail -->
+  <rect x="0" y={dy} width={L} height={H} fill="url(#rfu3-front)" />
+  <rect x="0" y={dy} width={bump} height={H} fill="#16AE97" />
+  <rect x={L - bump} y={dy} width={bump} height={H} fill="#13A08B" />
+  <rect x="0" y={dy} width={L} height={lid} fill="#26292E" />
+  <rect x="0" y={dy + H - 20} width={L} height="20" fill="#119884" />
+  <rect x={bump + 14} y={dy + lid + 14} width={L - bump * 2 - 28} height={H - lid - 48} rx="6" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="2" />
+
+  <!-- top: the lid, with its handle slot -->
+  <g transform={top}>
+    <rect width={L} height={dx} fill="url(#rfu3-top)" />
+    <rect x={L * .7} y={dx * .5} width={L * .2} height={dx * .2} rx={dx * .1} fill="#17191C" />
+    <rect width={L} height={dx} fill="none" stroke="rgba(255,255,255,.08)" stroke-width="2" />
+  </g>
+
+  <!-- RF badge -->
+  <g transform={`translate(${L / 2 - badge / 2} ${dy + lid + (H - lid - 20) / 2 - badge / 2})`}>
+    <rect width={badge} height={badge} rx="5" fill="#E81A1A" />
+    <rect x={badge * .14} y={badge * .13} width={badge * .72} height={badge * .07} fill="rgba(255,255,255,.6)" />
+    <text x={badge / 2} y={badge * .8} text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size={badge * .52} fill="#fff" letter-spacing="-1">RF</text>
+  </g>
+
+  <!-- feet and wheel -->
+  <rect x={L - 70} y={dy + H - 2} width="48" height="12" rx="6" fill="#1D2024" />
+  {wheels
+    ? <g><circle cx="46" cy={dy + H - 6} r="34" fill="#17191C" /><circle cx="46" cy={dy + H - 6} r="14" fill="#4A4F55" /></g>
+    : <rect x="22" y={dy + H - 2} width="48" height="12" rx="6" fill="#1D2024" />}
+</svg>
+
+<style>
+  .rfu3 { display: block; overflow: visible; }
+</style>

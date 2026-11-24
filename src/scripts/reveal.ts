@@ -100,9 +100,11 @@ if (finePointer && !reduce) document.querySelectorAll<HTMLElement>('[data-magnet
   el.addEventListener('pointerleave', () => { el.style.transform = ''; });
 });
 
-/* Drift: the marquee speeds up with scroll velocity and settles back */
-if (!reduce) document.querySelectorAll<HTMLElement>('.marquee-track').forEach(track => {
-  const anim = track.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-50%)' }], { duration: 42000, iterations: Infinity, direction: track.hasAttribute('data-reverse') ? 'reverse' : 'normal' });
+/* Drift: the marquee never stops. It speeds up with scroll velocity and
+   settles back; with reduced motion it keeps a slow, steady glide instead. */
+document.querySelectorAll<HTMLElement>('.marquee-track').forEach(track => {
+  const anim = track.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-50%)' }], { duration: reduce ? 90000 : 42000, iterations: Infinity, direction: track.hasAttribute('data-reverse') ? 'reverse' : 'normal' });
+  if (reduce) return;
   let rate = 1;
   const tick = () => {
     rate += (1 + clamp(Math.abs(velocity()) * 0.35, 0, 6) - rate) * 0.08;
@@ -110,6 +112,4 @@ if (!reduce) document.querySelectorAll<HTMLElement>('.marquee-track').forEach(tr
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
-  track.parentElement!.addEventListener('pointerenter', () => anim.pause());
-  track.parentElement!.addEventListener('pointerleave', () => anim.play());
 });

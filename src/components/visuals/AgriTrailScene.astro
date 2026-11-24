@@ -1,91 +1,79 @@
 ---
-/* AgriTrail, shown by what it does: one batch moving along six checkpoints
-   from the farm to dispatch, an intake quality check, and the pack a buyer
-   scans to see the journey. Sample data only. */
+/* AgriTrail, drawn as a trail across a contour map: from the plantation to the
+   shelf, with the six checkpoints a batch passes, ending at the code a buyer
+   scans. Vector, sharp at any size. Sample lot. */
 interface Props { class?: string; [key: string]: unknown }
 const { class: cls, ...rest } = Astro.props;
+const trail = 'M300 820 C 420 760, 380 640, 520 610 S 700 690, 780 590 S 760 420, 900 400 S 1080 470, 1140 360 S 1180 220, 1300 200';
 const stops = [
-  { icon: 'map-pin-line', name: 'Enrolment' },
-  { icon: 'plant', name: 'Sowing' },
-  { icon: 'tree-palm', name: 'Growth' },
-  { icon: 'basket', name: 'Harvest' },
-  { icon: 'clipboard-text', name: 'Intake' },
-  { icon: 'truck', name: 'Dispatch' },
+  { x: 300, y: 820, name: 'Enrolment', dx: 22, dy: 8 },
+  { x: 520, y: 610, name: 'Sowing', dx: -10, dy: -26, end: true },
+  { x: 780, y: 590, name: 'Growth', dx: 22, dy: 34 },
+  { x: 900, y: 400, name: 'Harvest', dx: -20, dy: -26, end: true },
+  { x: 1140, y: 360, name: 'Intake', dx: 24, dy: 32 },
+  { x: 1300, y: 200, name: 'Dispatch', dx: -24, dy: -28, end: true },
 ];
-/* A fixed pattern for the pack's scan code */
-let seed = 11;
+/* Contour lines: concentric wobbly rings around two hills */
+const ring = (cx: number, cy: number, r: number, wob: number) => {
+  const pts = Array.from({ length: 24 }, (_, i) => {
+    const a = (i / 24) * Math.PI * 2;
+    const rr = r + Math.sin(a * 3 + r) * wob + Math.cos(a * 2) * wob * .6;
+    return [cx + Math.cos(a) * rr * 1.35, cy + Math.sin(a) * rr];
+  });
+  return 'M' + pts.map(p => p.map(n => n.toFixed(1)).join(' ')).join(' L') + ' Z';
+};
+let seed = 5;
 const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-const code = Array.from({ length: 49 }, (_, i) => {
-  const r = Math.floor(i / 7), c = i % 7;
-  const corner = (r < 2 && c < 2) || (r < 2 && c > 4) || (r > 4 && c < 2);
-  return corner || rnd() > 0.5;
+const code = Array.from({ length: 81 }, (_, i) => {
+  const r = Math.floor(i / 9), c = i % 9;
+  const finder = (r < 3 && c < 3) || (r < 3 && c > 5) || (r > 5 && c < 3);
+  return finder || rnd() > .52;
 });
 ---
-<div class:list={['agt', cls]} role="img" aria-label="AgriTrail: a batch passes six checkpoints from enrolment to dispatch, passes its intake quality check, and its pack carries a code a buyer scans to see the journey" {...rest}>
-  <div class="agt-in" aria-hidden="true">
-    <div class="agt-trail">
-      <span class="agt-lot"><i class="ph ph-tag"></i>Lot 4492 · Coconut</span>
-      <ol>
-        {stops.map((s, i) => (
-          <li style={`--i:${i}`}>
-            <span class="agt-dot"><i class={`ph ph-${s.icon}`}></i></span>
-            <b>{s.name}</b>
-            <i class="ph ph-check-circle agt-ok"></i>
-          </li>
-        ))}
-      </ol>
-    </div>
+<div class:list={['agt', cls]} role="img" aria-label="AgriTrail: a trail across a contour map through six checkpoints, enrolment, sowing, growth, harvest, intake and dispatch, ending at the code a buyer scans" {...rest}>
+  <svg class="agt-art" viewBox="170 90 1340 820" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+    <rect x="-3000" y="-3000" width="8000" height="7000" fill="#F3EEDF" />
+    {[60, 120, 180, 240, 300, 360].map(r => <path d={ring(560, 420, r, 14)} fill="none" stroke="#DDD3B8" stroke-width="2" />)}
+    {[50, 105, 160, 215, 270].map(r => <path d={ring(1180, 690, r, 12)} fill="none" stroke="#DDD3B8" stroke-width="2" />)}
 
-    <div class="agt-cards">
-      <div class="agt-check">
-        <b><i class="ph ph-flask"></i>Intake check</b>
-        <div><span>Moisture</span><em>4.8%</em><i class="ph ph-check-circle"></i></div>
-        <div><span>Residue screen</span><em>Clear</em><i class="ph ph-check-circle"></i></div>
-        <div><span>Weight</span><em>2.4 t</em><i class="ph ph-check-circle"></i></div>
-      </div>
-      <div class="agt-pack">
-        <span class="agt-code">{code.map(on => <i class:list={{ on }}></i>)}</span>
-        <div>
-          <b>Scan to trace</b>
-          <small>From the plot it grew on to this pack, every step on record.</small>
-        </div>
-      </div>
-    </div>
-  </div>
+    <!-- the trail -->
+    <path d={trail} fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" />
+    <path class="agt-trail" d={trail} fill="none" stroke="#8A5A2B" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 14" />
+
+    {stops.map((s, i) => (
+      <g transform={`translate(${s.x} ${s.y})`}>
+        <circle r="17" fill="#3F6B35" stroke="#F3EEDF" stroke-width="5" />
+        <text y="6" text-anchor="middle" class="agt-n">{i + 1}</text>
+        <text x={s.dx} y={s.dy} text-anchor={s.end ? 'end' : 'start'} class="agt-stop">{s.name}</text>
+      </g>
+    ))}
+
+    <!-- start: the plantation -->
+    <g transform="translate(210 860)" class="agt-palms">
+      {[[0, 0], [40, 18], [-36, 22]].map(([x, y]) => (
+        <g transform={`translate(${x} ${y})`}>
+          <path d="M0 0 C 2 -30, -2 -50, 4 -70" fill="none" stroke="#6B5A3A" stroke-width="5" stroke-linecap="round" />
+          {[-60, -20, 20, 60, 100].map(a => <path d="M4 -70 q 20 -8 38 6" transform={`rotate(${a} 4 -70)`} fill="none" stroke="#3F6B35" stroke-width="6" stroke-linecap="round" />)}
+        </g>
+      ))}
+    </g>
+
+    <!-- end: the pack and its code -->
+    <g transform="translate(1330 120)">
+      <rect width="150" height="150" rx="14" fill="#fff" stroke="#D8CFB4" stroke-width="2" />
+      {code.map((on, i) => on && <rect x={15 + (i % 9) * 13.3} y={15 + Math.floor(i / 9) * 13.3} width="12.3" height="12.3" fill="#1D2A1A" />)}
+      <text x="75" y="186" text-anchor="middle" class="agt-lot">LOT 4492 · SCAN TO TRACE</text>
+    </g>
+
+    <text x="300" y="200" class="agt-cap">FROM SOIL TO SHELF</text>
+  </svg>
 </div>
 
 <style>
-  .agt { --u: min(1cqw, 1.75cqh); --a: #3F6B35; --b: #B5651D; container-type: size; overflow: hidden; display: grid; place-items: center;
-    background: radial-gradient(120% 90% at 50% 30%, color-mix(in oklab, var(--a) 10%, var(--bg-sunk)), var(--bg-sunk) 70%); }
-  .agt-in { display: grid; gap: calc(var(--u) * 3.5); width: calc(var(--u) * 92); font-size: calc(var(--u) * 1.75); color: var(--text); }
-
-  .agt-trail { display: grid; gap: 1em; padding: 1.1em 1.2em 1.3em; border-radius: 1.1em; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 1em 2em -1.1em rgba(19, 22, 26, .3); }
-  .agt-lot { justify-self: start; display: inline-flex; align-items: center; gap: .4em; padding: .25em .7em; border-radius: 2em; background: color-mix(in oklab, var(--b) 12%, var(--surface)); color: color-mix(in oklab, var(--b) 80%, var(--text)); font-size: .75em; font-weight: 750; }
-  .agt-trail ol { position: relative; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); }
-  .agt-trail ol::before { content: ""; position: absolute; left: calc(100% / 12); right: calc(100% / 12); top: 1.25em; height: .25em; border-radius: .2em; background: var(--a); }
-  .agt-trail li { position: relative; display: grid; justify-items: center; gap: .45em; text-align: center; }
-  .agt-dot { position: relative; z-index: 1; display: grid; place-items: center; width: 2.5em; height: 2.5em; border-radius: 50%; background: var(--a); color: #fff; font-size: 1em; box-shadow: 0 0 0 .3em var(--surface); animation: agt-pop 7s ease-in-out infinite; animation-delay: calc(var(--i) * .5s); }
-  @keyframes agt-pop { 0%, 8%, 100% { transform: none; } 4% { transform: scale(1.15); } }
-  .agt-trail b { font-size: .78em; }
-  .agt-ok { color: var(--a); font-size: .9em; }
-
-  .agt-cards { display: grid; grid-template-columns: 1fr 1.2fr; gap: calc(var(--u) * 2.5); }
-  .agt-check, .agt-pack { padding: 1em 1.1em; border-radius: 1em; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 1em 2em -1.1em rgba(19, 22, 26, .3); }
-  .agt-check { display: grid; gap: .45em; }
-  .agt-check > b { display: inline-flex; align-items: center; gap: .4em; font-size: .9em; margin-bottom: .2em; }
-  .agt-check > b i { color: var(--a); }
-  .agt-check div { display: grid; grid-template-columns: 1fr auto auto; gap: .5em; align-items: center; font-size: .76em; }
-  .agt-check span { color: var(--text-3); } .agt-check em { font-style: normal; font-weight: 750; } .agt-check div i { color: var(--a); }
-  .agt-pack { display: flex; align-items: center; gap: 1em; }
-  .agt-code { flex: none; display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; width: 5.2em; height: 5.2em; padding: .35em; border-radius: .5em; background: #fff; border: 1px solid var(--line); }
-  .agt-code i { background: transparent; border-radius: 1px; } .agt-code i.on { background: #1d2a1a; }
-  .agt-pack b { display: block; font-size: .95em; }
-  .agt-pack small { display: block; margin-top: .25em; font-size: .74em; line-height: 1.4; color: var(--text-2); }
-
-  @container (max-width: 520px) {
-    .agt-in { font-size: calc(var(--u) * 2.2); }
-    .agt-trail b { display: none; }
-    .agt-cards { grid-template-columns: 1fr; } .agt-check { display: none; }
-  }
-  @media (prefers-reduced-motion: reduce) { .agt-dot { animation: none; } }
+  .agt { container-type: size; overflow: hidden; background: #F3EEDF; }
+  .agt-art { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .agt-n { font: 800 16px var(--font-sans); fill: #fff; }
+  .agt-stop { font: 700 24px var(--font-sans); fill: #2A2416; }
+  .agt-lot { font: 700 14px var(--font-sans); letter-spacing: .08em; fill: #6B5A3A; }
+  .agt-cap { font: 700 22px var(--font-sans); letter-spacing: .14em; fill: #8A5A2B; }
 </style>
