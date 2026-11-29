@@ -1,0 +1,148 @@
+---
+import ProductMedia from './ProductMedia.astro';
+import { products as all } from '../data/products';
+/* The hero shows only the flagship products; the full list is in #products */
+const products = all.filter(p => p.featured);
+---
+<section class="hero" id="top" data-stop>
+  <svg class="flightpath" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+    <path class="fp-ghost" d="M-40 735 C 380 740, 640 715, 770 520 S 920 160, 1500 105"/>
+    <path class="draw" pathLength="1" d="M-40 735 C 380 740, 640 715, 770 520 S 920 160, 1500 105"/>
+  </svg>
+  <div class="wrap hero-grid">
+    <div class="hero-copy" data-hero-copy>
+      <span class="t-label" data-lift>Adding value since 2018, Bangalore</span>
+      <h1 class="t-display hero-h1">
+        <span data-split>We build technology</span>
+        <span class="morph" data-morph aria-hidden="true"></span>
+        <span class="sr-only">{products.map(p => p.heroLine.replace(/^that /, '').replace(/\.$/, '')).join(', ')}.</span>
+      </h1>
+      <p class="t-lead" data-lift style="--i:4">ERP, AI, IoT and cloud for enterprises, plus products of our own. Built quickly, built properly, supported long after go-live.</p>
+      <div class="hero-actions" data-lift style="--i:5">
+        <a class="btn btn--signal" href="#contact" data-magnetic>Talk to us<span class="btn-ico"><i class="ph ph-arrow-right"></i><i class="ph ph-arrow-right"></i></span></a>
+        <a class="btn btn--ghost" href="#products">See our products<span class="btn-ico"><i class="ph ph-arrow-down"></i><i class="ph ph-arrow-down"></i></span></a>
+      </div>
+    </div>
+
+    <div class="show bezel" data-show data-lift style="--i:3" aria-roledescription="carousel" aria-label="Rapdfly products">
+      <div class="plate">
+        <div class="show-tabs" role="tablist" aria-label="Products" style={`--n:${products.length}`}>
+          {products.map((p, i) => (
+            <button class="show-tab" type="button" role="tab" id={`st-${i}`} aria-controls={`sp-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-line={p.heroLine}>
+              <span class="ico"><i class={`ph-light ph-${p.icon}`}></i></span>
+              <span class="tab-text"><b>{p.tab ?? p.name.replace(' Platform', '')}</b><small>{p.type.replace(' hardware', '').replace(' and IoT', '')}</small></span>
+              <span class="bar"></span>
+            </button>
+          ))}
+        </div>
+        <div class="show-stage">
+          {products.map((p, i) => (
+            <figure class:list={['show-slide', { 'is-on': i === 0 }]}>
+              <ProductMedia image={p.image} shot={p.shot} tint={p.accent} visual={p.visual} alt={p.alt} widths={[640, 960, 1280]} sizes="(max-width: 960px) 100vw, 52vw" loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />
+            </figure>
+          ))}
+        </div>
+        <div class="show-info">
+          {products.map((p, i) => (
+            <div class:list={['show-panel', { 'is-on': i === 0 }]} id={`sp-${i}`} role="tabpanel" aria-labelledby={`st-${i}`} inert={i !== 0}>
+              <div><h3>{p.name}</h3><p class="t-small">{p.short}</p></div>
+              <div class="acts"><a class="btn btn--sm btn--signal" href={`/demo/${p.slug}`}>Request demo<span class="btn-ico"><i class="ph ph-arrow-right"></i><i class="ph ph-arrow-right"></i></span></a></div>
+              <div class="show-facts">{p.heroFacts.map(f => <div><b>{f.value}</b><span>{f.label}</span></div>)}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap cloud-strip" data-lift style="--i:6">
+    <p>Cloud partner for provisioning, migration and managed operations.</p>
+    <span class="partner"><i class="ph-light ph-cloud"></i>AWS</span>
+    <span class="partner"><i class="ph-light ph-cloud"></i>IBM Cloud</span>
+    <a class="link" href="#services" data-open-practice="cloud">Cloud services <i class="ph ph-arrow-up-right"></i></a>
+  </div>
+</section>
+
+<script>
+  import { reduce } from '../scripts/motion';
+
+  /* The product showcase drives the hero: tab, photo, details and the
+     headline's second line change together, letter by letter. */
+  const show = document.querySelector<HTMLElement>('[data-show]')!;
+  const tabs = [...show.querySelectorAll<HTMLButtonElement>('.show-tab')];
+  const slides = [...show.querySelectorAll<HTMLElement>('.show-slide')];
+  const panels = [...show.querySelectorAll<HTMLElement>('.show-panel')];
+  const morph = document.querySelector<HTMLElement>('[data-morph]')!;
+  const lines = tabs.map(t => t.dataset.line || '');
+
+  const layerFor = (text: string) => {
+    const layer = document.createElement('span');
+    layer.className = 'layer';
+    let ci = 0;
+    text.split(' ').forEach((word, wi) => {
+      if (wi) layer.append(' ');
+      const wd = document.createElement('span');
+      wd.className = 'wd';
+      for (const c of word) {
+        const ch = document.createElement('span');
+        ch.className = 'ch'; ch.textContent = c; ch.style.setProperty('--ci', String(ci++));
+        wd.append(ch);
+      }
+      layer.append(wd);
+    });
+    return layer;
+  };
+
+  const setLine = (text: string, animate = true) => {
+    const old = [...morph.querySelectorAll('.layer:not(.leave)')];
+    const next = layerFor(text);
+    if (!animate || reduce) { morph.replaceChildren(next); return; }
+    next.classList.add('enter');
+    morph.append(next);
+    next.getBoundingClientRect();
+    next.classList.remove('enter');
+    old.forEach(o => { o.classList.add('leave'); setTimeout(() => o.remove(), 900); });
+  };
+
+  /* Reserve the tallest line so nothing below the headline jumps */
+  const reserve = () => {
+    morph.style.minHeight = '';
+    let max = 0;
+    lines.forEach(t => {
+      const probe = layerFor(t);
+      Object.assign(probe.style, { position: 'absolute', visibility: 'hidden', left: '0', right: '0' });
+      morph.append(probe); max = Math.max(max, probe.offsetHeight); probe.remove();
+    });
+    morph.style.minHeight = `${max}px`;
+  };
+
+  let idx = 0;
+  const select = (i: number, animate = true) => {
+    idx = (i + tabs.length) % tabs.length;
+    tabs.forEach((t, n) => { t.setAttribute('aria-selected', String(n === idx)); t.tabIndex = n === idx ? 0 : -1; });
+    slides.forEach((s, n) => s.classList.toggle('is-on', n === idx));
+    panels.forEach((p, n) => { p.classList.toggle('is-on', n === idx); p.inert = n !== idx; });
+    setLine(lines[idx], animate);
+  };
+
+  tabs.forEach((t, n) => {
+    t.addEventListener('click', () => select(n));
+    t.addEventListener('keydown', e => {
+      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (d) { select(idx + d); tabs[idx].focus(); }
+    });
+    t.querySelector('.bar')!.addEventListener('animationend', () => select(idx + 1));
+  });
+  if (reduce) tabs.forEach(t => t.querySelector('.bar')?.remove());
+  show.addEventListener('focusin', () => show.classList.add('is-paused'));
+  show.addEventListener('focusout', () => show.classList.remove('is-paused'));
+  /* Pause the rotation while the hero is off screen */
+  new IntersectionObserver(([e]) => show.classList.toggle('is-away', !e.isIntersecting)).observe(show);
+
+  reserve();
+  document.fonts?.ready.then(reserve);
+  addEventListener('resize', reserve);
+  select(0, false);
+  if (!reduce) { morph.replaceChildren(); setTimeout(() => setLine(lines[0]), 450); }
+
+</script>

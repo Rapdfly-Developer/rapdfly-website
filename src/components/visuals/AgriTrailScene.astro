@@ -1,0 +1,116 @@
+---
+/* AgriTrail, shown at the moment that matters to a buyer: the pack's label
+   is scanned, and the phone opens the batch's trace, verified, with its
+   journey from the farm to dispatch filling in stage by stage. Sample lot,
+   with the stage data shown on the AgriTrail site. */
+import Phone from './Phone.astro';
+interface Props { class?: string; [key: string]: unknown }
+const { class: cls, ...rest } = Astro.props;
+const journey = [
+  { icon: 'map-pin-line', name: 'Farm enrolled', at: 'COIMB-GROVE-42 · soil pH 6.8' },
+  { icon: 'plant', name: 'Sown', at: 'Nursery NUR-SEED-88A' },
+  { icon: 'tree', name: 'Grown', at: 'Canopy health 0.82 NDVI' },
+  { icon: 'basket', name: 'Harvested', at: '2.4 t, bags sealed' },
+  { icon: 'flask', name: 'Intake passed', at: 'Moisture 4.8% · accepted' },
+  { icon: 'truck', name: 'Dispatched', at: 'Pallet DISP-COIM-91' },
+];
+/* A fixed pattern for the label's code */
+let seed = 9;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const N = 21;
+const code = Array.from({ length: N * N }, (_, i) => {
+  const r = Math.floor(i / N), c = i % N;
+  const inF = (r0: number, c0: number) => r >= r0 && r < r0 + 7 && c >= c0 && c < c0 + 7;
+  if (inF(0, 0) || inF(0, N - 7) || inF(N - 7, 0)) {
+    const rr = r < 7 ? r : r - (N - 7), cc = c < 7 ? c : c - (N - 7);
+    const ring = Math.max(Math.abs(rr - 3), Math.abs(cc - 3));
+    return ring !== 2;
+  }
+  return rnd() > .54;
+});
+---
+<div class:list={['atp', cls]} role="img" aria-label="AgriTrail in use: a buyer scans the code on a pack of desiccated coconut, and the phone shows Lot 4492-TN verified, with its journey from farm enrolment to dispatch" {...rest}>
+  <div class="atp-in" aria-hidden="true">
+    <div class="atp-label">
+      <div class="atp-brand"><b>Agri<span>Trail</span></b><small>Traced from soil to shelf</small></div>
+      <p class="atp-prod">Desiccated coconut<small>Lot 4492-TN · 500 g</small></p>
+      <div class="atp-code">
+        <svg viewBox={`0 0 ${N} ${N}`} shape-rendering="crispEdges">{code.map((on, i) => on && <rect x={i % N} y={Math.floor(i / N)} width="1" height="1" />)}</svg>
+        <span class="atp-scan"></span>
+      </div>
+      <span class="atp-cta"><i class="ph ph-scan"></i>Scan to trace this pack</span>
+    </div>
+
+    <div class="atp-phone">
+      <Phone>
+        <div class="trc">
+          <div class="trc-head">
+            <small>AgriTrail</small>
+            <b>Lot #4492-TN</b>
+            <span class="trc-ok"><i class="ph ph-seal-check"></i>Verified journey</span>
+          </div>
+          <ol class="trc-list">
+            {journey.map((j, i) => (
+              <li style={`--i:${i}`}>
+                <span class="trc-dot"><i class={`ph ph-${j.icon}`}></i></span>
+                <span><b>{j.name}</b><small>{j.at}</small></span>
+              </li>
+            ))}
+          </ol>
+          <div class="trc-foot">
+            <div class="trc-cert"><i class="ph ph-certificate"></i><span><b>Organic certified</b><small>USDA-ORG-TN91</small></span></div>
+            <span class="trc-btn">See full genealogy<i class="ph ph-arrow-right"></i></span>
+          </div>
+        </div>
+      </Phone>
+    </div>
+  </div>
+</div>
+
+<style>
+  .atp { --u: min(1cqw, 1.7cqh); --g: #3F6B35; --b: #B5531F; container-type: size; overflow: hidden; background: radial-gradient(120% 100% at 30% 40%, #f8f3e6, #efe7d2); }
+  .atp-in { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 4%; }
+  /* Label and phone side by side on one plane */
+  .atp-in { gap: 5%; }
+
+  /* The pack label */
+  .atp-label { width: min(36cqw, 52cqh); display: grid; gap: calc(var(--u) * 1.6); padding: calc(var(--u) * 2.6); border-radius: calc(var(--u) * 1.6); background: #fffdf7; border: 1px solid #e6dcc3; box-shadow: 0 calc(var(--u) * 2) calc(var(--u) * 4) calc(var(--u) * -2) rgba(80, 60, 20, .35); color: #1c1a12; }
+  .atp-brand { display: flex; justify-content: space-between; align-items: baseline; gap: .5em; }
+  .atp-brand b { font-family: Georgia, 'Times New Roman', serif; font-size: calc(var(--u) * 2.6); color: var(--b); }
+  .atp-brand b span { font-style: italic; color: #1c1a12; margin-left: .12em; }
+  .atp-brand small { font-size: calc(var(--u) * 1.15); color: #6b5a3a; text-align: right; }
+  .atp-prod { margin: 0; font-family: Georgia, 'Times New Roman', serif; font-size: calc(var(--u) * 2.2); font-weight: 700; line-height: 1.15; }
+  .atp-prod small { display: block; margin-top: .3em; font: 600 calc(var(--u) * 1.25) ui-monospace, Consolas, monospace; color: #6b5a3a; }
+  .atp-code { position: relative; padding: calc(var(--u) * 1.4); border-radius: calc(var(--u) * 1); background: #fff; border: 1px solid #ece4cf; }
+  .atp-code svg { display: block; width: 100%; height: auto; fill: #1d2a1a; }
+  .atp-scan { position: absolute; left: 4%; right: 4%; top: 6%; height: 3px; border-radius: 3px; background: #E81A1A; box-shadow: 0 0 calc(var(--u) * 1.6) rgba(232, 26, 26, .7); animation: atp-scan 3.2s ease-in-out infinite alternate; }
+  @keyframes atp-scan { to { top: 92%; } }
+  .atp-cta { display: inline-flex; align-items: center; gap: .5em; font-size: calc(var(--u) * 1.4); font-weight: 700; color: var(--g); }
+
+  /* The trace on the phone */
+  .atp-phone { font-size: min(2.05cqh, 1.9cqw); }
+  .trc { flex: 1; display: flex; flex-direction: column; gap: .8em; padding: .4em 1em 1em; font-size: .86em; color: #1c1a12; min-height: 0; background: #fbf8f0; }
+  .trc-head { display: grid; gap: .15em; padding-bottom: .7em; border-bottom: 1px solid #e9e1cc; }
+  .trc-head small { font-family: Georgia, serif; font-size: .95em; font-weight: 700; color: var(--b); }
+  .trc-head b { font-size: 1.4em; letter-spacing: -.02em; }
+  .trc-ok { display: inline-flex; align-items: center; gap: .35em; justify-self: start; margin-top: .3em; padding: .25em .7em; border-radius: 2em; background: #e5f0df; color: var(--g); font-size: .78em; font-weight: 700; }
+  .trc-list { position: relative; list-style: none; margin: 0; padding: 0; display: grid; gap: .55em; }
+  .trc-list::before { content: ""; position: absolute; left: .95em; top: 1em; bottom: 1em; width: 2px; background: #e2d8bf; }
+  .trc-list li { position: relative; display: grid; grid-template-columns: 1.9em 1fr; align-items: center; gap: .6em; opacity: .25; animation: trc-in 8.4s ease-out infinite; animation-delay: calc(var(--i) * .8s); }
+  @keyframes trc-in { 0% { opacity: .25; transform: translateX(-.3em); } 5%, 86% { opacity: 1; transform: none; } 94%, 100% { opacity: .25; } }
+  .trc-dot { position: relative; z-index: 1; display: grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: 50%; background: var(--g); color: #fff; font-size: .95em; }
+  .trc-list b { display: block; font-size: .9em; }
+  .trc-list small { display: block; font-size: .72em; color: #7a6c4e; }
+  .trc-foot { margin-top: auto; display: grid; gap: .6em; }
+  .trc-cert { display: flex; align-items: center; gap: .6em; padding: .6em .7em; border-radius: .8em; background: #fff; border: 1px solid #e9e1cc; }
+  .trc-cert > i { font-size: 1.5em; color: var(--b); }
+  .trc-cert b { display: block; font-size: .85em; }
+  .trc-cert small { display: block; font: 600 .7em ui-monospace, Consolas, monospace; color: #7a6c4e; }
+  .trc-btn { display: flex; align-items: center; justify-content: center; gap: .4em; padding: .7em; border-radius: .8em; background: var(--g); color: #fff; font-size: .82em; font-weight: 700; }
+
+  @container (max-width: 560px) {
+    .atp-label { display: none; }
+    .atp-phone { font-size: min(2.05cqh, 3.4cqw); }
+  }
+  @media (prefers-reduced-motion: reduce) { .atp-scan, .trc-list li { animation: none; opacity: 1; } }
+</style>

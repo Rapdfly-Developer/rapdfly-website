@@ -1,0 +1,502 @@
+---
+import Base from '../layouts/Base.astro';
+import { story, mission, vision, values, journey, founders, expertise, industries } from '../data/about';
+import { practices } from '../data/services';
+import { products } from '../data/products';
+import { contact, site, clients } from '../data/site';
+import '../styles/home.css';
+import { breadcrumbs } from '../data/seo';
+
+const facts = [
+  { value: String(site.founded), label: 'Founded in Bangalore' },
+  { count: 50, suffix: '+', label: 'Projects delivered' },
+  { count: industries.length, label: 'Industries served' },
+  { count: 99, suffix: '%', label: 'Client satisfaction' },
+];
+/* The profile card beside the hero: who Rapdfly is, at a glance */
+const countries = [...new Set(clients.map(c => c.country))].map(name => ({ name, n: clients.filter(c => c.country === name).length })).sort((a, b) => b.n - a.n);
+const totalServices = practices.reduce((n, p) => n + p.services.length, 0);
+const practiceTone: Record<string, string> = { enterprise: '#E81A1A', tech: '#13161b', consult: '#9aa1a8', cloud: '#2f6fdb' };
+const flagships = products.filter(p => p.featured).map(p => ({ name: p.tab ?? p.name, icon: p.icon }));
+const years = new Date().getFullYear() - site.founded;
+const half = Math.ceil(expertise.length / 2);
+const rowA = expertise.slice(0, half), rowB = expertise.slice(half);
+---
+<Base title="About Rapdfly | ISO-certified technology partner in Bangalore" description="Rapdfly Private Limited, founded 2018 in Bangalore: our story, founders and values. ISO 9001 and ISO/IEC 27001 certified, with clients in Germany and the US." schema={[{ '@type': 'AboutPage', name: 'About Rapdfly' }, breadcrumbs([{ name: 'About', path: '/about' }])]}>
+
+  <!-- Hero: the statement on the left; Rapdfly at a glance on the right -->
+  <section class="ab-hero" id="top" data-stop>
+    <div class="wrap ab-hero-grid">
+      <div class="ab-hero-copy">
+        <span class="t-label" data-lift>About Rapdfly</span>
+        <h1 class="ab-title" data-split>Enterprise technology, <span class="t-quiet">built in Bangalore since 2018</span></h1>
+        <p class="t-lead" data-lift style="--i:4">We started with e-commerce consulting. Today we implement enterprise systems, build AI and IoT solutions and make products of our own, for clients in India, Germany and the United States.</p>
+        <p class="ab-address" data-lift style="--i:5"><i class="ph ph-map-pin"></i>{contact.address}</p>
+        <p class="ab-address" data-lift style="--i:6"><i class="ph ph-map-pin"></i>{contact.deAddress}</p>
+      </div>
+
+      <aside class="ab-card" data-lift style="--i:3" aria-label="Rapdfly at a glance">
+        <div class="ab-card-head">
+          <img src="/logo.svg" alt="" width="52" height="52" />
+          <div><b>{site.legal}</b><small>Bangalore · Frankfurt</small></div>
+          <span class="ab-years"><b>{years}</b><small>years</small></span>
+        </div>
+
+        <div class="ab-row">
+          <span class="ab-row-label"><i class="ph ph-squares-four"></i>{totalServices} services in {practices.length} practices</span>
+          <div class="ab-bar">{practices.map(p => <i style={`flex:${p.services.length};background:${practiceTone[p.id] ?? '#999'}`} title={p.name}></i>)}</div>
+          <ul class="ab-legend">{practices.map(p => <li><i style={`background:${practiceTone[p.id] ?? '#999'}`}></i>{p.name}<b>{p.services.length}</b></li>)}</ul>
+        </div>
+
+        <div class="ab-row">
+          <span class="ab-row-label"><i class="ph ph-package"></i>Flagship products</span>
+          <ul class="ab-tiles">{flagships.map(f => <li><i class={`ph-light ph-${f.icon}`}></i><span>{f.name}</span></li>)}</ul>
+        </div>
+
+        <div class="ab-row ab-row--split">
+          <div>
+            <span class="ab-row-label"><i class="ph ph-globe-hemisphere-west"></i>Clients in</span>
+            <ul class="ab-countries">{countries.map(c => <li><b>{c.n}</b>{c.name}</li>)}</ul>
+          </div>
+          <div>
+            <span class="ab-row-label"><i class="ph ph-seal-check"></i>Certified</span>
+            <ul class="ab-seals">
+              <li><span class="ab-seal">9001</span><small>ISO 9001:2015<br />Quality</small></li>
+              <li><span class="ab-seal">27001</span><small>ISO/IEC 27001:2022<br />Information security</small></li>
+            </ul>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="wrap">
+      <dl class="ab-rail" data-lift style="--i:6">
+        {facts.map(f => (
+          <div>
+            <dd>{f.count !== undefined ? <span data-count={f.count}>0</span> : f.value}{f.suffix && <small>{f.suffix}</small>}</dd>
+            <dt>{f.label}</dt>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <!-- Story and journey together: on wide screens the chapters slide past as you scroll -->
+  <section class="ab-chapters" id="story" data-stop data-chapters>
+    <div class="ab-chapters-pin">
+      <div class="ab-track" data-track>
+        <article class="chap chap--intro">
+          <span class="t-label">Our story</span>
+          <h2 class="t-h1">From e-commerce consulting to enterprise IT</h2>
+          <p class="chap-lede">{story[0]}</p>
+          <p class="chap-hint" aria-hidden="true"><i class="ph ph-arrow-right"></i>Keep scrolling</p>
+        </article>
+        {journey.map((j, i) => (
+          <article class="chap">
+            <span class="chap-year">{j.year}</span>
+            <div class="chap-body">
+              <span class="chap-step">Milestone {i + 1} of {journey.length}</span>
+              <h3>{j.title}</h3>
+              <p>{j.text}</p>
+              {i === 1 && <p class="chap-extra">{story[1]}</p>}
+              {i === journey.length - 1 && <p class="chap-extra">{story[2]}</p>}
+            </div>
+          </article>
+        ))}
+      </div>
+      <div class="wrap ab-progress" aria-hidden="true"><span><i data-progress></i></span></div>
+    </div>
+  </section>
+
+  <!-- Principle, mission and vision on one inverted band -->
+  <section class="ab-purpose" id="purpose" data-stop>
+    <span class="ab-purpose-mark" aria-hidden="true">RF</span>
+    <div class="wrap">
+      <blockquote class="ab-quote" data-lift>
+        <i class="ph ph-quotes" aria-hidden="true"></i>
+        <p>Add real value, <span>every time.</span></p>
+      </blockquote>
+      <div class="ab-purpose-grid">
+        <div class="ab-purpose-item" data-lift style="--i:1">
+          <span class="ab-purpose-tag"><i class="ph ph-target"></i>Our mission</span>
+          <p>{mission}</p>
+        </div>
+        <div class="ab-purpose-item" data-lift style="--i:2">
+          <span class="ab-purpose-tag"><i class="ph ph-binoculars"></i>Our vision</span>
+          <p>{vision}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Values: four panels; the one you point at opens up -->
+  <section class="section ab-values" id="values" data-stop>
+    <div class="wrap">
+      <div class="section-head">
+        <span class="t-label" data-lift>Values</span>
+        <h2 class="t-h1" data-lift>What we hold ourselves to</h2>
+      </div>
+      <ul class="vals" data-vals>
+        {values.map((v, i) => (
+          <li class:list={['val', { 'is-on': i === 0 }]} tabindex="0" data-lift style={`--i:${i}`}>
+            <i class={`ph-light ph-${v.icon} val-icon`} aria-hidden="true"></i>
+            <div class="val-copy">
+              <h3>{v.title}</h3>
+              <p>{v.text}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Founders: one card each, the business-card face on top and what they lead below -->
+  <section class="section ab-team" id="team" data-stop style="background:var(--bg-sunk)">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="t-label" data-lift>Leadership</span>
+        <h2 class="t-h1" data-lift>The founders</h2>
+      </div>
+      <div class="ab-founders">
+        {founders.map((f, i) => (
+          <article class="founder" data-lift style={`--i:${i}`}>
+            <div class="bc" data-bc>
+              <div class="bc-inner">
+                <div class="bc-face bc-front">
+                  <div class="bc-band" aria-hidden="true">
+                    <span class="bc-band-top">Est. {site.founded}</span>
+                    <span class="bc-emboss">RF</span>
+                    <span class="bc-band-foot">Bangalore<span class="bc-sep"> · </span><br />Frankfurt</span>
+                  </div>
+                  <div class="bc-main">
+                    <div class="bc-head">
+                      <img src="/logo.svg" alt="" width="26" height="26" />
+                      <span class="bc-word">Rapdfly</span>
+                      <span class="bc-legal">Private Limited</span>
+                    </div>
+                    <div class="bc-id">
+                      <h3>{f.name}</h3>
+                      <span class="bc-role">{f.role}</span>
+                    </div>
+                    <ul class="bc-foot">
+                      <li><i class="ph ph-globe-simple"></i>rapdfly.com</li>
+                      <li><i class="ph ph-map-pin"></i>HSR Layout, Bangalore 560102</li>
+                      <li><i class="ph ph-linkedin-logo"></i>Rapdfly Private Limited</li>
+                      <li><i class="ph ph-map-pin"></i>Frankfurt am Main, Germany</li>
+                    </ul>
+                  </div>
+                </div>
+                <div class="bc-face bc-back" aria-hidden="true">
+                  <img src="/logo.svg" alt="" width="64" height="64" />
+                  <span class="bc-back-word">Rapdfly</span>
+                  <span class="bc-back-line">Add real value, every time.</span>
+                  <span class="bc-back-site">rapdfly.com · Est. {site.founded}</span>
+                </div>
+              </div>
+            </div>
+            <div class="founder-meta">
+              <p>{f.line}</p>
+              <div class="founder-actions">
+                <button class="founder-flip" type="button" data-bc-flip aria-label={`Turn over ${f.name}'s card`}><i class="ph ph-arrows-clockwise"></i></button>
+                <a class="founder-in" href={f.linkedin} target="_blank" rel="noopener"><i class="ph ph-linkedin-logo"></i>LinkedIn</a>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <script>
+    /* Turn a business card over: a click on the card, or the round button */
+    document.querySelectorAll<HTMLElement>('.founder').forEach(el => {
+      const card = el.querySelector<HTMLElement>('[data-bc]')!;
+      const flip = () => card.classList.toggle('is-flipped');
+      card.addEventListener('click', flip);
+      el.querySelector('[data-bc-flip]')?.addEventListener('click', flip);
+    });
+  </script>
+
+  <!-- Expertise drifts past in two rows; industries sit below as one line -->
+  <section class="section ab-skills" id="expertise" data-stop>
+    <div class="wrap">
+      <div class="section-head">
+        <span class="t-label" data-lift>Expertise</span>
+        <h2 class="t-h1" data-lift>Skills and industries</h2>
+      </div>
+    </div>
+    <ul class="sr-only">{expertise.map(e => <li>{e}</li>)}</ul>
+    <div class="ab-drift" aria-hidden="true">
+      <div class="marquee"><div class="marquee-track">{[...rowA, ...rowA, ...rowA, ...rowA].map(e => <span class="marquee-item ab-skill">{e}</span>)}</div></div>
+      <div class="marquee"><div class="marquee-track" data-reverse>{[...rowB, ...rowB, ...rowB, ...rowB].map(e => <span class="marquee-item ab-skill">{e}</span>)}</div></div>
+    </div>
+    <div class="wrap">
+      <ul class="ab-industries" data-lift>
+        {industries.map(n => <li><i class={`ph-light ph-${n.icon}`}></i>{n.name}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Closing -->
+  <section class="ab-cta" data-stop>
+    <div class="wrap">
+      <div class="ab-cta-panel" data-lift>
+        <h2 class="ab-cta-title" data-lift>Have a project in mind?</h2>
+        <div class="ab-cta-side">
+          <p>Tell us what you're working on. A 30-minute call is usually enough to know whether we can help.</p>
+          <div class="hero-actions">
+            <a class="btn ab-btn-light" href="/#contact">Talk to us<span class="btn-ico"><i class="ph ph-arrow-right"></i><i class="ph ph-arrow-right"></i></span></a>
+            <a class="btn ab-btn-line" href="/#services">See our services<span class="btn-ico"><i class="ph ph-arrow-right"></i><i class="ph ph-arrow-right"></i></span></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* ---------- Hero ---------- */
+  .ab-hero { padding: clamp(112px, 14vh, 160px) 0 clamp(48px, 6vw, 88px); }
+  .ab-hero-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(32px, 5vw, 88px); align-items: center; }
+  .ab-hero-copy { display: grid; gap: 22px; align-content: center; }
+  .ab-title { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(2.75rem, 1.2rem + 5vw, 6rem); letter-spacing: -.045em; line-height: .98; text-wrap: balance; }
+  .ab-hero-copy .t-lead { margin: 0; max-width: 48ch; color: var(--text-2); }
+  .ab-address { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: .875rem; color: var(--text-3); }
+  .ab-address i { color: var(--signal-ink); font-size: 16px; margin-top: 2px; }
+
+  /* The profile card: Rapdfly at a glance */
+  /* The profile card: Rapdfly at a glance, as a small dashboard */
+  .ab-card { justify-self: center; width: min(100%, 540px); border-radius: 28px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-2); overflow: hidden; }
+  .ab-card-head { display: flex; align-items: center; gap: 14px; padding: 20px 24px; background: var(--n-900); color: #fff; }
+  .ab-card-head img { border-radius: 12px; }
+  .ab-card-head b { display: block; font-size: 1.0625rem; letter-spacing: -.01em; }
+  .ab-card-head small { color: rgba(255, 255, 255, .65); font-size: .8125rem; }
+  .ab-years { margin-left: auto; display: grid; justify-items: center; padding: 6px 12px; border-radius: 14px; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .14); }
+  .ab-years b { font-family: var(--font-display); font-stretch: var(--display-stretch); font-size: 1.5rem; line-height: 1; color: #fff; }
+  .ab-years small { font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; }
+  .ab-row { display: grid; gap: 12px; padding: 18px 24px; border-bottom: 1px solid var(--line); }
+  .ab-row:last-child { border-bottom: 0; }
+  .ab-row-label { display: inline-flex; align-items: center; gap: 8px; font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+  .ab-row-label i { font-size: 16px; color: var(--signal-ink); }
+  .ab-bar { display: flex; gap: 3px; height: 10px; border-radius: 6px; overflow: hidden; }
+  .ab-bar i { display: block; height: 100%; }
+  .ab-legend { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; }
+  .ab-legend li { display: flex; align-items: center; gap: 8px; font-size: .875rem; color: var(--text-2); }
+  .ab-legend li > i { width: 8px; height: 8px; border-radius: 2px; flex: none; }
+  .ab-legend b { margin-left: auto; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+  .ab-tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .ab-tiles li { display: grid; justify-items: center; gap: 6px; padding: 12px 6px; border-radius: 14px; background: var(--surface-2); text-align: center; font-size: .8125rem; font-weight: 650; color: var(--text); }
+  .ab-tiles i { font-size: 22px; color: var(--signal-ink); }
+  .ab-row--split { grid-template-columns: 1fr 1.2fr; gap: 20px; }
+  .ab-row--split > div { display: grid; gap: 12px; align-content: start; }
+  .ab-countries { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .ab-countries li { display: flex; align-items: baseline; gap: 10px; font-size: .9375rem; color: var(--text-2); }
+  .ab-countries b { min-width: 1.4em; font-family: var(--font-display); font-stretch: var(--display-stretch); font-size: 1.25rem; color: var(--signal-ink); }
+  .ab-seals { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .ab-seals li { display: flex; align-items: center; gap: 10px; }
+  .ab-seal { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--r-500); color: #fff; font-size: .6875rem; font-weight: 800; box-shadow: 0 0 0 3px var(--surface), 0 0 0 4px color-mix(in oklab, var(--r-500) 40%, transparent); }
+  .ab-seals small { font-size: .75rem; line-height: 1.35; color: var(--text-2); }
+  @media (max-width: 480px) { .ab-row--split { grid-template-columns: 1fr; } .ab-tiles { grid-template-columns: 1fr 1fr; } }
+
+  .ab-rail { margin: clamp(40px, 5vw, 72px) 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--text); }
+  .ab-rail > div { display: grid; gap: 6px; align-content: start; padding: 20px clamp(12px, 2vw, 28px) 0; border-left: 1px solid var(--line); }
+  .ab-rail > div:first-child { border-left: 0; padding-left: 0; }
+  .ab-rail dd { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(2.25rem, 1.4rem + 2.4vw, 4rem); letter-spacing: -.045em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .ab-rail dd small { font-size: .5em; color: var(--signal-ink); margin-left: 2px; }
+  .ab-rail dt { font-size: .875rem; color: var(--text-3); line-height: 1.35; }
+  @media (max-width: 960px) {
+    .ab-hero-grid { grid-template-columns: minmax(0, 1fr); }
+    .ab-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 24px; }
+    .ab-rail > div:nth-child(3) { border-left: 0; padding-left: 0; }
+  }
+
+  /* ---------- Chapters ---------- */
+  .ab-chapters { background: var(--bg-sunk); padding: clamp(72px, 8vw, 120px) 0; overflow: hidden; }
+  .ab-chapters.is-pinned { padding: 0; }
+  .ab-chapters.is-pinned .ab-chapters-pin { height: 100vh; align-content: center; }
+  .ab-chapters-pin { display: grid; gap: clamp(28px, 3vw, 44px); }
+  .ab-track { display: grid; grid-auto-flow: column; gap: 16px; padding-inline: var(--gutter); width: max-content; will-change: transform; }
+  .chap { position: relative; display: grid; align-content: space-between; gap: 32px; width: clamp(320px, 32vw, 500px); min-height: clamp(380px, 56vh, 520px); padding: clamp(24px, 2.6vw, 40px); border-radius: 28px; background: var(--surface); border: 1px solid var(--line); }
+  .chap--intro { width: clamp(340px, 42vw, 660px); background: none; border: 0; padding-left: 0; align-content: center; gap: 22px; }
+  .chap--intro .t-h1 { margin: 0; }
+  .chap-lede { margin: 0; font-size: var(--fs-lead); line-height: 1.6; color: var(--text-2); max-width: 52ch; }
+  .chap-hint { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: .875rem; font-weight: 600; color: var(--text-3); }
+  .chap-hint i { color: var(--signal-ink); animation: hint 1.8s var(--ease-inout) infinite; }
+  @keyframes hint { 50% { transform: translateX(6px); } }
+  .chap-year { font-family: var(--font-display); font-stretch: 75%; font-weight: 800; font-size: clamp(4.5rem, 2.5rem + 5vw, 8rem); line-height: .82; letter-spacing: -.05em; color: transparent; -webkit-text-stroke: 1.5px var(--r-500); font-variant-numeric: tabular-nums; }
+  .chap:last-child .chap-year { font-size: clamp(3rem, 1.8rem + 3.2vw, 5.25rem); }
+  .chap-body { display: grid; gap: 10px; }
+  .chap-step { font-size: .75rem; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; color: var(--text-3); }
+  .chap-body h3 { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(1.5rem, 1.1rem + 1vw, 2.125rem); letter-spacing: -.035em; line-height: 1.05; }
+  .chap-body p { margin: 0; color: var(--text-2); line-height: 1.55; }
+  .chap-body .chap-extra { padding-top: 12px; border-top: 1px solid var(--line); font-size: .9375rem; color: var(--text-3); }
+  .ab-progress span { position: relative; display: block; height: 2px; border-radius: 2px; background: var(--line-2); overflow: hidden; }
+  .ab-progress i { position: absolute; inset: 0; background: var(--r-500); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); }
+  /* Without the sideways scene (phones, reduced motion) the chapters simply stack */
+  .ab-chapters:not(.is-pinned) .ab-track { width: auto; grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+  .ab-chapters:not(.is-pinned) .chap { width: auto; min-height: 0; }
+  .ab-chapters:not(.is-pinned) .chap--intro { grid-column: 1 / -1; }
+  .ab-chapters:not(.is-pinned) .chap-hint, .ab-chapters:not(.is-pinned) .ab-progress { display: none; }
+
+  /* ---------- Principle, mission and vision ---------- */
+  .ab-purpose { padding: clamp(80px, 10vw, 152px) 0; background: var(--invert-bg); color: var(--invert-text); position: relative; overflow: hidden; isolation: isolate; }
+  /* The band's background: a faint grid, a red glow and a large outlined RF mark */
+  .ab-purpose::after { content: ""; position: absolute; z-index: -1; right: -12%; top: -35%; width: min(70vw, 900px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in oklab, var(--r-500) 30%, transparent), transparent); }
+  .ab-purpose-mark { position: absolute; z-index: -1; right: 4%; bottom: -8%; font-family: var(--font-display); font-stretch: 75%; font-weight: 800; font-size: clamp(14rem, 8rem + 22vw, 34rem); line-height: .8; letter-spacing: -.06em; color: transparent; -webkit-text-stroke: 2px color-mix(in oklab, var(--r-500) 45%, transparent); pointer-events: none; user-select: none; }
+  .ab-quote { margin: 0 0 clamp(56px, 7vw, 104px); display: grid; gap: 14px; justify-items: start; }
+  .ab-quote i { font-size: clamp(2.5rem, 2rem + 2vw, 4rem); color: var(--r-500); line-height: 1; }
+  .ab-quote p { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(2.75rem, 1.2rem + 5.4vw, 6.5rem); letter-spacing: -.045em; line-height: 1; text-wrap: balance; }
+  .ab-quote p span { font-weight: 400; font-style: italic; opacity: .6; padding-right: .1em; }
+  .ab-purpose-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 112px); }
+  .ab-purpose-item { display: grid; gap: 18px; align-content: start; padding-top: 22px; border-top: 1px solid color-mix(in oklab, currentColor 22%, transparent); }
+  .ab-purpose-tag { display: inline-flex; align-items: center; gap: 10px; font-size: .8125rem; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; opacity: .7; }
+  .ab-purpose-tag i { font-size: 18px; color: var(--r-500); }
+  .ab-purpose-item p { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 600; font-size: clamp(1.25rem, 1rem + .9vw, 1.875rem); letter-spacing: -.02em; line-height: 1.35; max-width: 34ch; text-wrap: pretty; }
+  @media (max-width: 760px) { .ab-purpose-grid { grid-template-columns: minmax(0, 1fr); } }
+
+  /* ---------- Values: expanding panels ---------- */
+  .vals { list-style: none; margin: clamp(36px, 5vw, 56px) 0 0; padding: 0; display: flex; gap: 12px; height: clamp(340px, 46vh, 440px); }
+  .val { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; padding: clamp(22px, 2.4vw, 32px); border-radius: 26px; background: var(--surface); border: 1px solid var(--line); overflow: hidden; outline: none; transition: flex-grow 700ms var(--ease-out), background-color 400ms ease, color 400ms ease, border-color 400ms ease; }
+  .val.is-on { flex-grow: 2.4; background: var(--r-500); border-color: transparent; color: #fff; }
+  .val:focus-visible { box-shadow: 0 0 0 3px color-mix(in oklab, var(--r-500) 45%, transparent); }
+  .val-icon { font-size: clamp(2.5rem, 2rem + 1.6vw, 3.75rem); color: var(--text-3); transition: color 400ms ease, transform 700ms var(--ease-out); }
+  .val.is-on .val-icon { color: #fff; transform: rotate(-8deg) scale(1.08); }
+  .val-copy { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
+  .val h3 { margin: 0; text-wrap: balance; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(1.25rem, 1rem + .9vw, 1.875rem); letter-spacing: -.03em; line-height: 1.1; }
+  .val p { margin: 0; width: min(24vw, 380px); line-height: 1.5; opacity: 0; transform: translateY(8px); transition: opacity 250ms ease, transform 500ms var(--ease-out); color: rgb(255 255 255 / .92); }
+  .val.is-on p { opacity: 1; transform: none; transition-delay: 240ms; }
+  @media (max-width: 860px) {
+    .vals { flex-direction: column; height: auto; }
+    .val { flex: none; gap: 18px; }
+    .val, .val.is-on { background: var(--surface); border-color: var(--line); color: var(--text); }
+    .val .val-icon, .val.is-on .val-icon { color: var(--signal-ink); transform: none; font-size: 2.25rem; }
+    .val p, .val.is-on p { opacity: 1; transform: none; color: var(--text-2); width: auto; }
+    .val-copy { width: auto; }
+  }
+
+  /* ---------- Founders ---------- */
+  /* Founders: each a business card (it turns over to the Rapdfly side on hover), with the bio below */
+  .ab-founders { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 3vw, 44px); margin-top: clamp(36px, 5vw, 56px); }
+  /* Founders: a business card each (3.5 x 2 in), drawn with the same surface,
+     line and shadow as the site's other cards. A red band carries the mark;
+     the back is the company side. Sizes follow the card's width, like print. */
+  .founder { display: grid; gap: 18px; align-content: start; }
+  .bc { container-type: inline-size; perspective: 1400px; cursor: pointer; }
+  .bc-inner { position: relative; display: grid; aspect-ratio: 1.75; transform-style: preserve-3d; transition: transform 800ms var(--ease-out); }
+  @media (hover: hover) { .bc:hover:not(.is-flipped) .bc-inner { transform: translateY(-3px); } }
+  .bc.is-flipped .bc-inner { transform: rotateY(180deg); }
+  .bc-face { grid-area: 1 / 1; position: relative; overflow: hidden; border-radius: 18px; border: 1px solid var(--line); -webkit-backface-visibility: hidden; backface-visibility: hidden;
+    box-shadow: 0 1px 2px rgba(19, 22, 26, .05), 0 24px 48px -32px rgba(19, 22, 26, .35); }
+
+  .bc-front { display: grid; grid-template-columns: 27% 1fr; color: var(--text); background: var(--surface); }
+
+  /* The red band: fine engraved lines and the mark pressed into it */
+  .bc-band { position: relative; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; padding: 5.4cqw 2cqw 5cqw; text-align: center; overflow: hidden;
+    background: repeating-linear-gradient(135deg, rgba(255, 255, 255, .06) 0 1px, transparent 1px 7px), linear-gradient(170deg, var(--r-500) 0%, #b80f17 100%); }
+  .bc-sep { display: none; }
+  .bc-band-top, .bc-band-foot { font-size: max(8.5px, 1.35cqw); font-weight: 700; letter-spacing: .18em; text-transform: uppercase; line-height: 1.6; color: rgba(255, 255, 255, .85); }
+  .bc-emboss { align-self: center; font-family: var(--font-display); font-stretch: 80%; font-weight: 800; font-size: 11cqw; line-height: 1; letter-spacing: -.05em; color: #c9121a;
+    text-shadow: -1px -1px 0 rgba(0, 0, 0, .28), 1px 1px 0 rgba(255, 255, 255, .25); }
+
+  .bc-main { display: grid; grid-template-rows: auto 1fr auto; padding: 5.2cqw 5.6cqw 4.8cqw; min-width: 0; }
+  .bc-head { display: flex; align-items: center; gap: 1.5cqw; }
+  .bc-head img { width: 4.2cqw; height: 4.2cqw; border-radius: .8cqw; }
+  .bc-word { font-weight: 750; font-size: max(12px, 2.5cqw); letter-spacing: -.01em; }
+  .bc-legal { margin-left: auto; font-size: max(8.5px, 1.35cqw); font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--text-3); }
+  .bc-id { align-self: center; display: grid; gap: 1.3cqw; }
+  .bc-id h3 { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: max(17px, 4.6cqw); line-height: 1.04; letter-spacing: -.028em; color: var(--text); }
+  .bc-role { display: inline-flex; align-items: center; gap: 1.4cqw; font-size: max(9px, 1.5cqw); font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--signal-ink); }
+  .bc-role::before { content: ""; width: 3.2cqw; height: 2px; background: currentColor; }
+  .bc-foot { list-style: none; margin: 0; padding: 2.4cqw 0 0; display: grid; grid-template-columns: auto auto; justify-content: start; gap: 1cqw 4.4cqw; border-top: 1px solid var(--line); }
+  .bc-foot li { display: flex; align-items: center; gap: 1.1cqw; font-size: max(9.5px, 1.6cqw); color: var(--text-2); white-space: nowrap; }
+  .bc-foot i { font-size: 1.15em; color: var(--signal-ink); }
+
+  /* Back: the company side in red, the same engraved lines */
+  .bc-back { transform: rotateY(180deg); display: grid; place-content: center; justify-items: center; gap: 1.2cqw; text-align: center; color: #fff; border-color: transparent;
+    background: repeating-linear-gradient(135deg, rgba(255, 255, 255, .06) 0 1px, transparent 1px 7px), linear-gradient(170deg, var(--r-500) 0%, #b80f17 100%); }
+  .bc-back img { width: 10cqw; height: 10cqw; border-radius: 2cqw; box-shadow: 0 1cqw 2.4cqw -1cqw rgba(0, 0, 0, .45), 0 0 0 .5cqw rgba(255, 255, 255, .14); }
+  .bc-back-word { margin-top: 1.4cqw; font-weight: 750; font-size: max(15px, 3.6cqw); letter-spacing: -.02em; }
+  .bc-back-line { font-size: max(11px, 1.9cqw); color: rgba(255, 255, 255, .85); }
+  .bc-back-site { position: absolute; left: 0; right: 0; bottom: 4.6cqw; font-size: max(8.5px, 1.35cqw); font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: rgba(255, 255, 255, .65); }
+
+  /* Narrow cards: the band runs across the top, contact lines in one column */
+  @container (width < 470px) {
+    .bc-inner { aspect-ratio: auto; }
+    .bc-face { border-radius: 14px; }
+    .bc-front { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    .bc-band { grid-template-columns: auto 1fr auto; grid-template-rows: auto; align-items: center; justify-items: start; gap: 12px; padding: 12px 18px; }
+    .bc-band-foot br { display: none; }
+    .bc-sep { display: inline; }
+    .bc-band-foot { justify-self: end; }
+    .bc-emboss { order: -1; font-size: 24px; line-height: 1.1; }
+    .bc-main { gap: 18px; padding: 18px 20px 22px; }
+    .bc-head img { width: 22px; height: 22px; border-radius: 5px; }
+    .bc-foot { grid-template-columns: 1fr; gap: 6px; padding-top: 14px; }
+    .bc-role::before { width: 14px; }
+    .bc-back { padding: 30px 16px 46px; }
+    .bc-back img { width: 52px; height: 52px; border-radius: 12px; }
+    .bc-back-site { bottom: 18px; }
+  }
+  /* Under the card: one line in their words, LinkedIn, and a button to turn the card */
+  .founder-meta { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 0 4px; }
+  .founder-meta p { margin: 0; font-weight: 650; font-size: 1.0625rem; line-height: 1.35; color: var(--text); text-wrap: balance; }
+  .founder-actions { flex: none; display: flex; align-items: center; gap: 8px; }
+  .founder-flip { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border-radius: 50%; border: 1px solid var(--line-2, var(--line)); background: var(--surface); color: var(--text-2); font-size: 17px; cursor: pointer; transition: border-color 200ms, color 200ms; }
+  .founder-flip:hover { border-color: var(--text-3); color: var(--text); }
+  .founder-in { display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 15px; border-radius: 999px; background: var(--text); color: var(--surface); font-size: .875rem; font-weight: 650; text-decoration: none; transition: background 200ms; }
+  .founder-in:hover { background: var(--r-500); color: #fff; }
+  .founder-flip:focus-visible, .founder-in:focus-visible { outline: 2px solid var(--r-500); outline-offset: 2px; }
+  @media (max-width: 520px) { .founder-meta { flex-direction: column; align-items: flex-start; } }
+  @media (prefers-reduced-motion: reduce) { .bc-inner { transition: none; } }
+  @media (max-width: 900px) { .ab-founders { grid-template-columns: minmax(0, 1fr); max-width: 560px; } }
+
+  /* ---------- Expertise and industries ---------- */
+  .ab-drift { display: grid; gap: 6px; margin-top: clamp(28px, 4vw, 48px); }
+  .ab-skill { font-weight: 700; font-stretch: var(--display-stretch); font-size: clamp(1.75rem, 1.1rem + 2.4vw, 3.5rem); letter-spacing: -.035em; color: var(--text); padding: 4px 26px; }
+  .ab-drift .marquee:nth-child(2) .ab-skill { color: var(--text-3); }
+  .ab-industries { list-style: none; margin: clamp(32px, 4vw, 56px) 0 0; padding: 22px 0 0; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 12px 32px; }
+  .ab-industries li { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; color: var(--text-2); }
+  .ab-industries i { font-size: 22px; color: var(--signal-ink); }
+
+  /* ---------- Closing panel ---------- */
+  .ab-cta { padding: 0 0 clamp(72px, 9vw, 136px); }
+  .ab-cta-panel { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(28px, 5vw, 80px); align-items: end; padding: clamp(32px, 5vw, 80px); border-radius: 36px; background: var(--r-500); color: #fff; overflow: hidden; }
+  .ab-cta-title { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(2.5rem, 1.2rem + 4.4vw, 5.5rem); letter-spacing: -.045em; line-height: .98; }
+  .ab-cta-title .t-quiet { color: rgb(255 255 255 / .75); }
+  .ab-cta-side { display: grid; gap: 22px; }
+  .ab-cta-side p { margin: 0; font-size: var(--fs-lead); line-height: 1.5; color: rgb(255 255 255 / .92); max-width: 40ch; }
+  .ab-btn-light { background: #fff; color: var(--r-600); }
+  .ab-btn-line { background: transparent; color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .6); }
+  @media (hover: hover) { .ab-btn-line:hover { background: rgb(255 255 255 / .12); } }
+  @media (max-width: 860px) { .ab-cta-panel { grid-template-columns: minmax(0, 1fr); border-radius: 26px; } }
+</style>
+
+<script>
+  import { gsap, ScrollTrigger, reduce } from '../scripts/motion';
+
+  /* Chapters: on wide screens the track slides sideways while the section is pinned */
+  const chapters = document.querySelector<HTMLElement>('[data-chapters]');
+  const track = chapters?.querySelector<HTMLElement>('[data-track]');
+  const bar = chapters?.querySelector<HTMLElement>('[data-progress]');
+  if (chapters && track && !reduce) {
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 961px) and (min-height: 600px)', () => {
+      chapters.classList.add('is-pinned');
+      const distance = () => Math.max(0, track.scrollWidth - document.documentElement.clientWidth);
+      const tween = gsap.to(track, {
+        x: () => -distance(), ease: 'none',
+        scrollTrigger: {
+          trigger: chapters, start: 'top top', end: () => `+=${distance()}`, pin: true, scrub: 0.6, invalidateOnRefresh: true,
+          onUpdate: self => bar?.style.setProperty('--p', self.progress.toFixed(4)),
+        },
+      });
+      return () => { tween.scrollTrigger?.kill(); tween.kill(); gsap.set(track, { clearProps: 'transform' }); chapters.classList.remove('is-pinned'); };
+    });
+    document.fonts.ready.then(() => ScrollTrigger.refresh());
+  }
+
+  /* Values: pointing at or focusing a panel opens it */
+  const vals = [...document.querySelectorAll<HTMLElement>('[data-vals] .val')];
+  const open = (v: HTMLElement) => vals.forEach(x => x.classList.toggle('is-on', x === v));
+  vals.forEach(v => { v.addEventListener('pointerenter', () => open(v)); v.addEventListener('focus', () => open(v)); v.addEventListener('click', () => open(v)); });
+</script>

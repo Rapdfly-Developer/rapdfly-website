@@ -1,0 +1,485 @@
+---
+import Base from '../layouts/Base.astro';
+import { openRoles, usualRoles, life } from '../data/careers';
+import '../styles/home.css';
+import { breadcrumbs } from '../data/seo';
+
+const hiring = openRoles.length > 0;
+const roles = hiring ? openRoles : usualRoles;
+const roleOptions = [...new Set([...roles.map(r => r.title), 'Something else'])];
+
+/* The sticker wall in the hero */
+const stickers = [
+  { cls: 'st-dark', icon: '', big: String(openRoles.length), text: hiring ? 'roles open now' : 'open roles today' },
+  { cls: 'st-red', icon: 'sparkle', text: 'AI tools in every role' },
+  { cls: 'st-light', icon: 'briefcase', text: 'Real client work from week one' },
+  { cls: 'st-light', icon: 'chalkboard-teacher', text: 'Learn straight from the founders' },
+  { cls: 'st-line', icon: 'map-pin', text: 'HSR Layout, Bangalore' },
+];
+
+/* A day at Rapdfly, built from the life items */
+const byTitle = Object.fromEntries(life.map(l => [l.title, l]));
+const day = [
+  { when: 'Morning', moment: 'Stand-up with the whole team', item: byTitle['A collaborative team'] },
+  { when: 'Late morning', moment: 'Heads down on client work', item: byTitle['Real projects from day one'] },
+  { when: 'Midday', moment: 'A learning session', item: byTitle['Mentorship and growth'] },
+  { when: 'Afternoon', moment: 'Building with AI tools', item: byTitle['AI-first culture'], hot: true },
+  { when: 'Late afternoon', moment: 'Review with an enterprise client', item: byTitle['Enterprise exposure'] },
+  { when: 'Whenever suits', moment: 'Your hours, your rhythm', item: byTitle['Flexible working'] },
+].filter(d => d.item);
+
+/* How we hire: the path from a note to day one */
+const steps = [
+  { icon: 'paper-plane-tilt', who: 'You', title: 'Send a note', text: 'Fill in the blanks below. It takes two minutes and needs no cover letter.' },
+  { icon: 'envelope-open', who: 'Our founders', title: 'We read it', text: 'Every note is read by the founders. When there is a fit, now or later, we write back.' },
+  { icon: 'chats-circle', who: 'You and the team', title: 'A real conversation', text: 'A relaxed chat about what you have built and what you want to learn. No trick questions.' },
+  { icon: 'code', who: 'You, with help on hand', title: 'A small, real task', text: 'Something close to the work you would do here, so both sides can see the fit.' },
+  { icon: 'handshake', who: 'You and your mentor', title: 'Day one', text: 'You start on a live project, with someone beside you to learn from.' },
+];
+const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', 'Repeat'];
+---
+<Base title="Careers at Rapdfly | Tech jobs in Bangalore" description="Frontend, backend and project roles at Rapdfly, Bangalore: real enterprise work from day one, AI tools in every role and founders who mentor. Apply in minutes." schema={[breadcrumbs([{ name: 'Careers', path: '/careers' }])]}>
+  <!-- Hero: the honest status, with the energy of the place stuck on the wall beside it -->
+  <section class="cj-hero" id="top" data-stop>
+    <div class="wrap cj-hero-grid">
+      <div class="cj-hero-copy">
+        <span class="t-label" data-lift>Careers at Rapdfly</span>
+        {hiring
+          ? <h1 class="t-display cj-title" data-split>We're hiring <span class="t-quiet">in Bangalore</span></h1>
+          : <h1 class="t-display cj-title" data-split>No open roles right now, <span class="t-quiet">but we read every note</span></h1>}
+        <p class="t-lead" data-lift style="--i:4">We're a small team working on enterprise projects. We hire a few people at a time, freshers as well as experienced people. AI skills help, but they aren't required.</p>
+        <div class="hero-actions" data-lift style="--i:5">
+          <a class="btn btn--signal" href="#note">Apply now<span class="btn-ico"><i class="ph ph-arrow-down"></i><i class="ph ph-arrow-down"></i></span></a>
+          <a class="btn btn--ghost" href="#hiring">How we hire<span class="btn-ico"><i class="ph ph-arrow-down"></i><i class="ph ph-arrow-down"></i></span></a>
+        </div>
+      </div>
+
+      <div class="cj-wall" data-wall aria-label="Life at Rapdfly at a glance">
+        {stickers.map((s, i) => (
+          <div class:list={['cj-st', s.cls]} style={`--n:${i}`} data-depth={(i % 3) + 1}>
+            {s.big
+              ? <><b class="cj-st-big">{s.big}</b><span class="cj-st-text">{s.text}</span></>
+              : <><span class="cj-st-ico"><i class={`ph ph-${s.icon}`}></i></span><span class="cj-st-text">{s.text}</span></>}
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- The ticker: what we do all day -->
+  <div class="cj-band-clip" aria-hidden="true"><div class="cj-band">
+    <div class="marquee"><div class="marquee-track">{[...words, ...words, ...words, ...words].map(w => <span class="cj-word">{w}</span>)}</div></div></div>
+  </div>
+
+  <!-- A day at Rapdfly: swipe through it -->
+  <section class="section cj-day" id="life" data-stop>
+    <div class="wrap">
+      <div class="cj-head">
+        <div class="section-head">
+          <span class="t-label" data-lift>A day at Rapdfly</span>
+          <h2 class="t-h1" data-lift>What working here is like</h2>
+        </div>
+        <div class="cj-nav" data-lift>
+          <button class="icon-btn" type="button" data-day-prev aria-label="Earlier in the day"><i class="ph ph-arrow-left"></i></button>
+          <button class="icon-btn" type="button" data-day-next aria-label="Later in the day"><i class="ph ph-arrow-right"></i></button>
+        </div>
+      </div>
+    </div>
+    <ol class="cj-strip" data-day>
+      {day.map((d, i) => (
+        <li class:list={['cj-moment', { 'is-hot': d.hot }]} data-lift style={`--i:${i}`}>
+          <span class="cj-when"><i class="ph ph-clock"></i>{d.when}</span>
+          <span class="cj-moment-ico"><i class={`ph ph-${d.item.icon}`}></i></span>
+          <span class="cj-moment-line">{d.moment}</span>
+          <h3>{d.item.title}</h3>
+          <p>{d.item.text}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <!-- How we hire -->
+  <section class="section cj-hire" id="hiring" data-stop>
+    <div class="wrap">
+      <div class="section-head">
+        <span class="t-label" data-lift>How we hire</span>
+        <h2 class="t-h1" data-lift>Five steps from your note to day one</h2>
+        <p class="t-body" data-lift style="--i:3">You'll always know where you stand and what happens next.</p>
+      </div>
+      <ol class="cj-path" data-path style={`--steps:${steps.length}`}>
+        {steps.map((st, i) => (
+          <li class="cj-step" data-step style={`--i:${i}`}>
+            <span class="cj-step-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{st.title}</h3>
+            <p>{st.text}</p>
+            <span class="cj-step-who"><i class={`ph ph-${st.icon}`}></i>{st.who}</span>
+          </li>
+        ))}
+      </ol>
+      <div class="cj-hire-cta" data-lift>
+        <a class="btn btn--signal" href="#note">Start with step one<span class="btn-ico"><i class="ph ph-arrow-down"></i><i class="ph ph-arrow-down"></i></span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Roles -->
+  <section class="section cj-roles" id="roles" data-stop style="background:var(--bg-sunk)">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="t-label" data-lift>{hiring ? 'Open roles' : 'Roles we hire for'}</span>
+        <h2 class="t-h1" data-lift>{hiring ? 'Current openings' : 'Roles we hire for'}</h2>
+        {!hiring && <p class="t-body" data-lift style="--i:3">None of these is open today. They're the roles we fill most often. Ask to be notified and you'll hear from us before a role is posted anywhere.</p>}
+      </div>
+      <div class="cj-role-grid">
+        {roles.map((r, i) => (
+          <article class="cj-role card" data-lift style={`--i:${i}`} data-role-card={r.title}>
+            <div class="cj-role-top">
+              <span class:list={['cj-state', { 'is-open': hiring }]}><span aria-hidden="true"></span>{hiring ? 'Open now' : 'Not open yet'}</span>
+              <span class="chip chip--signal"><i class="ph ph-sparkle"></i>AI advantage</span>
+            </div>
+            <h3>{r.title}</h3>
+            <p class="t-body">{r.summary}</p>
+            <ul class="cj-skills">{r.skills.map(sk => <li>{sk}</li>)}</ul>
+            <p class="cj-ai"><i class="ph ph-sparkle"></i><span><b>AI skills, added advantage.</b> {r.aiPlus}</span></p>
+            <a class="btn btn--sm" href="#note" data-role={r.title}>{hiring ? 'Apply now' : 'Notify me when it opens'}<span class="btn-ico"><i class="ph ph-bell-simple"></i><i class="ph ph-bell-simple"></i></span></a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Life here: the six reasons, as a bento -->
+  <section class="section cj-life" data-stop>
+    <div class="wrap">
+      <div class="section-head">
+        <span class="t-label" data-lift>Why people stay</span>
+        <h2 class="t-h1" data-lift>What you get from day one</h2>
+      </div>
+      <ul class="cj-bento">
+        {life.map((l, i) => (
+          <li class:list={['cj-perk', `cj-perk--${i}`]} data-lift style={`--i:${i}`}>
+            <span class="cj-perk-ico"><i class={`ph ph-${l.icon}`}></i></span>
+            <h3>{l.title}</h3>
+            <p>{l.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- The letter -->
+  <section class="section cr-note" id="note" data-stop>
+    <div class="wrap">
+      <div class="section-head">
+        <span class="t-label" data-lift>Apply here</span>
+        <h2 class="t-h1" data-lift>Apply with one paragraph</h2>
+        <p class="t-body" data-lift style="--i:3">Fill in the highlighted blanks and send it. That's the whole application: no CV upload, no cover letter.</p>
+      </div>
+      <form class="letter card" id="letter" novalidate data-lift style="--i:2" aria-label="Job application">
+        <div class="letter-top">
+          <span class="letter-badge"><i class="ph ph-file-text"></i>Application form</span>
+          <ol class="letter-how">
+            <li><span>1</span>Click a highlighted blank and type</li>
+            <li><span>2</span>Pick your role and experience</li>
+            <li><span>3</span>Press Send my application</li>
+          </ol>
+        </div>
+        <div class="hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <p class="letter-text">
+          Hi Rapdfly, I'm
+          <label class="blank"><span class="sr-only">Your name</span><input name="name" required maxlength="120" autocomplete="name" placeholder="your name"></label>,
+          and I'd like to join as a
+          <label class="blank blank--select"><span class="sr-only">Role</span><select name="role">{roleOptions.map(o => <option>{o}</option>)}</select></label>.
+          I'm
+          <label class="blank blank--select"><span class="sr-only">Experience</span><select name="experience"><option>a fresher</option><option>1 to 3 years in</option><option>3 to 7 years in</option><option>more than 7 years in</option></select></label>,
+          and I'd love to work on
+          <label class="blank blank--wide"><span class="sr-only">What you want to work on</span><input name="interest" maxlength="200" placeholder="what excites you"></label>.
+          You can see my work at
+          <label class="blank blank--wide"><span class="sr-only">Portfolio, LinkedIn or CV link</span><input name="link" type="url" maxlength="200" placeholder="a link to your CV, LinkedIn or portfolio"></label>
+          and reach me at
+          <label class="blank blank--wide"><span class="sr-only">Email</span><input name="email" type="email" required maxlength="160" autocomplete="email" placeholder="your email"></label>.
+        </p>
+        <div class="cj-meter" aria-hidden="true"><span class="cj-meter-bar"><i data-meter></i></span><span class="cj-meter-text" data-meter-text>0 of 4 blanks filled</span></div>
+        <div class="letter-foot">
+          <button class="btn btn--signal" type="submit"><span>Send my application</span><span class="btn-ico"><i class="ph ph-paper-plane-tilt"></i><i class="ph ph-paper-plane-tilt"></i></span></button>
+          <p class="form-note"><i class="ph ph-lock-simple"></i>Goes straight to the founders' inbox. Never shared.</p>
+        </div>
+        <p class="form-status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* ---------- Hero ---------- */
+  .cj-hero { position: relative; padding: clamp(116px, 15vh, 160px) 0 clamp(56px, 7vw, 96px); overflow: clip; }
+  .cj-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .95fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
+  .cj-hero-copy { display: grid; gap: 26px; }
+  .cj-title { font-size: clamp(2.75rem, 1.2rem + 4.6vw, 5.75rem); }
+  .cj-hero-copy .t-lead { max-width: 48ch; }
+
+  /* The sticker wall: tilted cards that drift with the pointer */
+  .cj-wall { position: relative; height: clamp(420px, 44vw, 560px); }
+  .cj-st { --tx: 0px; --ty: 0px; position: absolute; display: grid; align-content: start; gap: 12px; width: clamp(190px, 17vw, 250px); padding: 22px; border-radius: 24px; box-shadow: var(--shadow-2);
+    transform: translate(var(--tx), var(--ty)) rotate(var(--rot)); transition: transform 600ms var(--ease-out), box-shadow 400ms ease; animation: cj-bob 7s var(--ease-inout) infinite; animation-delay: calc(var(--n) * -1.3s); }
+  @keyframes cj-bob { 50% { translate: 0 -8px; } }
+  .cj-st:hover { --rot: 0deg; z-index: 6; box-shadow: 0 2px 6px rgba(19,22,26,.06), 0 40px 80px -30px rgba(19,22,26,.4); }
+  .cj-st:nth-child(1) { --rot: -5deg; left: 4%; top: 8%; z-index: 3; width: clamp(210px, 19vw, 280px); }
+  .cj-st:nth-child(2) { --rot: 6deg; right: 4%; top: 0; z-index: 2; }
+  .cj-st:nth-child(3) { --rot: -3deg; right: 0; top: 40%; z-index: 4; }
+  .cj-st:nth-child(4) { --rot: 4deg; left: 14%; bottom: 4%; z-index: 5; }
+  .cj-st:nth-child(5) { --rot: -8deg; right: 18%; bottom: 0; z-index: 1; width: auto; padding: 14px 18px; }
+  .st-dark { background: var(--n-900); color: #fff; }
+  .st-red { background: var(--r-500); color: #fff; }
+  .st-light { background: var(--surface); border: 1px solid var(--line); }
+  .st-line { background: var(--bg); border: 1.5px dashed var(--line-2); box-shadow: none; }
+  .st-line .cj-st-text { font-size: .9375rem; }
+  .cj-st-big { font-family: var(--font-display); font-stretch: 75%; font-weight: 800; font-size: clamp(5rem, 4rem + 4vw, 7.5rem); line-height: .8; letter-spacing: -.05em; color: transparent; -webkit-text-stroke: 2px #fff; }
+  .cj-st-text { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(1.125rem, 1rem + .5vw, 1.375rem); letter-spacing: -.02em; line-height: 1.15; }
+  .cj-st-ico { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; font-size: 20px; background: color-mix(in oklab, currentColor 12%, transparent); }
+  .st-light .cj-st-ico { color: var(--signal-ink); background: var(--signal-wash); }
+  .st-line .cj-st-ico { display: none; }
+  @media (max-width: 960px) {
+    .cj-hero-grid { grid-template-columns: minmax(0, 1fr); }
+    .cj-wall { height: auto; display: flex; gap: 14px; overflow-x: auto; margin-inline: calc(-1 * var(--gutter)); padding: 18px var(--gutter) 26px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+    .cj-st { position: relative; inset: auto !important; flex: none; width: 220px !important; scroll-snap-align: start; animation: none; }
+    .cj-st:nth-child(5) { padding: 22px; }
+  }
+
+  /* ---------- The ticker ---------- */
+  .cj-band-clip { overflow: clip; padding-block: clamp(20px, 3vw, 44px); }
+  .cj-band { position: relative; z-index: 2; padding: clamp(16px, 2vw, 24px) 0; background: var(--n-900); color: #fff; rotate: -1.6deg; overflow: hidden; width: 104%; margin-left: -2%; }
+  .cj-band .marquee { -webkit-mask-image: none; mask-image: none; }
+  .cj-word { display: inline-flex; align-items: center; gap: clamp(22px, 3vw, 44px); padding-inline: clamp(11px, 1.5vw, 22px); font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 800; font-size: clamp(2rem, 1.2rem + 3vw, 4rem); letter-spacing: -.035em; line-height: 1; white-space: nowrap; }
+  .cj-word::after { content: ""; width: .28em; height: .28em; border-radius: 50%; background: var(--r-500); }
+  .cj-word:nth-child(even) { color: transparent; -webkit-text-stroke: 1.5px #fff; }
+
+  /* ---------- A day ---------- */
+  .cj-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  .cj-nav { display: flex; gap: 10px; }
+  .cj-nav .icon-btn:disabled { opacity: .35; pointer-events: none; }
+  .cj-strip { list-style: none; margin: clamp(32px, 4vw, 52px) 0 0; display: grid; grid-auto-flow: column; grid-auto-columns: clamp(260px, 26vw, 340px); gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: max(var(--gutter), calc((100vw - var(--max)) / 2)); padding: 8px max(var(--gutter), calc((100vw - var(--max)) / 2)) 28px; scrollbar-width: none; }
+  .cj-strip::-webkit-scrollbar { display: none; }
+  .cj-moment { scroll-snap-align: start; position: relative; display: grid; align-content: start; gap: 10px; min-height: 340px; padding: 26px; border-radius: 26px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-1); transition: transform 500ms var(--ease-out), box-shadow 400ms ease; }
+  @media (hover: hover) { .cj-moment:hover { transform: translateY(-6px) rotate(-1deg); box-shadow: var(--shadow-2); } }
+  .cj-when { display: inline-flex; align-items: center; gap: 7px; justify-self: start; padding: 6px 12px; border-radius: var(--r-pill); background: var(--surface-2); font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); }
+  .cj-moment-ico { display: grid; place-items: center; width: 56px; height: 56px; margin-top: 18px; border-radius: 16px; background: var(--signal-wash); color: var(--signal-ink); font-size: 26px; }
+  .cj-moment-line { margin-top: auto; padding-top: 14px; font-size: .875rem; color: var(--text-3); }
+  .cj-moment h3 { font-size: 1.375rem; letter-spacing: -.02em; line-height: 1.15; }
+  .cj-moment p { font-size: .9375rem; line-height: 1.55; color: var(--text-2); }
+  .cj-moment.is-hot { background: var(--r-500); border-color: transparent; color: #fff; }
+  .cj-moment.is-hot .cj-when, .cj-moment.is-hot .cj-moment-ico { background: rgba(255,255,255,.18); color: #fff; }
+  .cj-moment.is-hot .cj-moment-line, .cj-moment.is-hot p { color: rgba(255,255,255,.88); }
+
+  /* ---------- How we hire ---------- */
+  /* Five columns, each led by a large outlined numeral that fills as you reach it */
+  .cj-path { list-style: none; margin: clamp(40px, 5vw, 64px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(var(--steps), minmax(0, 1fr)); }
+  .cj-step { position: relative; display: grid; align-content: start; gap: 12px; padding: 22px clamp(14px, 1.6vw, 24px) 6px; border-left: 1px solid var(--line); }
+  .cj-step:first-child { border-left: 0; padding-left: 0; }
+  .cj-step::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--line-2); transition: background-color 500ms ease; }
+  .cj-step.is-on::before { background: var(--r-500); }
+  .cj-step-num { font-family: var(--font-display); font-stretch: 75%; font-weight: 800; font-size: clamp(3.75rem, 2.6rem + 3.2vw, 6rem); line-height: .9; letter-spacing: -.04em; color: transparent; -webkit-text-stroke: 1.5px var(--text-3); transition: color 500ms ease, -webkit-text-stroke-color 500ms ease; }
+  .cj-step.is-on .cj-step-num { color: var(--r-500); -webkit-text-stroke-color: var(--r-500); }
+  .cj-step h3 { margin-top: 6px; font-size: clamp(1.25rem, 1.05rem + .6vw, 1.625rem); letter-spacing: -.025em; line-height: 1.1; }
+  .cj-step p { font-size: .9375rem; line-height: 1.55; color: var(--text-2); max-width: 30ch; }
+  .cj-step-who { display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; font-size: .8125rem; font-weight: 650; color: var(--text-3); }
+  .cj-step-who i { font-size: 16px; color: var(--signal-ink); }
+  .cj-hire-cta { margin-top: clamp(32px, 4vw, 48px); }
+  @media (max-width: 900px) {
+    .cj-path { grid-template-columns: minmax(0, 1fr); }
+    .cj-step { grid-template-columns: auto minmax(0, 1fr); column-gap: 20px; padding: 22px 0 24px; border-left: 0; }
+    .cj-step-num { grid-row: span 3; font-size: 3.5rem; }
+  }
+
+  /* ---------- Roles ---------- */
+  .cj-role-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: clamp(36px, 5vw, 56px); }
+  .cj-role { position: relative; display: flex; flex-direction: column; gap: 16px; padding: clamp(22px, 2.4vw, 32px); overflow: hidden; transition: transform 500ms var(--ease-out), box-shadow 400ms ease; }
+  .cj-role::before { content: ""; position: absolute; left: 0; top: 0; height: 4px; width: 100%; background: var(--r-500); transform: scaleX(0); transform-origin: 0 50%; transition: transform 600ms var(--ease-out); }
+  @media (hover: hover) { .cj-role:hover { transform: translateY(-6px); box-shadow: var(--shadow-2); } .cj-role:hover::before { transform: scaleX(1); } }
+  .cj-role-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .cj-state { display: inline-flex; align-items: center; gap: 8px; font-size: .8125rem; font-weight: 650; color: var(--text-3); }
+  .cj-state > span { width: 8px; height: 8px; border-radius: 50%; background: var(--text-3); }
+  .cj-state.is-open { color: var(--ok-500); } .cj-state.is-open > span { background: var(--ok-500); }
+  .cj-role h3 { font-size: clamp(1.5rem, 1.2rem + .9vw, 2rem); letter-spacing: -.03em; line-height: 1.05; }
+  .cj-skills { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .cj-skills li { padding: 6px 11px; border-radius: var(--r-pill); background: var(--surface-2); font-size: .8125rem; color: var(--text-2); }
+  .cj-ai { display: grid; grid-template-columns: 18px 1fr; gap: 10px; font-size: .875rem; line-height: 1.5; color: var(--text-2); padding: 14px; border-radius: 14px; background: var(--signal-wash); }
+  .cj-ai i { color: var(--signal-ink); margin-top: 3px; }
+  .cj-ai b { color: var(--text); }
+  .cj-role .btn { align-self: flex-start; margin-top: auto; }
+  @media (max-width: 1000px) { .cj-role-grid { grid-template-columns: minmax(0, 1fr); } }
+
+  /* ---------- Life bento ---------- */
+  .cj-bento { list-style: none; margin: clamp(36px, 5vw, 56px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(210px, auto); gap: 16px; }
+  .cj-perk { display: grid; align-content: space-between; gap: 18px; padding: clamp(22px, 2.4vw, 30px); border-radius: 26px; background: var(--surface); border: 1px solid var(--line); transition: transform 500ms var(--ease-out); }
+  @media (hover: hover) { .cj-perk:hover { transform: translateY(-4px) rotate(-.6deg); } }
+  .cj-perk h3 { font-size: clamp(1.25rem, 1.05rem + .6vw, 1.625rem); letter-spacing: -.025em; line-height: 1.1; margin-top: auto; }
+  .cj-perk p { font-size: .9375rem; line-height: 1.55; color: var(--text-2); }
+  .cj-perk-ico { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: var(--surface-2); color: var(--text); font-size: 26px; }
+  .cj-perk--0 { grid-column: span 2; grid-row: span 2; background: var(--n-900); color: #fff; border-color: transparent; }
+  .cj-perk--0 h3 { font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.75rem); }
+  .cj-perk--0 p { color: rgba(255,255,255,.78); font-size: 1.0625rem; max-width: 40ch; }
+  .cj-perk--0 .cj-perk-ico { width: 72px; height: 72px; font-size: 36px; background: var(--r-500); color: #fff; }
+  .cj-perk--4, .cj-perk--5 { grid-column: span 2; }
+  .cj-perk--1 { grid-column: span 2; background: var(--r-500); color: #fff; border-color: transparent; }
+  .cj-perk--1 p { color: rgba(255,255,255,.88); }
+  .cj-perk--1 .cj-perk-ico { background: rgba(255,255,255,.18); color: #fff; }
+  @media (max-width: 1000px) { .cj-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cj-perk--0 { grid-row: auto; } }
+  @media (max-width: 600px) { .cj-bento { grid-template-columns: minmax(0, 1fr); } .cj-perk--0, .cj-perk--1, .cj-perk--4, .cj-perk--5 { grid-column: auto; } }
+
+  /* ---------- The letter ---------- */
+  .letter { margin-top: clamp(32px, 4vw, 56px); padding: clamp(24px, 4vw, 56px); display: grid; gap: 28px; min-width: 0; grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
+  .letter-text { font-size: clamp(1.25rem, 1rem + 1.1vw, 2rem); line-height: 2.1; letter-spacing: -.01em; color: var(--text-2); max-width: 46ch; min-width: 0; }
+  .blank { display: inline-block; vertical-align: baseline; max-width: 100%; }
+  /* Blanks look like fields: a soft red tint and a dashed line, so nobody mistakes the letter for plain text */
+  .blank input, .blank select { max-width: 100%; font: inherit; font-weight: 650; color: var(--text); background: color-mix(in oklab, var(--r-500) 7%, transparent); border: 0; border-bottom: 2px dashed color-mix(in oklab, var(--r-500) 60%, var(--line-2)); border-radius: 8px 8px 0 0; padding: 0 8px 2px; min-width: 7ch; field-sizing: content; transition: border-color var(--d-ui) ease, background-color var(--d-ui) ease; }
+  .blank--wide input { min-width: 14ch; }
+  .blank input:hover, .blank select:hover { background: color-mix(in oklab, var(--r-500) 11%, transparent); }
+  .letter-top { display: flex; align-items: center; justify-content: space-between; gap: 14px 24px; flex-wrap: wrap; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+  .letter-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: var(--r-pill); background: var(--r-500); color: #fff; font-size: .8125rem; font-weight: 700; letter-spacing: .02em; }
+  .letter-how { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; }
+  .letter-how li { display: inline-flex; align-items: center; gap: 8px; font-size: .875rem; color: var(--text-2); }
+  .letter-how span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--surface-2); font-size: .75rem; font-weight: 700; color: var(--text); }
+  .blank select { appearance: none; cursor: pointer; padding-right: 1.1em; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23E81A1A' stroke-width='1.6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 2px center; background-size: .5em; }
+  .blank select option { color: initial; }
+  /* The dropdowns: a card in the site's own style where the browser allows it (Chrome, Edge); elsewhere the native list */
+  @supports (appearance: base-select) {
+    .blank select, .blank select::picker(select) { appearance: base-select; }
+    .blank select { background-image: none; padding-right: 4px; align-items: baseline; gap: .3em; }
+    .blank select::picker-icon { content: ""; width: .5em; height: .5em; align-self: center; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23E81A1A' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat center / contain; transition: rotate var(--d-ui) var(--ease-out); }
+    .blank select:open::picker-icon { rotate: 180deg; }
+    .blank select:open { border-bottom-color: var(--r-500); background: var(--signal-wash); }
+    .blank select::picker(select) { margin-top: 10px; padding: 6px; min-width: anchor-size(width); border: 1px solid var(--line); border-radius: 18px; background: var(--surface); box-shadow: var(--shadow-2); opacity: 0; translate: 0 -6px; transition: opacity 180ms ease, translate 220ms var(--ease-out), overlay 220ms allow-discrete, display 220ms allow-discrete; }
+    .blank select:open::picker(select) { opacity: 1; translate: 0 0; }
+    @starting-style { .blank select:open::picker(select) { opacity: 0; translate: 0 -6px; } }
+    .blank select option { display: flex; align-items: center; gap: 12px; padding: 11px 16px; border-radius: 12px; font-family: var(--font-sans); font-size: 1rem; font-weight: 550; letter-spacing: 0; line-height: 1.3; color: var(--text-2); background: transparent; cursor: pointer; transition: background-color var(--d-ui) ease, color var(--d-ui) ease; }
+    .blank select option:hover, .blank select option:focus-visible { outline: none; background: var(--surface-2); color: var(--text); }
+    .blank select option:checked { background: var(--signal-wash); color: var(--signal-ink); font-weight: 700; }
+    .blank select option::checkmark { order: 1; margin-left: auto; content: ""; width: 14px; height: 14px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath d='M2.5 7.5 5.5 10.5 11.5 3.5' fill='none' stroke='%23E81A1A' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain; }
+    .blank select option:not(:checked)::checkmark { visibility: hidden; }
+  }
+  @media (prefers-reduced-motion: reduce) { .blank select::picker(select) { transition: none; } }
+  .blank input::placeholder { color: var(--text-3); font-weight: 400; font-style: italic; }
+  .blank input:focus, .blank select:focus { outline: none; border-bottom-color: var(--r-500); background: var(--signal-wash); }
+  .blank.is-filled input { border-bottom-color: var(--text); }
+  .blank[data-invalid] input { border-bottom-color: var(--r-500); }
+  .cj-meter { display: flex; align-items: center; gap: 14px; }
+  .cj-meter-bar { position: relative; flex: 0 1 240px; height: 8px; border-radius: 8px; background: var(--surface-2); overflow: hidden; }
+  .cj-meter-bar i { position: absolute; inset: 0; border-radius: inherit; background: var(--r-500); transform-origin: 0 50%; transform: scaleX(var(--m, 0)); transition: transform 500ms var(--ease-out); }
+  .cj-meter-text { font-size: .875rem; color: var(--text-3); }
+  .letter-foot { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  .letter-foot .form-note { margin: 0; }
+  @media (max-width: 640px) { .letter-text { line-height: 1.9; } .blank--wide { display: block; width: 100%; margin: 2px 0; } .blank--wide input { width: 100%; min-width: 0; } }
+  @supports not (field-sizing: content) { .blank input { width: 12ch; } .blank--wide input { width: 22ch; max-width: 100%; } }
+
+  /* Dark mode: the black pieces would vanish into the page, so lift them */
+  :global([data-theme="dark"]) .st-dark, :global([data-theme="dark"]) .cj-perk--0 { background: var(--surface-2); border: 1px solid var(--line-2); }
+  :global([data-theme="dark"]) .cj-band { background: var(--r-500); }
+  :global([data-theme="dark"]) .cj-word::after { background: #fff; }
+
+  @media (prefers-reduced-motion: reduce) { .cj-st { animation: none; } }
+</style>
+
+<script>
+  import { reduce, finePointer, scrollToTarget } from '../scripts/motion';
+  import { sendEnquiry } from '../scripts/send';
+
+  const letter = document.querySelector<HTMLFormElement>('#letter')!;
+  const roleSelect = letter.querySelector<HTMLSelectElement>('[name="role"]')!;
+  const blanks = [...letter.querySelectorAll<HTMLInputElement>('.blank input')];
+  const meter = letter.querySelector<HTMLElement>('[data-meter]')!;
+  const meterText = letter.querySelector<HTMLElement>('[data-meter-text]')!;
+
+  /* The meter fills as the blanks do */
+  function updateMeter() {
+    const filled = blanks.filter(i => i.value.trim()).length;
+    blanks.forEach(i => i.closest('.blank')!.classList.toggle('is-filled', !!i.value.trim()));
+    meter.style.setProperty('--m', String(filled / blanks.length));
+    meterText.textContent = filled === blanks.length ? 'All set. Send it when you are ready.' : `${filled} of ${blanks.length} blanks filled`;
+  }
+  blanks.forEach(i => i.addEventListener('input', updateMeter));
+  updateMeter();
+
+  const toLetter = (role?: string) => {
+    if (role && [...roleSelect.options].some(o => o.value === role)) roleSelect.value = role;
+    scrollToTarget(document.getElementById('note')!, -24);
+    setTimeout(() => letter.querySelector<HTMLInputElement>('[name="name"]')?.focus({ preventScroll: true }), 700);
+  };
+
+  /* Sticker wall: cards drift away from the pointer, each at its own depth */
+  const wall = document.querySelector<HTMLElement>('[data-wall]');
+  if (wall && finePointer && !reduce) {
+    const cards = [...wall.querySelectorAll<HTMLElement>('.cj-st')];
+    wall.addEventListener('pointermove', e => {
+      const r = wall.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      cards.forEach(c => { const d = +(c.dataset.depth || 1); c.style.setProperty('--tx', `${x * d * -14}px`); c.style.setProperty('--ty', `${y * d * -14}px`); });
+    });
+    wall.addEventListener('pointerleave', () => cards.forEach(c => { c.style.setProperty('--tx', '0px'); c.style.setProperty('--ty', '0px'); }));
+  }
+
+  /* A day: the arrow buttons page through the strip */
+  const strip = document.querySelector<HTMLElement>('[data-day]');
+  const prev = document.querySelector<HTMLButtonElement>('[data-day-prev]');
+  const next = document.querySelector<HTMLButtonElement>('[data-day-next]');
+  if (strip && prev && next) {
+    const step = () => (strip.querySelector<HTMLElement>('.cj-moment')?.offsetWidth ?? 300) + 18;
+    const sync = () => { prev.disabled = strip.scrollLeft < 8; next.disabled = strip.scrollLeft + strip.clientWidth > strip.scrollWidth - 8; };
+    prev.addEventListener('click', () => strip.scrollBy({ left: -step(), behavior: reduce ? 'auto' : 'smooth' }));
+    next.addEventListener('click', () => strip.scrollBy({ left: step(), behavior: reduce ? 'auto' : 'smooth' }));
+    strip.addEventListener('scroll', sync, { passive: true });
+    addEventListener('resize', sync); sync();
+  }
+
+  /* How we hire: the line fills and each step lights up as the section scrolls past */
+  const path = document.querySelector<HTMLElement>('[data-path]');
+  if (path) {
+    const stepEls = [...path.querySelectorAll<HTMLElement>('[data-step]')];
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const r = path.getBoundingClientRect(), vh = innerHeight;
+      const p = reduce ? 1 : Math.min(1, Math.max(0, (vh * .85 - r.top) / (r.height + vh * .35)));
+      path.style.setProperty('--fill', p.toFixed(3));
+      stepEls.forEach((el, i) => el.classList.toggle('is-on', p >= i / (stepEls.length - 1) - .001));
+    };
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    addEventListener('resize', update); update();
+  }
+
+  /* Role buttons preselect the role in the letter */
+  document.querySelectorAll<HTMLElement>('[data-role]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); toLetter(a.dataset.role); }));
+
+  /* The letter goes to the same /api/contact function as every other form */
+  const renderedAt = Date.now();
+  letter.addEventListener('submit', async e => {
+    e.preventDefault();
+    let first: HTMLInputElement | null = null;
+    blanks.forEach(input => {
+      const ok = input.checkValidity();
+      input.closest('.blank')!.toggleAttribute('data-invalid', !ok);
+      if (!ok && !first) first = input;
+    });
+    if (first) { (first as HTMLInputElement).focus(); return; }
+    const d = Object.fromEntries(new FormData(letter).entries()) as Record<string, string>;
+    const btn = letter.querySelector<HTMLButtonElement>('[type="submit"]')!, label = btn.querySelector('span')!;
+    const status = letter.querySelector<HTMLElement>('.form-status')!;
+    btn.setAttribute('aria-busy', 'true'); label.textContent = 'Sending';
+    status.textContent = ''; status.removeAttribute('data-state');
+    try {
+      await sendEnquiry({
+        name: d.name, email: d.email,
+        engagementModel: 'Careers',
+        service: `Open application: ${d.role}`,
+        message: `Hi Rapdfly, I'm ${d.name}, and I'd like to join as a ${d.role}. I'm ${d.experience}, and I'd love to work on ${d.interest || '(not said)'}. You can see my work at ${d.link || '(no link given)'} and reach me at ${d.email}.`,
+        website: d.website || '', elapsed: Date.now() - renderedAt,
+      });
+      status.dataset.state = 'ok';
+      status.textContent = `Thanks, ${d.name.split(' ')[0]}. Your note has gone to our team by email; we'll reply to ${d.email} when there's a fit.`;
+      letter.reset(); updateMeter();
+    } catch (err) {
+      status.dataset.state = 'error';
+      status.textContent = `${(err as Error).message} You can also write to gowtham@rapdfly.com.`;
+    } finally { btn.removeAttribute('aria-busy'); label.textContent = 'Send my application'; }
+  });
+</script>

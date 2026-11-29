@@ -1,0 +1,23 @@
+---
+/* A phone, for showing a product's app screen: dark frame, rounded screen,
+   island and status bar. Everything inside is sized in em, so the phone
+   scales with the font size its parent gives it. */
+interface Props { time?: string; class?: string; dark?: boolean }
+const { time = '08:42', class: cls, dark = false } = Astro.props;
+---
+<div class:list={['phn', { 'is-dark': dark }, cls]}>
+  <div class="phn-screen">
+    <div class="phn-status"><b>{time}</b><span class="phn-island"></span><span class="phn-icons"><i class="ph ph-cell-signal-full"></i><i class="ph ph-wifi-high"></i><i class="ph ph-battery-full"></i></span></div>
+    <slot />
+  </div>
+</div>
+
+<style>
+  .phn { width: 20em; aspect-ratio: 9 / 18.6; padding: .55em; border-radius: 3em; background: linear-gradient(145deg, #2b2f36, #111317); box-shadow: inset 0 0 0 .12em #3d424b, 0 2.4em 4em -1.6em rgba(10, 20, 15, .55), 0 .6em 1.4em -.6em rgba(10, 20, 15, .35); }
+  .phn-screen { position: relative; height: 100%; overflow: hidden; border-radius: 2.5em; background: #f6f7f5; display: flex; flex-direction: column; }
+  .is-dark .phn-screen { background: #111317; color: #fff; }
+  .phn-status { flex: none; display: flex; align-items: center; justify-content: space-between; padding: .9em 1.5em .4em; font-size: .78em; }
+  .phn-status b { font-weight: 700; }
+  .phn-island { width: 6.2em; height: 1.75em; border-radius: 1em; background: #0b0c0e; }
+  .phn-icons { display: inline-flex; gap: .3em; font-size: .95em; }
+</style>

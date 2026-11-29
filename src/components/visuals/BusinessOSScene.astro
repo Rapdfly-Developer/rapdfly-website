@@ -1,0 +1,130 @@
+---
+/* Business OS, shown by what it fixes: on the left, the loose pieces a business
+   juggles today (a spreadsheet, an email thread, a sticky note, a chat
+   question); on the right, the same facts gathered into one client record in
+   Business OS: the deal, the project, the licence and the portal.
+   Built in HTML and sized with container units, so it fills any box. */
+interface Props { class?: string; [key: string]: unknown }
+const { class: cls, ...rest } = Astro.props;
+const tiles = [
+  { icon: 'chart-line-up', mod: 'CRM', title: 'Deal won', value: '₹48.2L', note: 'ERP roll-out, signed 12 Nov', tone: 'crm' },
+  { icon: 'kanban', mod: 'Projects', title: 'ERP roll-out', value: '72%', note: 'Next milestone: data migration', tone: 'proj', bar: 72 },
+  { icon: 'key', mod: 'Licenses', title: 'Renews in', value: '7 days', note: '40 seats, reminder sent', tone: 'lic' },
+  { icon: 'user-circle', mod: 'Client portal', title: 'Open requests', value: '3', note: 'Latest: report access', tone: 'portal' },
+];
+---
+<div class:list={['bos', cls]} role="img" aria-label="Business OS gathers what was scattered across spreadsheets, email, sticky notes and chat into one client record: the deal in the CRM, project progress, licence renewals and client portal requests" {...rest}>
+  <div class="bos-in" aria-hidden="true">
+    <!-- Before: the loose pieces -->
+    <div class="bos-loose">
+      <div class="bos-bit bos-sheet" style="--r:-4deg;--d:0">
+        <span class="bos-file"><i class="ph ph-file-xls"></i>leads_final_v3.xlsx</span>
+        <span class="bos-grid">{Array.from({ length: 12 }, (_, i) => <i class:list={{ on: i === 4 || i === 9 }}></i>)}</span>
+      </div>
+      <div class="bos-bit bos-mail" style="--r:3deg;--d:1">
+        <span class="bos-file"><i class="ph ph-envelope-simple"></i>Re: Re: Fwd: renewal?</span>
+        <span class="bos-lines"><i></i><i></i><i style="width:55%"></i></span>
+      </div>
+      <div class="bos-bit bos-note" style="--r:-2deg;--d:2">Call Acme about<br />the invoice!!</div>
+      <div class="bos-bit bos-chat" style="--r:2deg;--d:3">
+        <span class="bos-who">PM</span>
+        <span>Which version did the client approve?</span>
+      </div>
+    </div>
+
+    <!-- The handover arrow -->
+    <svg class="bos-arrow" viewBox="0 0 120 60"><path d="M4 40 C 40 8, 76 8, 108 30" /><path d="M96 20 L110 31 L94 38" /></svg>
+
+    <!-- After: one record -->
+    <div class="bos-win">
+      <div class="bos-bar">
+        <span class="bos-logo">RF</span><b>Business OS</b>
+        <span class="bos-search"><i class="ph ph-magnifying-glass"></i>Acme</span>
+      </div>
+      <div class="bos-body">
+        <div class="bos-side">
+          {['chart-line-up', 'kanban', 'key', 'user-circle'].map((ic, i) => <span class:list={{ on: i === 0 }}><i class={`ph ph-${ic}`}></i></span>)}
+        </div>
+        <div class="bos-main">
+          <div class="bos-client">
+            <span class="bos-avatar">AC</span>
+            <div><b>Acme Industries</b><small>Client since 2023 · Bangalore</small></div>
+            <span class="bos-role"><i class="ph ph-lock-simple"></i>Sales view</span>
+          </div>
+          <div class="bos-tiles">
+            {tiles.map((t, i) => (
+              <div class:list={['bos-tile', `t-${t.tone}`]} style={`--d:${i}`}>
+                <span class="bos-mod"><i class={`ph ph-${t.icon}`}></i>{t.mod}</span>
+                <span class="bos-t">{t.title}</span>
+                <b class="bos-v">{t.value}</b>
+                {t.bar && <span class="bos-prog"><i style={`width:${t.bar}%`}></i></span>}
+                <small>{t.note}</small>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .bos { --u: min(1cqw, 1.75cqh); container-type: size; overflow: hidden; display: grid; place-items: center;
+    background: radial-gradient(120% 90% at 78% 60%, color-mix(in oklab, var(--r-500) 7%, var(--bg-sunk)), var(--bg-sunk) 70%); }
+  .bos::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(color-mix(in oklab, var(--text) 10%, transparent) 1px, transparent 1.4px); background-size: calc(var(--u) * 2.4) calc(var(--u) * 2.4); -webkit-mask-image: linear-gradient(90deg, #000, transparent 55%); mask-image: linear-gradient(90deg, #000, transparent 55%); }
+  .bos-in { position: relative; width: calc(var(--u) * 94); height: calc(var(--u) * 52); display: grid; grid-template-columns: 27% 6% 67%; align-items: center; font-size: calc(var(--u) * 1.85); color: var(--text); }
+
+  /* Loose pieces */
+  .bos-loose { position: relative; height: 100%; }
+  .bos-bit { position: absolute; width: 96%; padding: .9em 1em; border-radius: .9em; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 .4em 1.2em -.5em rgba(19, 22, 26, .25); rotate: var(--r); animation: bos-drift 8s var(--ease-inout) infinite; animation-delay: calc(var(--d) * -2s); }
+  @keyframes bos-drift { 50% { translate: 0 -.35em; } }
+  .bos-sheet { top: 4%; left: 0; }
+  .bos-mail { top: 30%; left: 6%; }
+  .bos-note { top: 55%; left: 0; width: 62%; background: #FFE58F; border-color: #F2CF5B; color: #5B4A12; font-family: var(--font-display); font-weight: 700; line-height: 1.25; }
+  .bos-chat { top: 74%; left: 10%; width: 90%; display: flex; gap: .6em; align-items: flex-start; font-size: .92em; color: var(--text-2); }
+  .bos-file { display: flex; align-items: center; gap: .4em; font-size: .85em; font-weight: 650; color: var(--text-2); white-space: nowrap; overflow: hidden; }
+  .bos-sheet .bos-file i { color: #1F7A45; } .bos-mail .bos-file i { color: var(--text-3); }
+  .bos-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; margin-top: .6em; }
+  .bos-grid i { height: .8em; background: var(--surface-2); border-radius: 2px; }
+  .bos-grid i.on { background: color-mix(in oklab, #E0A800 40%, var(--surface-2)); }
+  .bos-lines { display: grid; gap: .35em; margin-top: .6em; }
+  .bos-lines i { height: .45em; border-radius: .3em; background: var(--surface-2); }
+  .bos-who { flex: none; display: grid; place-items: center; width: 2em; height: 2em; border-radius: 50%; background: var(--surface-2); font-size: .75em; font-weight: 700; color: var(--text-2); }
+
+  .bos-arrow { width: 100%; height: auto; fill: none; stroke: var(--r-500); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 6 7; animation: bos-flow 1.6s linear infinite; }
+  .bos-arrow path:last-child { stroke-dasharray: none; }
+  @keyframes bos-flow { to { stroke-dashoffset: -26; } }
+
+  /* The Business OS window */
+  .bos-win { border-radius: 1.1em; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 1.6em 3em -1.4em rgba(19, 22, 26, .35), 0 .2em .5em rgba(19, 22, 26, .05); overflow: hidden; }
+  .bos-bar { display: flex; align-items: center; gap: .6em; padding: .7em 1em; border-bottom: 1px solid var(--line); background: var(--surface-2); font-size: .95em; }
+  .bos-logo { display: grid; place-items: center; width: 1.8em; height: 1.8em; border-radius: .4em; background: var(--r-500); color: #fff; font-size: .75em; font-weight: 800; }
+  .bos-search { margin-left: auto; display: inline-flex; align-items: center; gap: .4em; padding: .25em .8em; border-radius: 2em; border: 1px solid var(--line); background: var(--surface); font-size: .8em; color: var(--text-3); }
+  .bos-body { display: grid; grid-template-columns: 3em 1fr; }
+  .bos-side { display: grid; align-content: start; gap: .5em; padding: .9em .5em; border-right: 1px solid var(--line); }
+  .bos-side span { display: grid; place-items: center; height: 2em; border-radius: .5em; color: var(--text-3); font-size: 1.05em; }
+  .bos-side span.on { background: color-mix(in oklab, var(--r-500) 10%, var(--surface)); color: var(--signal-ink); }
+  .bos-main { padding: 1em 1.1em 1.2em; display: grid; gap: .9em; }
+  .bos-client { display: flex; align-items: center; gap: .7em; }
+  .bos-client b { display: block; font-size: 1.15em; letter-spacing: -.01em; }
+  .bos-client small { font-size: .78em; color: var(--text-3); }
+  .bos-avatar { display: grid; place-items: center; width: 2.4em; height: 2.4em; border-radius: .6em; background: var(--text); color: var(--bg); font-size: .85em; font-weight: 800; }
+  .bos-role { margin-left: auto; display: inline-flex; align-items: center; gap: .35em; padding: .25em .7em; border-radius: 2em; background: var(--surface-2); font-size: .72em; font-weight: 650; color: var(--text-2); white-space: nowrap; }
+  .bos-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: .6em; }
+  .bos-tile { --c: var(--r-500); display: grid; gap: .2em; align-content: start; padding: .8em .9em; border-radius: .8em; border: 1px solid var(--line); background: var(--surface); animation: bos-glow 8s ease-in-out infinite; animation-delay: calc(var(--d) * 2s); }
+  .t-crm { --c: #E81A1A; } .t-proj { --c: #2F6FDB; } .t-lic { --c: #B7791F; } .t-portal { --c: #13877A; }
+  @keyframes bos-glow { 0%, 20%, 100% { border-color: var(--line); } 8%, 14% { border-color: color-mix(in oklab, var(--c) 55%, var(--line)); box-shadow: 0 0 0 .2em color-mix(in oklab, var(--c) 10%, transparent); } }
+  .bos-mod { display: inline-flex; align-items: center; gap: .35em; font-size: .7em; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--c); }
+  .bos-t { font-size: .8em; color: var(--text-3); margin-top: .3em; }
+  .bos-v { font-size: 1.55em; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .bos-tile small { font-size: .72em; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bos-prog { height: .35em; border-radius: .3em; background: var(--surface-2); overflow: hidden; margin: .2em 0; }
+  .bos-prog i { display: block; height: 100%; border-radius: inherit; background: var(--c); }
+
+  /* Small boxes: the record alone */
+  @container (max-width: 520px) {
+    .bos-in { width: calc(var(--u) * 92); grid-template-columns: 1fr; font-size: calc(var(--u) * 2.6); }
+    .bos-loose, .bos-arrow { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .bos-bit, .bos-tile, .bos-arrow { animation: none; } }
+</style>

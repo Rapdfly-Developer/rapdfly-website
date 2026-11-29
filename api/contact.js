@@ -3,6 +3,7 @@ const nodemailer = require('nodemailer');
 const ALLOWED_ORIGINS = [
   'https://www.rapdfly.com',
   'https://rapdfly.com',
+  'https://rapdflyui.vercel.app',
 ];
 
 const RATE_LIMIT_MAX = 3;

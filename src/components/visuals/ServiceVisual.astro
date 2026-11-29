@@ -1,0 +1,224 @@
+---
+/* A service, drawn in code from its own description. One component, four
+   compositions, one per practice, so every service looks different while the
+   practices read as one family:
+     enterprise  hub and spoke: the module at the centre, its four parts wired to it
+     tech        a pipeline: four stages flow into the capability
+     consult     a journey: four milestones on a rising path to the goal
+     cloud       a stack: four layers under the cloud, with the provider's mark
+   Everything sits on a 16:10 stage fitted inside the box, so the drawing never
+   stretches; type is sized off the stage width (cqw). */
+interface Props {
+  service: { name: string; icon: string; points: string[]; logo?: string };
+  practice: 'enterprise' | 'tech' | 'consult' | 'cloud';
+  class?: string;
+  [key: string]: unknown;
+}
+const { service, practice, class: cls, ...rest } = Astro.props;
+
+const svgs = import.meta.glob<string>('../../assets/logos/*.svg', { query: '?raw', import: 'default', eager: true });
+const logo = service.logo ? svgs[`../../assets/logos/${service.logo}.svg`] : '';
+
+/* A stable number from the name: picks the highlighted point and small variations */
+let h = 2166136261;
+for (const c of service.name) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+const pick = (n: number, shift = 0) => (h >>> shift) % n;
+const hot = pick(4);
+const flip = pick(2, 3) === 1;
+const tilt = (pick(9, 5) - 4) * 4;          // background pattern rotation, -16..16deg
+const hue = (pick(7, 9) - 3) * 4;           // small hue shift per service
+const pts = service.points.slice(0, 4);
+const at = (x: number, y: number) => `left:${(x / 1.6).toFixed(3)}%;top:${y}%`;
+
+/* ---------- enterprise ---------- */
+const eMods = [[30, 22], [130, 22], [30, 78], [130, 78]] as const;
+const ePath = eMods.map(([x, y], i) => ((pick(2, i + 11) === 1) ? `M80 50 H${x} V${y}` : `M80 50 V${y} H${x}`));
+
+/* ---------- tech ---------- */
+const tY = (y: number) => (flip ? 100 - y + 4 : y);
+const tNodes = [[18, 70], [42, 40], [66, 68], [90, 38]].map(([x, y]) => [x, tY(y)] as const);
+const tBig = [128, 52] as const;
+const tPath = `M4 ${tY(82)} C 10 ${tY(76)}, 12 ${tNodes[0][1]}, ${tNodes[0][0]} ${tNodes[0][1]} S 34 ${tNodes[1][1]}, ${tNodes[1][0]} ${tNodes[1][1]} S 58 ${tNodes[2][1]}, ${tNodes[2][0]} ${tNodes[2][1]} S 82 ${tNodes[3][1]}, ${tNodes[3][0]} ${tNodes[3][1]} S 112 ${tBig[1]}, ${tBig[0]} ${tBig[1]}`;
+/* Labels alternate above and below; the first sits one row further out so it never meets the third */
+const tLabel = (i: number) => { const d = i === 0 ? 21 : 11; return tNodes[i][1] > 52 ? tNodes[i][1] + d : tNodes[i][1] - d; };
+
+/* ---------- consult ---------- */
+const jit = (i: number) => pick(5, i * 3 + 2) - 2;
+const cPins = [[20, 80], [48, 66], [76, 52], [104, 40]].map(([x, y], i) => [x, y + jit(i)] as const);
+const cGoal = [136, 26] as const;
+const cPath = `M2 92 C 12 88, 14 ${cPins[0][1]}, ${cPins[0][0]} ${cPins[0][1]} S 40 ${cPins[1][1]}, ${cPins[1][0]} ${cPins[1][1]} S 68 ${cPins[2][1]}, ${cPins[2][0]} ${cPins[2][1]} S 96 ${cPins[3][1]}, ${cPins[3][0]} ${cPins[3][1]} S 126 ${cGoal[1] + 8}, ${cGoal[0]} ${cGoal[1] + 8}`;
+
+/* ---------- cloud ---------- */
+const kX = 56;
+const kPlates = [84, 71, 58, 45];
+const plate = (cy: number, w = 30, d = 9) => `${kX - w},${cy} ${kX},${cy - d} ${kX + w},${cy} ${kX},${cy + d}`;
+const side = (cy: number, w = 30, d = 9, t = 3.2) => `${kX - w},${cy} ${kX},${cy + d} ${kX + w},${cy} ${kX + w},${cy + t} ${kX},${cy + d + t} ${kX - w},${cy + t}`;
+---
+<div class:list={['svv', `svv--${practice}`, cls]} style={`--hs:${hue}deg;--tilt:${tilt}deg`} role="img" aria-label={`${service.name}: ${pts.join(', ')}`} {...rest}>
+  <span class="svv-bg" aria-hidden="true"></span>
+  <div class="svv-stage" aria-hidden="true">
+
+    {practice === 'enterprise' && (
+      <>
+        <svg class="svv-lines" viewBox="0 0 160 100" preserveAspectRatio="none">
+          {ePath.map(d => <path d={d} class="svv-wire" />)}
+          {ePath.map((d, i) => <path d={d} class="svv-flow" style={`animation-delay:${-i * 0.7}s`} />)}
+          <rect x="62" y="32" width="36" height="36" rx="9" class="svv-halo" />
+        </svg>
+        <div class="svv-hub" style={at(80, 50)}><i class={`ph-light ph-${service.icon}`}></i></div>
+        {pts.map((p, i) => (
+          <span class:list={['svv-chip', 'svv-chip--mod', { 'is-hot': i === hot }]} style={at(eMods[i][0], eMods[i][1])}><b></b>{p}</span>
+        ))}
+      </>
+    )}
+
+    {practice === 'tech' && (
+      <>
+        <svg class="svv-lines" viewBox="0 0 160 100" preserveAspectRatio="none">
+          <path d={tPath} class="svv-track" />
+          <path d={tPath} class="svv-flow svv-flow--long" />
+          {tNodes.map(([x, y], i) => <g class:list={['svv-node', { 'is-hot': i === hot }]}><circle cx={x} cy={y} r="3.6" class="svv-node-ring" /><circle cx={x} cy={y} r="1.8" class="svv-node-dot" /></g>)}
+          <circle cx={tBig[0]} cy={tBig[1]} r="21" class="svv-orbit" />
+          <circle cx={tBig[0]} cy={tBig[1]} r="27" class="svv-orbit svv-orbit--2" />
+        </svg>
+        <div class="svv-core" style={at(tBig[0], tBig[1])}><i class={`ph-light ph-${service.icon}`}></i></div>
+        {pts.map((p, i) => (
+          <span class:list={['svv-chip', { 'is-hot': i === hot, 'is-start': tNodes[i][0] < 34 }]} style={at(tNodes[i][0], tLabel(i))}><em>{String(i + 1).padStart(2, '0')}</em>{p}</span>
+        ))}
+      </>
+    )}
+
+    {practice === 'consult' && (
+      <>
+        <svg class="svv-lines" viewBox="0 0 160 100" preserveAspectRatio="none">
+          <g class="svv-topo">
+            {[0, 1, 2, 3, 4].map(i => <ellipse cx="122" cy="20" rx={22 + i * 16} ry={12 + i * 9} />)}
+          </g>
+          <path d={cPath} class="svv-road" />
+          <path d={cPath} class="svv-road-dash" />
+          {cPins.map(([x, y], i) => <g class:list={['svv-pin', { 'is-hot': i === hot }]}><line x1={x} y1={y} x2={x} y2={y - 7} /><circle cx={x} cy={y} r="2.2" /></g>)}
+        </svg>
+        <div class="svv-goal" style={at(cGoal[0], cGoal[1])}><i class={`ph-light ph-${service.icon}`}></i><span class="svv-goal-pole"></span></div>
+        {pts.map((p, i) => (
+          <span class:list={['svv-chip', { 'is-hot': i === hot, 'is-start': cPins[i][0] < 34 }]} style={at(cPins[i][0], cPins[i][1] - 12)}>{p}</span>
+        ))}
+      </>
+    )}
+
+    {practice === 'cloud' && (
+      <>
+        <svg class="svv-lines" viewBox="0 0 160 100" preserveAspectRatio="none">
+          {kPlates.map((cy, i) => (
+            <g class:list={['svv-plate', { 'is-hot': i === hot }]} style={`--d:${i * 0.35}s`}>
+              <polygon points={side(cy)} class="svv-plate-side" />
+              <polygon points={plate(cy)} class="svv-plate-top" />
+              <line x1={kX + 30} y1={cy} x2="100" y2={cy} class="svv-leader" />
+            </g>
+          ))}
+          <path d="M56 45 V30" class="svv-leader svv-uplink" />
+        </svg>
+        <div class="svv-cloud" style={at(kX, 21)}>
+          <svg viewBox="0 0 120 70" class="svv-cloud-shape"><path d="M30 62 H92 A22 22 0 0 0 94 18 A30 30 0 0 0 40 14 A22 22 0 0 0 30 62 Z" /></svg>
+          {logo ? <span class="svv-cloud-logo" set:html={logo} /> : <i class={`ph-light ph-${service.icon}`}></i>}
+        </div>
+        {pts.map((p, i) => (
+          <span class:list={['svv-chip', 'svv-chip--layer', { 'is-hot': i === hot }]} style={`left:62.5%;top:${kPlates[i]}%`}>{p}</span>
+        ))}
+      </>
+    )}
+  </div>
+</div>
+
+<style>
+  .svv {
+    --ink: #17202b; --mut: #5b6672; --chip: rgb(255 255 255 / .86); --chip-line: rgb(23 32 43 / .08);
+    --a: #4b6584; --a2: #8aa1bb; --bg0: #f3f6f9; --bg1: #e3e9f0; --line: rgb(75 101 132 / .28); --red: #E81A1A;
+    position: relative; width: 100%; height: 100%; overflow: hidden; container-type: size; color: var(--ink);
+    background: radial-gradient(120% 120% at 15% 10%, var(--bg0), var(--bg1));
+    font-family: var(--font-sans, "Open Sans Variable", sans-serif);
+  }
+  .svv--enterprise { --a: hsl(calc(212deg + var(--hs)) 26% 40%); --a2: hsl(calc(212deg + var(--hs)) 30% 64%); --bg0: #f4f6f9; --bg1: #dfe5ec; --line: rgb(70 92 120 / .3); }
+  .svv--tech { --a: hsl(calc(248deg + var(--hs)) 46% 52%); --a2: hsl(calc(248deg + var(--hs)) 70% 72%); --bg0: #f5f4fd; --bg1: #e3e0f6; --line: rgb(96 84 190 / .26); }
+  .svv--consult { --a: hsl(calc(32deg + var(--hs)) 62% 42%); --a2: hsl(calc(36deg + var(--hs)) 70% 62%); --bg0: #fdf8f0; --bg1: #f1e3cc; --line: rgb(150 100 40 / .26); }
+  .svv--cloud { --a: hsl(calc(192deg + var(--hs)) 58% 36%); --a2: hsl(calc(190deg + var(--hs)) 60% 58%); --bg0: #f1f8fa; --bg1: #d9ecf1; --line: rgb(30 120 140 / .28); }
+  :global([data-theme="dark"]) .svv { --ink: #e9eef4; --mut: #9aa6b4; --chip: rgb(20 26 34 / .82); --chip-line: rgb(255 255 255 / .1); }
+  :global([data-theme="dark"]) .svv--enterprise { --bg0: #1a212b; --bg1: #10151c; --a2: #8ea6c2; --line: rgb(142 166 194 / .3); }
+  :global([data-theme="dark"]) .svv--tech { --bg0: #1d1a33; --bg1: #110f20; --a2: #a99cf5; --line: rgb(169 156 245 / .28); }
+  :global([data-theme="dark"]) .svv--consult { --bg0: #2a2015; --bg1: #17110a; --a2: #e3b06a; --line: rgb(227 176 106 / .26); }
+  :global([data-theme="dark"]) .svv--cloud { --bg0: #12262c; --bg1: #0a1619; --a2: #6fc6d8; --line: rgb(111 198 216 / .3); }
+
+  /* Background: a faint dot field, turned a little per service */
+  .svv-bg { position: absolute; inset: -30%; background-image: radial-gradient(var(--line) 1px, transparent 1.3px); background-size: 3.2cqw 3.2cqw; transform: rotate(var(--tilt)); -webkit-mask-image: radial-gradient(60% 55% at 50% 50%, #000, transparent); mask-image: radial-gradient(60% 55% at 50% 50%, #000, transparent); opacity: .9; }
+
+  /* The 16:10 stage, fitted inside whatever box we are given */
+  .svv-stage { position: absolute; left: 50%; top: 50%; width: min(100cqw, 160cqh); aspect-ratio: 16 / 10; translate: -50% -50%; container-type: inline-size; }
+  .svv-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .svv-stage > :not(svg) { position: absolute; translate: -50% -50%; }
+
+  /* Chips: the service's own points */
+  .svv-chip { display: inline-flex; align-items: center; gap: .55em; max-width: 30cqw; padding: .55em .9em; border-radius: 999px; background: var(--chip); border: 1px solid var(--chip-line); box-shadow: 0 .3cqw 1.4cqw -0.4cqw rgb(16 24 40 / .18); backdrop-filter: blur(6px); font-size: clamp(7px, 1.75cqw, 14px); font-weight: 600; line-height: 1.2; letter-spacing: -.005em; color: var(--ink); text-align: left; text-wrap: balance; }
+  .svv-chip em { font-style: normal; font-weight: 700; font-size: .8em; color: var(--a); font-variant-numeric: tabular-nums; }
+  .svv-chip b { flex: none; width: .6em; height: .6em; border-radius: .18em; background: var(--a2); }
+  .svv-chip.is-hot b, .svv-chip.is-hot::before { background: var(--red); }
+  .svv-chip.is-hot { border-color: color-mix(in oklab, var(--red) 30%, transparent); }
+  /* Near the left edge a chip grows rightwards from its point instead of centring on it */
+  .svv-stage > .svv-chip.is-start { translate: -1.4em -50%; }
+  .svv-chip--mod { border-radius: .8em; padding: .7em 1em; max-width: 32cqw; }
+  .svv-chip--layer { translate: 0 -50% !important; max-width: 34cqw; border-radius: .7em; }
+  .svv-chip--layer::before { content: ""; flex: none; width: .5em; height: .5em; border-radius: 50%; background: var(--a2); }
+
+  /* Shared SVG strokes */
+  .svv-wire, .svv-track, .svv-road { fill: none; stroke: var(--line); stroke-width: .5; vector-effect: non-scaling-stroke; }
+  .svv-wire { stroke-width: 1.6; stroke-linejoin: round; }
+  .svv-flow { fill: none; stroke: var(--a); stroke-width: 1.3; stroke-linecap: round; stroke-dasharray: .01 7; animation: svv-flow 2.8s linear infinite; }
+  .svv-flow--long { stroke-dasharray: .01 5; stroke-width: 1.4; }
+  @keyframes svv-flow { to { stroke-dashoffset: -14; } }
+
+  /* Enterprise */
+  .svv-halo { fill: none; stroke: var(--a2); stroke-width: .4; opacity: .5; transform-box: fill-box; transform-origin: center; animation: svv-pulse 3.6s ease-out infinite; }
+  @keyframes svv-pulse { from { transform: scale(1); opacity: .6; } to { transform: scale(1.5); opacity: 0; } }
+  .svv-hub { display: grid; place-items: center; width: 20cqw; aspect-ratio: 1; border-radius: 22%; background: linear-gradient(160deg, var(--a2), var(--a)); color: #fff; box-shadow: 0 1.6cqw 3.4cqw -1.4cqw color-mix(in oklab, var(--a) 80%, black), inset 0 1px 0 rgb(255 255 255 / .35); }
+  .svv-hub i { font-size: 10cqw; }
+
+  /* Tech */
+  .svv-track { stroke-width: 6; stroke: color-mix(in oklab, var(--a2) 22%, transparent); stroke-linecap: round; }
+  .svv-node-ring { fill: var(--chip); stroke: var(--a2); stroke-width: .5; }
+  .svv-node-dot { fill: var(--a); }
+  .svv-node.is-hot .svv-node-dot { fill: var(--red); }
+  .svv-orbit { fill: none; stroke: var(--a2); stroke-width: .35; stroke-dasharray: 1.4 2.2; transform-box: fill-box; transform-origin: center; animation: svv-spin 30s linear infinite; }
+  .svv-orbit--2 { opacity: .5; animation-duration: 46s; animation-direction: reverse; }
+  @keyframes svv-spin { to { transform: rotate(360deg); } }
+  .svv-core { display: grid; place-items: center; width: 22cqw; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--a2), var(--a) 70%); color: #fff; box-shadow: 0 0 0 1.2cqw color-mix(in oklab, var(--a2) 18%, transparent), 0 2cqw 4cqw -1.6cqw color-mix(in oklab, var(--a) 80%, black); }
+  .svv-core i { font-size: 10.5cqw; }
+
+  /* Consult */
+  .svv-topo ellipse { fill: none; stroke: var(--line); stroke-width: .3; opacity: .7; }
+  .svv-road { stroke-width: 7; stroke: color-mix(in oklab, var(--a2) 26%, transparent); stroke-linecap: round; }
+  .svv-road-dash { fill: none; stroke: var(--a); stroke-width: .45; stroke-dasharray: 2 2; stroke-linecap: round; animation: svv-flow 6s linear infinite; }
+  .svv-pin line { stroke: var(--a); stroke-width: .45; }
+  .svv-pin circle { fill: var(--chip); stroke: var(--a); stroke-width: .7; }
+  .svv-pin.is-hot circle { stroke: var(--red); fill: var(--red); }
+  .svv-goal { display: grid; place-items: center; width: 15cqw; aspect-ratio: 1; border-radius: 26%; background: linear-gradient(150deg, var(--a2), var(--a)); color: #fff; box-shadow: 0 1.6cqw 3cqw -1.2cqw color-mix(in oklab, var(--a) 85%, black); animation: svv-bob 5s ease-in-out infinite; }
+  .svv-goal i { font-size: 8cqw; }
+  .svv-goal-pole { position: absolute; left: 50%; top: 100%; width: .3cqw; height: 4cqw; background: var(--a); translate: -50% 0; border-radius: 1px; }
+  @keyframes svv-bob { 50% { transform: translateY(-.8cqw); } }
+
+  /* Cloud */
+  .svv-plate { animation: svv-float 5s ease-in-out infinite; animation-delay: var(--d); }
+  .svv-plate-top { fill: color-mix(in oklab, var(--a2) 26%, var(--bg0)); stroke: var(--a2); stroke-width: .35; }
+  .svv-plate-side { fill: color-mix(in oklab, var(--a) 55%, var(--bg1)); }
+  .svv-plate.is-hot .svv-plate-top { fill: color-mix(in oklab, var(--a2) 55%, var(--bg0)); }
+  .svv-leader { stroke: var(--a2); stroke-width: .35; stroke-dasharray: 1 1.2; fill: none; }
+  .svv-uplink { stroke-dasharray: .01 2.4; stroke-width: 1.1; stroke-linecap: round; stroke: var(--a); animation: svv-flow 2.2s linear infinite reverse; }
+  @keyframes svv-float { 50% { transform: translateY(-1.2px); } }
+  .svv-cloud { display: grid; place-items: center; width: 30cqw; aspect-ratio: 120 / 70; }
+  .svv-cloud-shape { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 1.2cqw 2cqw color-mix(in oklab, var(--a) 45%, transparent)); }
+  .svv-cloud-shape path { fill: var(--chip); stroke: var(--a2); stroke-width: 1; }
+  .svv-cloud i { position: relative; font-size: 8.5cqw; color: var(--a); margin-top: 1.4cqw; }
+  .svv-cloud-logo { position: relative; display: inline-flex; height: 7cqw; margin-top: 1.6cqw; color: var(--ink); }
+  .svv-cloud-logo :global(svg) { height: 100%; width: auto; max-width: 16cqw; fill: currentColor; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .svv-flow, .svv-halo, .svv-orbit, .svv-road-dash, .svv-goal, .svv-plate, .svv-uplink { animation: none; }
+  }
+</style>

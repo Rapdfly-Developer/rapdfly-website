@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rapdfly Design System</title>
+<meta name="description" content="The Rapdfly design system: brand, colour, type, voice, icons, motion and components.">
+<link rel="icon" href="../rf-favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@300..800&family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/light/style.css">
+<link rel="stylesheet" href="rf.css?v=1.3.3">
+<style>
+  /* Reference-page layout only. Everything visual comes from rf.css tokens. */
+  .ds-head { position: sticky; top: 0; z-index: 30; background: color-mix(in oklab, var(--bg) 82%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+  .ds-head .wrap { display: flex; align-items: center; gap: 16px; height: 64px; }
+  .ds-head nav { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; margin-left: auto; }
+  .ds-head nav a { padding: 6px 10px; border-radius: 999px; font-size: .8125rem; color: var(--text-2); white-space: nowrap; }
+  .ds-head nav a:hover { background: var(--surface-2); color: var(--text); }
+  .ds-sec { padding-block: clamp(64px, 8vw, 120px); border-bottom: 1px solid var(--line); }
+  .ds-sec > .wrap > header { display: grid; gap: 14px; margin-bottom: clamp(32px, 4vw, 56px); max-width: 760px; }
+  .ds-grid { display: grid; gap: 16px; }
+  .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  @media (max-width: 900px) { .g3, .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .g2, .g3, .g4 { grid-template-columns: 1fr; } }
+  .pad { padding: clamp(20px, 2.4vw, 32px); }
+  .note { font-size: .8125rem; color: var(--text-3); }
+  .kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; font-size: .8125rem; }
+  .kv dt { font-family: var(--font-mono); color: var(--text-3); }
+  .kv dd { margin: 0; color: var(--text-2); }
+
+  /* Cover */
+  .cover { padding-top: clamp(72px, 10vw, 140px); padding-bottom: clamp(56px, 7vw, 96px); position: relative; overflow: hidden; }
+  .cover-grid { display: grid; grid-template-columns: 1.25fr .75fr; gap: clamp(32px, 5vw, 80px); align-items: end; }
+  @media (max-width: 900px) { .cover-grid { grid-template-columns: 1fr; } }
+  .cover .flightpath { inset: auto 0 0 0; height: 100%; }
+  .principles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: clamp(48px, 6vw, 88px); border-top: 1px solid var(--line); }
+  .principles > div { padding: 24px 24px 0 0; display: grid; gap: 8px; align-content: start; }
+  .principles > div + div { padding-left: 24px; border-left: 1px solid var(--line); }
+  @media (max-width: 900px) { .principles { grid-template-columns: 1fr 1fr; } .principles > div:nth-child(3) { border-left: 0; padding-left: 0; } }
+  @media (max-width: 560px) { .principles { grid-template-columns: 1fr; } .principles > div + div { border-left: 0; padding-left: 0; } }
+
+  /* Logo */
+  .logo-stage { display: grid; place-items: center; min-height: 360px; position: relative; background: var(--surface); }
+  .logo-stage img { width: 256px; }
+  .construct { position: absolute; inset: 0; pointer-events: none; display: grid; place-items: center; }
+  .construct svg { width: 320px; }
+  @media (max-width: 480px) { .logo-stage img { width: 192px; } .construct svg { width: 240px; } }
+  .lockup { display: flex; align-items: center; gap: 14px; font-family: var(--font-display); font-weight: 600; letter-spacing: -.03em; font-size: 2rem; }
+  .lockup img { width: 48px; height: 48px; }
+  .lockup-stage { display: grid; place-items: center; min-height: 180px; border-radius: var(--r-inner); }
+  .plate.on-dark { background: var(--n-950); color: #ECEEF1; }
+  .plate.on-light { background: #F6F7F8; color: var(--n-900); }
+  .sizes { display: flex; align-items: end; gap: 28px; flex-wrap: wrap; }
+  .sizes figure { margin: 0; display: grid; gap: 8px; justify-items: center; }
+  .dont { position: relative; display: grid; place-items: center; min-height: 140px; border-radius: var(--r-inner); background: var(--surface-2); }
+  .dont::after { content: ""; position: absolute; inset: 14px; border-radius: 10px; background: linear-gradient(to top right, transparent calc(50% - 1px), var(--r-500) 50%, transparent calc(50% + 1px)); opacity: .55; }
+
+  /* Colour */
+  .ramp { display: grid; grid-template-columns: repeat(13, 1fr); border-radius: var(--r-inner); overflow: hidden; }
+  .ramp.r10 { grid-template-columns: repeat(10, 1fr); }
+  .sw { aspect-ratio: 1 / 1.25; display: flex; flex-direction: column; justify-content: flex-end; padding: 8px; font-family: var(--font-mono); font-size: .625rem; line-height: 1.3; }
+  @media (max-width: 760px) { .ramp, .ramp.r10 { grid-template-columns: repeat(5, 1fr); } }
+  .ratio { display: flex; height: 64px; border-radius: var(--r-inner); overflow: hidden; font-family: var(--font-mono); font-size: .75rem; }
+  .ratio > div { display: flex; align-items: end; padding: 10px; }
+  .tok-table { width: 100%; border-collapse: collapse; font-size: .8125rem; }
+  .tok-table th { text-align: left; font-weight: 500; color: var(--text-3); padding: 0 12px 10px 0; font-family: var(--font-mono); font-size: .6875rem; text-transform: uppercase; letter-spacing: .06em; }
+  .tok-table td { padding: 10px 12px 10px 0; border-top: 1px solid var(--line); vertical-align: middle; color: var(--text-2); }
+  .tok-table code { font-family: var(--font-mono); color: var(--text); font-size: .75rem; }
+  .dot { display: inline-block; width: 18px; height: 18px; border-radius: 6px; vertical-align: middle; margin-right: 8px; border: 1px solid var(--line); }
+
+  /* Type */
+  .specimen { display: grid; grid-template-columns: 200px 1fr; gap: 24px; padding: 22px 0; border-top: 1px solid var(--line); align-items: baseline; }
+  @media (max-width: 760px) { .specimen { grid-template-columns: 1fr; gap: 8px; } }
+  .family-card { display: grid; gap: 14px; }
+  .family-card .big { font-size: clamp(3.5rem, 7vw, 6rem); line-height: .9; letter-spacing: -.04em; }
+
+  /* Voice */
+  .lex { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 900px) { .lex { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .lex { grid-template-columns: 1fr; } }
+  .lex .card { padding: 20px; display: grid; gap: 6px; }
+  .headline-opt { padding: 22px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; }
+  .say { display: grid; gap: 10px; }
+  .say li { list-style: none; display: grid; grid-template-columns: 20px 1fr; gap: 10px; font-size: .9375rem; color: var(--text-2); }
+  .say ul { padding: 0; margin: 0; display: grid; gap: 10px; }
+
+  /* Icons */
+  .icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; }
+  .icon-cell { display: grid; gap: 10px; justify-items: start; padding: 16px; border-radius: var(--r-inner); background: var(--surface); border: 1px solid var(--line); font-size: .75rem; color: var(--text-2); }
+  .icon-cell i { font-size: 28px; color: var(--text); }
+
+  /* Space */
+  .space-row { display: grid; grid-template-columns: 70px 70px 1fr; gap: 12px; align-items: center; font-family: var(--font-mono); font-size: .75rem; color: var(--text-3); padding: 6px 0; }
+  .space-row span:last-child { display: block; height: 10px; background: var(--r-500); border-radius: 2px; }
+  .radius-demo { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .radius-demo > div { aspect-ratio: 1; border: 1px solid var(--line-2); background: var(--surface); display: grid; place-items: end start; padding: 10px; font-family: var(--font-mono); font-size: .6875rem; color: var(--text-3); }
+  .elev { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .elev > div { height: 120px; border-radius: var(--r-surface); background: var(--surface); display: grid; place-items: end start; padding: 14px; font-family: var(--font-mono); font-size: .6875rem; color: var(--text-3); }
+
+  /* Motion */
+  .motion-card { display: grid; gap: 14px; align-content: start; }
+  .stage { position: relative; height: 200px; border-radius: var(--r-inner); background: var(--bg-sunk); display: grid; place-items: center; overflow: hidden; }
+  .stage .mini { display: grid; gap: 8px; width: 70%; }
+  .stage .mini span { height: 10px; border-radius: 4px; background: var(--text); opacity: .85; }
+  .stage .mini span:nth-child(2) { width: 80%; opacity: .4; }
+  .stage .mini span:nth-child(3) { width: 55%; opacity: .25; }
+  .curve { width: 100%; height: 80px; }
+  .curve path { fill: none; stroke: var(--r-500); stroke-width: 2; }
+  .curve .axis { stroke: var(--line-2); stroke-width: 1; }
+  .scrub-wrap { height: 220px; position: relative; }
+  .scrub-wrap svg { width: 100%; height: 100%; }
+  .scrub-wrap .draw { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  @supports (animation-timeline: view()) {
+    .scrub-wrap .draw { animation: rf-draw linear both; animation-timeline: view(); animation-range: entry 10% cover 55%; }
+  }
+  @supports not (animation-timeline: view()) { .scrub-wrap .draw { stroke-dashoffset: 0; } }
+  @keyframes rf-draw { to { stroke-dashoffset: 0; } }
+
+  /* Architecture */
+  .flow { display: grid; gap: 0; counter-reset: s; }
+  .flow > div { display: grid; grid-template-columns: 160px 1fr 1.2fr; gap: 20px; padding: 18px 0; border-top: 1px solid var(--line); align-items: baseline; }
+  @media (max-width: 760px) { .flow > div { grid-template-columns: 1fr; gap: 4px; } }
+  .stack { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 900px) { .stack { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<header class="ds-head">
+  <div class="wrap">
+    <a href="#top" class="nav-brand" style="margin-right:0"><img src="../logo.svg" alt="" width="28" height="28">Design system</a>
+    <nav aria-label="Sections">
+      <a href="#idea">Idea</a><a href="#logo">Logo</a><a href="#colour">Colour</a><a href="#type">Type</a><a href="#voice">Voice</a><a href="#icons">Icons</a><a href="#space">Space</a><a href="#motion">Motion</a><a href="#components">Components</a><a href="#page">Page</a>
+    </nav>
+    <button class="theme-toggle" data-theme-toggle aria-label="Toggle theme"><i class="ph ph-moon"></i></button>
+    <a class="btn btn--sm btn--signal nav-hide-sm" href="sample-home.html">Sample page<span class="btn-ico"><i class="ph ph-arrow-right"></i><i class="ph ph-arrow-right"></i></span></a>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- COVER -->
+<section class="cover">
+  <svg class="flightpath" viewBox="0 0 1440 560" preserveAspectRatio="none" aria-hidden="true">
+    <path class="fp-ghost" d="M-20 520 C 380 520, 620 420, 900 260 S 1300 60, 1480 40"/>
+    <path d="M-20 520 C 380 520, 620 420, 900 260 S 1300 60, 1480 40" pathLength="1" style="stroke-dasharray:1;stroke-dashoffset:1;animation:rf-draw 2.2s var(--ease-inout) .3s forwards"/>
+  </svg>
+  <div class="wrap" style="position:relative">
+    <div class="cover-grid">
+      <div style="display:grid;gap:24px">
+        <span class="t-label" data-lift>Rapdfly design system, v1.0, November 2026</span>
+        <h1 class="t-display" data-lift style="--i:1">Rapdfly design system.<br><span class="t-quiet">One look, first visit to last click.</span></h1>
+      </div>
+      <p class="t-lead" data-lift style="--i:2">Everything Rapdfly puts on a screen comes from this page: the mark, one red, two typefaces, a vocabulary, a motion language and the parts the new website is built from. Change a token here and the whole site moves with it.</p>
+    </div>
+    <div class="principles">
+      <div data-lift style="--i:3"><span class="t-label">01</span><h3 class="t-h3">Calm until it matters</h3><p class="t-small">Quiet neutrals carry the page. Red appears only where we want a decision.</p></div>
+      <div data-lift style="--i:4"><span class="t-label">02</span><h3 class="t-h3">One continuous line</h3><p class="t-small">Sections hand off to each other. Same easing, same radius, same rhythm, top to bottom.</p></div>
+      <div data-lift style="--i:5"><span class="t-label">03</span><h3 class="t-h3">Show the real work</h3><p class="t-small">Products, numbers and photographs we can stand behind. No stock dashboards.</p></div>
+      <div data-lift style="--i:6"><span class="t-label">04</span><h3 class="t-h3">Speak like engineers</h3><p class="t-small">Short sentences, concrete verbs, no metaphors. Never hype.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- IDEA -->
+<section class="ds-sec" id="idea">
+  <div class="wrap">
+    <header>
+      <span class="t-label">The idea</span>
+      <h2 class="t-h2">Rapid, and dependable.</h2>
+      <p class="t-body">The name says speed; the design says reliability. Everything is clearly labelled, precisely aligned, and moves with purpose. One thin red line, taken from the grey bar in the logo, runs through the page so it reads as one piece instead of separate sections.</p>
+    </header>
+    <div class="ds-grid g3">
+      <div class="card pad" data-lift><div class="ico ico--signal"><i class="ph-light ph-path"></i></div><h3 class="t-h3" style="margin-top:16px">The red line</h3><p class="t-small" style="margin-top:6px">The grey bar in the logo becomes one thin red line. It draws in the hero, rings the logo as scroll progress in the navbar, and connects the process steps.</p></div>
+      <div class="card pad" data-lift style="--i:1"><div class="ico ico--signal"><i class="ph-light ph-square"></i></div><h3 class="t-h3" style="margin-top:16px">The red square</h3><p class="t-small" style="margin-top:6px">Kept from the original. Red is reserved for the mark, the primary action and the red line. If something else is red, it is a mistake.</p></div>
+      <div class="card pad" data-lift style="--i:2"><div class="ico ico--signal"><i class="ph-light ph-text-aa"></i></div><h3 class="t-h3" style="margin-top:16px">Plain names</h3><p class="t-small" style="margin-top:6px">Every section has a name anyone understands: Products, Services, Case studies, How we work. Nothing to decode.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- LOGO -->
+<section class="ds-sec" id="logo">
+  <div class="wrap">
+    <header>
+      <span class="t-label">Logo</span>
+      <h2 class="t-h2">The original RF, used as it is.</h2>
+      <p class="t-body">The company mark stays exactly as it was: a sharp red square, a grey bar, and a white RF. The system is built around it. Its grey bar is where the red line that runs through the website comes from.</p>
+    </header>
+    <div class="ds-grid g2">
+      <div class="bezel"><div class="plate logo-stage">
+        <img src="../logo.svg" alt="Rapdfly logo">
+      </div></div>
+      <div class="ds-grid" style="grid-template-rows:1fr 1fr">
+        <div class="bezel"><div class="plate lockup-stage on-light"><div class="lockup"><img src="../logo.svg" alt="">Rapdfly</div></div></div>
+        <div class="bezel"><div class="plate lockup-stage on-dark"><div class="lockup"><img src="../logo.svg" alt="">Rapdfly</div></div></div>
+      </div>
+    </div>
+    <div class="ds-grid g3" style="margin-top:16px">
+      <div class="card pad" style="display:grid;gap:16px">
+        <span class="t-label">Sizes</span>
+        <div class="sizes">
+          <figure><img src="../logo.svg" width="64" alt=""><figcaption class="note">64</figcaption></figure>
+          <figure><img src="../logo.svg" width="40" alt=""><figcaption class="note">40</figcaption></figure>
+          <figure><img src="../logo.svg" width="30" alt=""><figcaption class="note">30 nav</figcaption></figure>
+          <figure><img src="../rf-favicon.png" width="16" alt=""><figcaption class="note">16 tab icon</figcaption></figure>
+        </div>
+      </div>
+      <div class="card pad" style="display:grid;gap:12px">
+        <span class="t-label">Files</span>
+        <dl class="kv"><dt>logo.svg</dt><dd>Everywhere on the site: navbar, footer, demo sheet.</dd><dt>rf-favicon.png</dt><dd>Browser tab icon.</dd><dt>Red</dt><dd>#FF1A1A, inside the logo only.</dd></dl>
+      </div>
+      <div class="card pad" style="display:grid;gap:12px">
+        <span class="t-label">Clear space and lockup</span>
+        <p class="t-small">Keep a quarter of the logo's width clear on every side. Next to the logo, "Rapdfly" is set in Funnel Display Semibold at -3% tracking, a third of the logo's height away.</p>
+      </div>
+    </div>
+    <div class="ds-grid g3" style="margin-top:16px">
+      <div><div class="dont"><img src="../logo.svg" width="64" alt="" style="filter:hue-rotate(190deg)"></div><p class="note" style="margin-top:8px">Do not recolour the square.</p></div>
+      <div><div class="dont"><img src="../logo.svg" width="64" alt="" style="transform:scaleX(1.4)"></div><p class="note" style="margin-top:8px">Do not stretch or skew.</p></div>
+      <div><div class="dont"><img src="../logo.svg" width="64" alt="" style="filter:drop-shadow(0 0 18px #00d4ff)"></div><p class="note" style="margin-top:8px">No glows, outlines or effects.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- COLOUR -->
+<section class="ds-sec" id="colour">
+  <div class="wrap">
+    <header>
+      <span class="t-label">Colour</span>
+      <h2 class="t-h2">Cool grey and one signal red.</h2>
+      <p class="t-body">The old cyan, purple and green glow is retired. A cool grey ramp does the work, red is the only accent, and both themes are designed, not inverted. Light ("Daylight") is the default; dark ("Nightfall") follows the visitor's system setting and can be switched.</p>
+    </header>
+    <div style="display:grid;gap:12px">
+      <span class="t-label">Neutrals</span>
+      <div class="ramp">
+        <div class="sw" style="background:#FCFCFD;color:#13161A">0<br>FCFCFD</div>
+        <div class="sw" style="background:#F6F7F8;color:#13161A">25<br>F6F7F8</div>
+        <div class="sw" style="background:#EEF0F2;color:#13161A">50<br>EEF0F2</div>
+        <div class="sw" style="background:#E2E5E9;color:#13161A">100<br>E2E5E9</div>
+        <div class="sw" style="background:#CDD2D8;color:#13161A">200<br>CDD2D8</div>
+        <div class="sw" style="background:#A9B0B9;color:#13161A">300<br>A9B0B9</div>
+        <div class="sw" style="background:#7D8590;color:#fff">400<br>7D8590</div>
+        <div class="sw" style="background:#5B636E;color:#fff">500<br>5B636E</div>
+        <div class="sw" style="background:#434A54;color:#fff">600<br>434A54</div>
+        <div class="sw" style="background:#2E343C;color:#fff">700<br>2E343C</div>
+        <div class="sw" style="background:#1D2127;color:#fff">800<br>1D2127</div>
+        <div class="sw" style="background:#13161A;color:#fff">900<br>13161A</div>
+        <div class="sw" style="background:#0B0D10;color:#fff">950<br>0B0D10</div>
+      </div>
+      <span class="t-label" style="margin-top:16px">Signal red</span>
+      <div class="ramp r10">
+        <div class="sw" style="background:#FFF1F0;color:#420C0A">50<br>FFF1F0</div>
+        <div class="sw" style="background:#FFDFDC;color:#420C0A">100<br>FFDFDC</div>
+        <div class="sw" style="background:#FFBDB7;color:#420C0A">200<br>FFBDB7</div>
+        <div class="sw" style="background:#FF8D83;color:#420C0A">300<br>FF8D83</div>
+        <div class="sw" style="background:#F75A4E;color:#fff">400<br>F75A4E</div>
+        <div class="sw" style="background:#D92A23;color:#fff;box-shadow:inset 0 0 0 2px #fff">500 brand<br>D92A23</div>
+        <div class="sw" style="background:#BB201A;color:#fff">600<br>BB201A</div>
+        <div class="sw" style="background:#961913;color:#fff">700<br>961913</div>
+        <div class="sw" style="background:#6E1410;color:#fff">800<br>6E1410</div>
+        <div class="sw" style="background:#420C0A;color:#fff">900<br>420C0A</div>
+      </div>
+    </div>
+
+    <div class="ds-grid g2" style="margin-top:32px;align-items:start">
+      <div class="card pad" style="display:grid;gap:14px">
+        <span class="t-label">Proportion on any screen</span>
+        <div class="ratio">
+          <div style="flex:84;background:var(--n-25);color:var(--n-500);border:1px solid var(--line)">Neutral 84%</div>
+          <div style="flex:13;background:var(--n-900);color:#fff">Ink 13%</div>
+          <div style="flex:3;background:var(--r-500)"></div>
+        </div>
+        <p class="t-small">Red stays near 3%. That scarcity is what makes it catch the eye. White on red 500 measures 4.9:1, so it passes AA for button labels.</p>
+      </div>
+      <div class="card pad">
+        <table class="tok-table">
+          <thead><tr><th>Token</th><th>Daylight</th><th>Nightfall</th></tr></thead>
+          <tbody>
+            <tr><td><code>--bg</code></td><td><span class="dot" style="background:#F6F7F8"></span>n-25</td><td><span class="dot" style="background:#0B0D10"></span>n-950</td></tr>
+            <tr><td><code>--surface</code></td><td><span class="dot" style="background:#FCFCFD"></span>n-0</td><td><span class="dot" style="background:#13161A"></span>n-900</td></tr>
+            <tr><td><code>--text</code></td><td><span class="dot" style="background:#13161A"></span>n-900</td><td><span class="dot" style="background:#ECEEF1"></span>ECEEF1</td></tr>
+            <tr><td><code>--text-2</code></td><td><span class="dot" style="background:#434A54"></span>n-600</td><td><span class="dot" style="background:#A3AAB4"></span>A3AAB4</td></tr>
+            <tr><td><code>--line</code></td><td><span class="dot" style="background:rgba(19,22,26,.1)"></span>ink 10%</td><td><span class="dot" style="background:rgba(246,247,248,.09)"></span>paper 9%</td></tr>
+            <tr><td><code>--signal</code></td><td><span class="dot" style="background:#D92A23"></span>r-500</td><td><span class="dot" style="background:#D92A23"></span>r-500</td></tr>
+            <tr><td><code>--signal-ink</code></td><td><span class="dot" style="background:#BB201A"></span>r-600</td><td><span class="dot" style="background:#FF6A5F"></span>FF6A5F</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TYPE -->
+<section class="ds-sec" id="type">
+  <div class="wrap">
+    <header>
+      <span class="t-label">Typography</span>
+      <h2 class="t-h2">A display face with character, a text face that disappears.</h2>
+      <p class="t-body">Funnel Display gives headlines a slightly engineered, open feel that nobody else in Indian enterprise IT is using. Geist handles everything you read, and Geist Mono labels data and small system text. All three are free on Google Fonts, variable, and will be self-hosted in production.</p>
+    </header>
+    <div class="ds-grid g3">
+      <div class="card pad family-card"><span class="t-label">Display</span><div class="big" style="font-family:var(--font-display);font-weight:600">Aa</div><b>Funnel Display</b><p class="t-small">Semibold 600 for headlines, Light 300 for the quiet half of a headline. Tracking -2.5% to -4%.</p></div>
+      <div class="card pad family-card"><span class="t-label">Text</span><div class="big" style="font-family:var(--font-sans);font-weight:500">Aa</div><b>Geist</b><p class="t-small">Regular 400 for reading, Medium 500 for UI and buttons. 16px minimum body, 1.6 leading.</p></div>
+      <div class="card pad family-card"><span class="t-label">Data</span><div class="big" style="font-family:var(--font-mono);font-weight:400;letter-spacing:-.06em">Aa</div><b>Geist Mono</b><p class="t-small">Labels, figures, specs. Uppercase only at 12px with +6% tracking. Used sparingly.</p></div>
+    </div>
+    <div style="margin-top:40px">
+      <div class="specimen"><span class="t-label">Display / 84</span><p class="t-display">Built to last.</p></div>
+      <div class="specimen"><span class="t-label">H1 / 60</span><p class="t-h1" style="font-family:var(--font-display);font-weight:600">Products we build and run ourselves.</p></div>
+      <div class="specimen"><span class="t-label">H2 / 44</span><p class="t-h2" style="font-family:var(--font-display);font-weight:600">Four practices. <span class="t-quiet">One team that stays.</span></p></div>
+      <div class="specimen"><span class="t-label">H3 / 24</span><p class="t-h3" style="font-family:var(--font-display)">Hospital network EHR platform</p></div>
+      <div class="specimen"><span class="t-label">Lead / 20</span><p class="t-lead">ERP, AI, cloud and products of our own, engineered in Bangalore since 2018.</p></div>
+      <div class="specimen"><span class="t-label">Body / 16</span><p class="t-body">Multi-location EHR and hospital management for 500+ beds, with real-time patient tracking, integrated pharmacy and insurance billing automation.</p></div>
+      <div class="specimen"><span class="t-label">Small / 14</span><p class="t-small">We reply within one business day, Monday to Friday, 9:00 to 18:30 IST.</p></div>
+      <div class="specimen"><span class="t-label">Label / 12</span><p class="t-label">HMMS, Healthcare IT</p></div>
+      <div class="specimen"><span class="t-label">Figure</span><p class="t-num" style="font-size:3.5rem;font-weight:600;line-height:1">1.2<span class="t-quiet" style="font-size:1.5rem">kWh</span></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- VOICE -->
+<section class="ds-sec" id="voice">
+  <div class="wrap">
+    <header>
+      <span class="t-label">Voice and wording</span>
+      <h2 class="t-h2">Plain words, said once.</h2>
+      <p class="t-body">We sound like the engineer you trust on a hard project: direct, specific, calm. No metaphors, no slogans. The copy says what we do and what changes for the client.</p>
+    </header>
+
+    <span class="t-label">Section names: plain first</span>
+    <div class="lex" style="margin-top:14px">
+      <div class="card"><b>Home</b><span class="t-small">Who we are, our products, our cloud partners.</span></div>
+      <div class="card"><b>Products</b><span class="t-small">Business OS, RF Power, Husk Wood. Each with Request demo.</span></div>
+      <div class="card"><b>Services</b><span class="t-small">19 services in four practices, including Cloud and Odoo.</span></div>
+      <div class="card"><b>Case studies</b><span class="t-small">Delivered projects with real outcomes.</span></div>
+      <div class="card"><b>How we work</b><span class="t-small">Discovery, Proposal, Resourcing, Engagement.</span></div>
+      <div class="card"><b>Certifications</b><span class="t-small">ISO and the standards our work meets.</span></div>
+    </div>
+
+    <div class="ds-grid g2" style="margin-top:40px;align-items:start">
+      <div>
+        <span class="t-label">Hero headline options</span>
+        <div style="margin-top:8px">
+          <div class="headline-opt"><p class="t-h3">Enterprise technology <span class="t-quiet">that thinks ahead.</span></p><span class="chip chip--signal">In use, rotating</span></div>
+          <div class="headline-opt"><p class="t-h3">Technology that earns its keep.</p><span class="chip">Value</span></div>
+          <div class="headline-opt"><p class="t-h3">Fast to build. <span class="t-quiet">Built to last.</span></p><span class="chip">Speed and care</span></div>
+          <div class="headline-opt"><p class="t-h3">Value you can measure, delivered quickly.</p><span class="chip">Outcomes</span></div>
+        </div>
+      </div>
+      <div>
+        <span class="t-label">One label per intent</span>
+        <table class="tok-table" style="margin-top:16px">
+          <thead><tr><th>Intent</th><th>Label, everywhere</th></tr></thead>
+          <tbody>
+            <tr><td>Contact us</td><td><b>Talk to us</b></td></tr>
+            <tr><td>Product demo</td><td><b>Request demo</b></td></tr>
+            <tr><td>See products</td><td><b>See our products</b></td></tr>
+            <tr><td>Case studies</td><td><b>See case studies</b></td></tr>
+            <tr><td>Business OS login</td><td><b>Business OS</b></td></tr>
+            <tr><td>Careers</td><td><b>Careers</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="ds-grid g2" style="margin-top:40px">
+      <div class="card pad say">
+        <span class="t-label">We write</span>
+        <ul>
+          <li><i class="ph ph-check" style="color:var(--ok-500)"></i>"Cut patient wait times in half across three hospitals."</li>
+          <li><i class="ph ph-check" style="color:var(--ok-500)"></i>"We reply within one business day."</li>
+          <li><i class="ph ph-check" style="color:var(--ok-500)"></i>"Run it on AWS or IBM Cloud. We set it up and keep it running."</li>
+          <li><i class="ph ph-check" style="color:var(--ok-500)"></i>"No hard sell. Just a conversation about where you're headed."</li>
+        </ul>
+      </div>
+      <div class="card pad say">
+        <span class="t-label">We never write</span>
+        <ul>
+          <li><i class="ph ph-x" style="color:var(--signal-ink)"></i>"Unleash next-gen synergies seamlessly."</li>
+          <li><i class="ph ph-x" style="color:var(--signal-ink)"></i>"Revolutionising your digital transformation journey."</li>
+          <li><i class="ph ph-x" style="color:var(--signal-ink)"></i>"Cutting-edge, world-class, best-in-class."</li>
+          <li><i class="ph ph-x" style="color:var(--signal-ink)"></i>Em dashes, exclamation marks, emoji in UI.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ICONS -->
+<section class="ds-sec" id="icons">
+  <div class="wrap">
+    <header>
+      <span class="t-label">Iconography</span>
+      <h2 class="t-h2">Phosphor, two weights, one rule.</h2>
+      <p class="t-body">All icons come from Phosphor. Light weight at 24px and above for illustrative tiles, Regular at 20px and below for controls. Icons sit in a 40px tile with a 12px radius; the active or featured one takes the red wash. No emoji, no hand-drawn glyphs except the RF mark.</p>
+    </header>
+    <span class="t-label">Services</span>
+    <div class="icon-grid" style="margin-top:14px">
+      <div class="icon-cell"><i class="ph-light ph-storefront"></i>E-Commerce</div>
+      <div class="icon-cell"><i class="ph-light ph-megaphone-simple"></i>Sales and marketing</div>
+      <div class="icon-cell"><i class="ph-light ph-pen-nib"></i>Branding</div>
+      <div class="icon-cell"><i class="ph-light ph-users-three"></i>CRM</div>
+      <div class="icon-cell"><i class="ph-light ph-truck"></i>Logistics</div>
+      <div class="icon-cell"><i class="ph-light ph-browser"></i>Websites</div>
+      <div class="icon-cell"><i class="ph-light ph-sparkle"></i>AI and ML</div>
+      <div class="icon-cell"><i class="ph-light ph-cpu"></i>IoT</div>
+      <div class="icon-cell"><i class="ph-light ph-robot"></i>Robotics and RPA</div>
+      <div class="icon-cell"><i class="ph-light ph-handshake"></i>Salesforce</div>
+      <div class="icon-cell"><i class="ph-light ph-stack"></i>SAP</div>
+      <div class="icon-cell"><i class="ph-light ph-squares-four"></i>Zoho</div>
+      <div class="icon-cell"><i class="ph-light ph-circles-four"></i>Odoo</div>
+      <div class="icon-cell"><i class="ph-light ph-tree-structure"></i>ERP</div>
+      <div class="icon-cell"><i class="ph-light ph-first-aid-kit"></i>HMMS</div>
+      <div class="icon-cell"><i class="ph-light ph-buildings"></i>FMMS</div>
+      <div class="icon-cell"><i class="ph-light ph-chart-line-up"></i>EIS</div>
+      <div class="icon-cell"><i class="ph-light ph-shield-check"></i>ERM</div>
+      <div class="icon-cell"><i class="ph-light ph-cloud"></i>Cloud</div>
+      <div class="icon-cell"><i class="ph-light ph-arrows-left-right"></i>Migration</div>
+    </div>
+    <span class="t-label" style="display:block;margin-top:28px">Products and system</span>
+    <div class="icon-grid" style="margin-top:14px">
+      <div class="icon-cell"><i class="ph-light ph-app-window"></i>Business OS</div>
+      <div class="icon-cell"><i class="ph-light ph-lightning"></i>RF Power</div>
+      <div class="icon-cell"><i class="ph-light ph-plant"></i>Husk Wood</div>
+      <div class="icon-cell"><i class="ph-light ph-seal-check"></i>Certification</div>
+      <div class="icon-cell"><i class="ph-light ph-calendar-check"></i>Demo</div>
+      <div class="icon-cell"><i class="ph-light ph-map-pin"></i>Office</div>
+    </div>
+    <div style="display:flex;gap:12px;margin-top:28px;flex-wrap:wrap;align-items:center">
+      <div class="ico"><i class="ph-light ph-cloud"></i></div>
+      <div class="ico ico--signal"><i class="ph-light ph-cloud"></i></div>
+      <span class="note">Tile, neutral and featured.</span>
+    </div>
+  </div>
+</section>
+
+<!-- SPACE -->
+<section class="ds-sec" id="space">
+  <div class="wrap">
+    <header>
+      <span class="t-label">Space, shape, depth</span>
+      <h2 class="t-h2">A 4px grid and one radius rule.</h2>
+      <p class="t-body">Controls are pills. Surfaces are 22px. Media inside a surface is 16px, set 6px in, so curves stay concentric. Depth comes from a bezel (a tray around a plate) and soft shadows tinted with the ink colour, never black.</p>
+    </header>
+    <div class="ds-grid g2" style="align-items:start">
+      <div class="card pad">
+        <div class="space-row"><span>s-1</span><span>4</span><span style="width:4px"></span></div>
+        <div class="space-row"><span>s-2</span><span>8</span><span style="width:8px"></span></div>
+        <div class="space-row"><span>s-3</span><span>12</span><span style="width:12px"></span></div>
+        <div class="space-row"><span>s-4</span><span>16</span><span style="width:16px"></span></div>
+        <div class="space-row"><span>s-5</span><span>24</span><span style="width:24px"></span></div>
+        <div class="space-row"><span>s-6</span><span>32</span><span style="width:32px"></span></div>
+        <div class="space-row"><span>s-7</span><span>48</span><span style="width:48px"></span></div>
+        <div class="space-row"><span>s-8</span><span>64</span><span style="width:64px"></span></div>
+        <div class="space-row"><span>s-9</span><span>96</span><span style="width:96px"></span></div>
+        <div class="space-row"><span>s-10</span><span>128</span><span style="width:128px"></span></div>
+        <div class="space-row"><span>section</span><span>88-160</span><span style="width:160px"></span></div>
+      </div>
+      <div style="display:grid;gap:16px">
+        <div class="radius-demo">
+          <div style="border-radius:999px;aspect-ratio:2.2">pill</div>
+          <div style="border-radius:22px">22 surface</div>
+          <div style="border-radius:16px">16 inner</div>
+          <div style="border-radius:12px">12 control</div>
+        </div>
+        <div class="bezel"><div class="plate" style="padding:24px;display:grid;gap:6px"><b>Bezel</b><span class="t-small">6px tray, hairline border, plate with inset highlight. Used for hero media and featured surfaces only.</span></div></div>
+        <div class="elev">
+          <div style="border:1px solid var(--line)">flat + line</div>
+          <div style="box-shadow:var(--shadow-1)">shadow-1</div>
+          <div style="box-shadow:var(--shadow-2)">shadow-2</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MOTION -->
+<section class="ds-sec" id="motion">
+  <div class="wrap">
+    <header>
+      <span class="t-label">Motion</span>
+      <h2 class="t-h2">Fourteen named moves. Nothing else moves.</h2>
+      <p class="t-body">Every animation has a job: guide the eye, confirm an action, or show that something changed. Entrances ease out fast, on-screen movement eases in and out, nothing bounces. Reduced motion turns every move into a simple fade.</p>
+    </header>
+    <div class="ds-grid g3">
+      <div class="card pad motion-card">
+        <span class="t-label">Curves</span>
+        <svg class="curve" viewBox="0 0 100 40" preserveAspectRatio="none"><path class="axis" d="M0 40H100"/><path d="M0 40 C23 0, 32 0, 100 0"/></svg>
+        <div class="kv"><dt>ease-out</dt><dd>0.23, 1, 0.32, 1</dd><dt>ease-inout</dt><dd>0.77, 0, 0.175, 1</dd><dt>ease-drawer</dt><dd>0.32, 0.72, 0, 1</dd></div>
+      </div>
+      <div class="card pad motion-card">
+        <span class="t-label">Durations</span>
+        <div class="kv"><dt>press</dt><dd>140ms, buttons and toggles</dd><dt>ui</dt><dd>220ms, hover, colour, tabs</dd><dt>panel</dt><dd>420ms, sheets, indicators</dd><dt>reveal</dt><dd>760ms, Rise</dd><dt>story</dt><dd>1200ms, Reveal, red line</dd><dt>stagger</dt><dd>60ms between siblings</dd></div>
+      </div>
+      <div class="card pad motion-card">
+        <span class="t-label">Tech</span>
+        <p class="t-small">CSS transitions and <code>@starting-style</code> first. Scroll-driven animations (<code>animation-timeline</code>) for anything tied to scroll. View Transitions for theme and page changes. Lenis for gentle smooth scrolling. No scroll listeners.</p>
+      </div>
+    </div>
+
+    <div class="ds-grid g3" style="margin-top:16px" id="motion-demos">
+      <div class="card pad motion-card">
+        <div style="display:flex;justify-content:space-between;align-items:center"><b>1. Rise</b><button class="btn btn--sm btn--ghost btn--plain" onclick="rfReplay(this.closest('.motion-card'))">Replay</button></div>
+        <div class="stage"><div class="mini"><span data-lift></span><span data-lift style="--i:1"></span><span data-lift style="--i:2"></span></div></div>
+        <p class="t-small">How content enters. 14px rise, 6px blur, fade, 60ms stagger.</p>
+      </div>
+      <div class="card pad motion-card">
+        <div style="display:flex;justify-content:space-between;align-items:center"><b>2. Reveal</b><button class="btn btn--sm btn--ghost btn--plain" onclick="rfReplay(this.closest('.motion-card'))">Replay</button></div>
+        <div class="stage" style="padding:12px"><img data-door src="../rfpower-hero.png" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:var(--r-inner)"></div>
+        <p class="t-small">Product photography is uncovered from the bottom edge, once.</p>
+      </div>
+      <div class="card pad motion-card">
+        <b>3. Arrow swap and press</b>
+        <div class="stage"><a class="btn btn--signal" href="#motion-demos">Request demo<span class="btn-ico"><i class="ph ph-arrow-right"></i><i class="ph ph-arrow-right"></i></span></a></div>
+        <p class="t-small">Hover: the arrow slides out and a twin slides in. Press: scale to 0.97.</p>
+      </div>
+      <div class="card pad motion-card">
+        <b>4. Red line</b>
+        <div class="stage scrub-wrap">
+          <svg viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 180 C 90 180, 140 130, 180 90 S 260 20, 300 16" fill="none" stroke="var(--line-2)" stroke-dasharray="2 6"/>
+            <path class="draw" pathLength="1" d="M0 180 C 90 180, 140 130, 180 90 S 260 20, 300 16" fill="none" stroke="var(--r-500)" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <p class="t-small">The red line draws as you scroll. Here it is scrubbed by this card's position.</p>
+      </div>
+      <div class="card pad motion-card">
+        <b>5. Glide</b>
+        <div class="stage">
+          <div class="tabs" role="tablist" data-tabs aria-label="Demo tabs">
+            <span class="tabs-ind"></span>
+            <button class="tab" role="tab" aria-selected="true">Consulting</button>
+            <button class="tab" role="tab" aria-selected="false">Technology</button>
+            <button class="tab" role="tab" aria-selected="false">Cloud</button>
+          </div>
+        </div>
+        <p class="t-small">Indicators slide between states on the drawer curve, 420ms.</p>
+      </div>
+      <div class="card pad motion-card">
+        <b>6. Hand-off</b>
+        <div class="stage"><button class="btn btn--ghost" data-demo="RF Power">Open a sheet<span class="btn-ico"><i class="ph ph-arrow-right"></i><i class="ph ph-arrow-right"></i></span></button></div>
+        <p class="t-small">Sheets slide in from the edge they belong to. Theme and page changes cross-fade with View Transitions.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ds-sec" id="alive" style="padding-top:0">
+  <div class="wrap">
+    <header>
+      <span class="t-label">Motion, the alive layer</span>
+      <h2 class="t-h2">What makes scrolling feel good.</h2>
+      <p class="t-body">Each one answers to the scroll or the pointer, so the page responds to the visitor instead of playing on its own. See all of them working together on the sample page.</p>
+    </header>
+    <div class="ds-grid g4">
+      <div class="card pad motion-card spot"><b>7. Island</b><p class="t-small">The nav is wide and quiet at the top. After 80px it morphs into a floating island with a progress ring around the RF mark. Its links are the page sections, and a pill glides to the one you are reading.</p></div>
+      <div class="card pad motion-card spot"><b>8. Word rise</b><p class="t-small">Section headlines arrive word by word from behind a mask, 45ms apart.</p></div>
+      <div class="card pad motion-card spot"><b>9. Drift</b><p class="t-small">The platform marquee speeds up when you scroll fast and settles back when you stop. Hover pauses it. One per page.</p></div>
+      <div class="card pad motion-card spot"><b>10. Stack</b><p class="t-small">Product cards pin under the nav and the earlier one sinks back, slightly smaller and dimmer, as the next arrives.</p></div>
+      <div class="card pad motion-card spot"><b>11. Pan</b><p class="t-small">In case studies, scrolling down moves the row sideways, with a red progress bar. Becomes a swipe row on phones.</p></div>
+      <div class="card pad motion-card spot"><b>12. Timeline</b><p class="t-small">The process line fills as you read and each step lights up when the line reaches it. Dots and line share one x position, so they always align.</p></div>
+      <div class="card pad motion-card spot"><b>13. Count</b><p class="t-small">Real figures run up once when they come into view.</p></div>
+      <div class="card pad motion-card spot"><b>14. Spotlight</b><p class="t-small">A soft red light and edge follow the pointer across cards, like the one under your cursor now. Mouse only.</p></div>
+    </div>
+    <div style="margin-top:24px"><a class="btn btn--signal" href="sample-home.html">See it on the sample page<span class="btn-ico"><i class="ph ph-arrow-right"></i><i class="ph ph-arrow-right"></i></span></a></div>
+  </div>
+</section>
+
+<!-- COMPONENTS -->
+<section class="ds-sec" id="components">
+  <div class="wrap">
+    <header>
+      <span class="t-label">Components</span>
+      <h2 class="t-h2">The parts the site is built from.</h2>
+    </header>
+
+    <div class="ds-grid g2" style="align-items:start">
+      <div class="card pad" style="display:grid;gap:20px">
+        <span class="t-label">Buttons</span>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+          <a class="btn btn--signal" href="#components">Talk to us<span class="btn-ico"><i class="ph ph-arrow-right"></i><i class="ph ph-arrow-right"></i></span></a>
+          <a class="btn" href="#components">See our products<span class="btn-ico"><i class="ph ph-arrow-right"></i><i class="ph ph-arrow-right"></i></span></a>
+          <a class="btn btn--ghost" href="#components">See case studies<span class="btn-ico"><i class="ph ph-arrow-right"></i><i class="ph ph-arrow-right"></i></span></a>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+          <a class="btn btn--sm btn--signal" href="#components">Request demo<span class="btn-ico"><i class="ph ph-arrow-right"></i><i class="ph ph-arrow-right"></i></span></a>
+          <a class="btn btn--sm btn--ghost btn--plain" href="#components">Details</a>
+          <button class="btn btn--sm btn--plain" disabled>Disabled</button>
+          <a class="link" href="#components">All 19 services <i class="ph ph-arrow-up-right"></i></a>
+        </div>
+        <p class="note">One red button per view. It is always the primary intent of that section.</p>
+      </div>
+      <div class="card pad" style="display:grid;gap:20px">
+        <span class="t-label">Chips and partners</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <span class="chip">HL7/FHIR</span><span class="chip">React</span><span class="chip"><i class="ph ph-map-pin"></i>Bangalore</span><span class="chip chip--signal"><i class="ph ph-sparkle"></i>New</span><span class="chip chip--live">Live product</span>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <span class="partner"><i class="ph-light ph-cloud"></i>AWS <small>Cloud partner</small></span>
+          <span class="partner"><i class="ph-light ph-cloud"></i>IBM Cloud <small>Cloud partner</small></span>
+        </div>
+        <p class="note">Swap in the official AWS Partner and IBM Partner Plus badges from the partner portals once received. Keep the pill container.</p>
+      </div>
+    </div>
+
+    <div class="ds-grid g3" style="margin-top:16px">
+      <article class="product">
+        <div class="product-media"><img src="../rfpower-hero.png" alt="RF Power unit on a field table" loading="lazy"></div>
+        <div class="product-body">
+          <div class="product-meta"><span class="chip"><i class="ph ph-lightning"></i>Clean energy hardware</span></div>
+          <h3 class="t-h3">RF Power</h3>
+          <p class="t-small">A silent 240V portable power supply that replaces diesel generators on sites, trucks and field clinics.</p>
+          <div class="product-facts"><div><b>1.2kWh</b><span>capacity</span></div><div><b>2000W</b><span>peak output</span></div><div><b>16kg</b><span>portable</span></div></div>
+          <div class="product-actions"><button class="btn btn--sm btn--signal" data-demo="RF Power">Request demo<span class="btn-ico"><i class="ph ph-arrow-right"></i><i class="ph ph-arrow-right"></i></span></button><a class="btn btn--sm btn--ghost btn--plain" href="#components">Details</a></div>
+        </div>
+      </article>
+      <article class="product product--slot">
+        <div class="product-media"><div style="display:grid;gap:8px;justify-items:center"><i class="ph-light ph-package" style="font-size:32px"></i><span class="t-label">Coming soon</span></div></div>
+        <div class="product-body">
+          <div class="product-meta"><span class="chip">Coming next</span></div>
+          <h3 class="t-h3">Next product</h3>
+          <p class="t-small">The slot every new product starts in. Drop in name, one line, three facts and a photo and it becomes a full card.</p>
+          <div class="product-actions"><button class="btn btn--sm btn--ghost btn--plain" data-demo="Early access">Get notified</button></div>
+        </div>
+      </article>
+      <div style="display:grid;gap:12px;align-content:start">
+        <div class="clearance clearance--held"><div class="clearance-seal">ISO</div><div><b>ISO certified</b><p class="t-small">Standard and certificate number to be added.</p></div></div>
+        <div class="clearance"><div class="clearance-seal">IEC<br>II</div><div><b>IEC Class II</b><p class="t-small">RF Power electrical protection class.</p></div></div>
+        <div class="clearance clearance--pending"><div class="clearance-seal"><i class="ph ph-plus"></i></div><div><b>Next certification</b><p class="t-small">Reserved for upcoming certifications.</p></div></div>
+      </div>
+    </div>
+
+    <div class="ds-grid g2" style="margin-top:16px;align-items:start">
+      <div class="card pad" style="display:grid;gap:16px">
+        <span class="t-label">Form fields</span>
+        <div class="field"><label for="f1">Work email</label><input class="input" id="f1" type="email" placeholder="you@company.com"><span class="hint">We only use this to reply.</span></div>
+        <div class="field" data-invalid><label for="f2">Company</label><input class="input" id="f2" value=""><span class="err">Tell us which company you're with.</span></div>
+        <div class="field"><label for="f3">Service of interest</label><select class="select" id="f3"><option>Cloud Solutions (AWS, IBM Cloud)</option><option>Odoo implementation</option></select></div>
+      </div>
+      <div class="card pad" style="display:grid;gap:16px">
+        <span class="t-label">How forms reach us</span>
+        <p class="t-small">The demo sheet shows the product as a banner, lets people pick the product, team size and topics by tapping instead of using dropdowns, and ends on a confirmation with a summary. Every form, contact or demo, posts JSON to the existing <code>/api/contact</code> function, which sends through Zoho SMTP. Demo requests reuse its fields: <code>service</code> becomes "Demo request: RF Power" and <code>engagementModel</code> becomes "Product demo", so the API needs no change. All six spam layers stay: hidden <code>website</code> honeypot, minimum fill time via <code>elapsed</code>, origin check, rate limit, validation and content scoring.</p>
+        <div><button class="btn btn--signal" data-demo="Business OS">Try the demo sheet<span class="btn-ico"><i class="ph ph-arrow-right"></i><i class="ph ph-arrow-right"></i></span></button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PAGE -->
+<section class="ds-sec" id="page">
+  <div class="wrap">
+    <header>
+      <span class="t-label">Page architecture</span>
+      <h2 class="t-h2">One page, eight sections.</h2>
+      <p class="t-body">The new home page reads as one continuous page. The navbar shows where you are, the red line fills as you scroll, and every section uses a different layout so nothing repeats.</p>
+    </header>
+    <div class="flow">
+      <div><b>Home</b><span class="t-small">Split hero: headline and two actions, a rotating product panel with Request demo, and an AWS and IBM Cloud strip.</span><span class="note">Word rise, red line draws on load.</span></div>
+      <div><b>Platforms</b><span class="t-small">Marquee of platforms we build on, then four numbers.</span><span class="note">Drift, Count.</span></div>
+      <div><b>Products</b><span class="t-small">Full-width product cards that stack as you scroll.</span><span class="note">Stack, parallax, Spotlight.</span></div>
+      <div><b>Services</b><span class="t-small">Practice tabs, then an explorer: hover a service, the preview image and details change. Cloud has its own layout.</span><span class="note">Glide, crossfade with blur.</span></div>
+      <div><b>Case studies</b><span class="t-small">Pinned horizontal row driven by vertical scroll.</span><span class="note">Pan, Count.</span></div>
+      <div><b>How we work</b><span class="t-small">Sticky intro on the left, filling timeline on the right.</span><span class="note">Timeline.</span></div>
+      <div><b>Certifications</b><span class="t-small">Bento: rotating ISO seal, standards we meet, a reserved slot.</span><span class="note">Seal, Spotlight.</span></div>
+      <div><b>Contact</b><span class="t-small">Details and the existing form, then a large wordmark footer.</span><span class="note">Same API and spam checks.</span></div>
+    </div>
+    <div class="stack" style="margin-top:48px">
+      <div class="card pad" style="display:grid;gap:8px"><span class="t-label">Recommended build</span><b>Astro 5 + Tailwind CSS v4</b><p class="t-small">Static-first, ships almost no JavaScript, one layout shared by every page, content collections for products and projects. Deploys to Vercel next to the existing <code>api/contact.js</code>.</p></div>
+      <div class="card pad" style="display:grid;gap:8px"><span class="t-label">Motion</span><b>CSS first, then Motion or GSAP</b><p class="t-small">Native scroll-driven animations, View Transitions and <code>@starting-style</code> cover most of it. Lenis for scroll feel. A library only where a moment truly needs it.</p></div>
+      <div class="card pad" style="display:grid;gap:8px"><span class="t-label">Products folder</span><b>/products/&lt;name&gt;/</b><p class="t-small">When the project zips arrive, each becomes a folder with a small data file and images. The products section, the hero panel and the demo form pick it up automatically.</p></div>
+    </div>
+    <div style="margin-top:48px;display:flex;gap:12px;flex-wrap:wrap">
+      <a class="btn btn--signal" href="sample-home.html">Open the sample home page<span class="btn-ico"><i class="ph ph-arrow-right"></i><i class="ph ph-arrow-right"></i></span></a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="wrap" style="padding-block:48px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap" >
+  <span class="t-small">Design system v1.0 for Rapdfly Private Limited, Bangalore.</span>
+  <span class="t-small">Tokens live in <code>design-system/rf.css</code>.</span>
+</footer>
+
+
+
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="rf.js?v=1.3.3"></script>
+</body>
+</html>
