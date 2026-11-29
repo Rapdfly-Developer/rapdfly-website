@@ -1,8 +1,6 @@
 ---
 import ProductMedia from './ProductMedia.astro';
-import RFPowerUnit from './visuals/RFPowerUnit.astro';
-/* Length and height in mm from a size like '258 × 212 × 208 mm' */
-const dims = (size: string) => { const [l, , h] = size.replace(' mm', '').split(' × ').map(Number); return { l, h }; };
+import { Image } from 'astro:assets';
 import { products } from '../data/products';
 ---
 <section class="section" id="products" data-stop>
@@ -29,7 +27,7 @@ import { products } from '../data/products';
               )}
               {p.models && (
                 <a class="model-strip" href={`/demo/${p.slug}#models`} style={`--acc:${p.accent}`}>
-                  <span class="model-strip-row">{p.models.map(m => <span class="model-chip"><RFPowerUnit length={dims(m.size).l} height={dims(m.size).h} wheels={m.wheels} sockets={dims(m.size).l > 300} class="model-svg" style={`--l:${dims(m.size).l}`} /><b>{m.name.replace('RF ', '')}</b></span>)}</span>
+                  <span class="model-strip-row">{p.models.map(m => <span class="model-chip"><Image src={m.image} width={160} format="webp" alt="" loading="lazy" decoding="async" class="model-img" /><b>{m.name.replace('RF ', '')}</b></span>)}</span>
                   <span class="model-strip-cta">Compare the {p.models.length} models when you book a demo<i class="ph ph-arrow-right"></i></span>
                 </a>
               )}
