@@ -1,0 +1,36 @@
+---
+/* Clients: one line of text and the logos, in their own colours. Logos come
+   from each company's own website (src/assets/clients, file name = slug).
+   Logos made only in white are shown dark so they read on the light page. */
+import type { ImageMetadata } from 'astro';
+import { clients } from '../data/site';
+const files = import.meta.glob<ImageMetadata>('../assets/clients/*.{svg,png,jpg,jpeg,webp}', { eager: true, import: 'default' });
+const logoFor = (slug: string) => Object.entries(files).find(([path]) => path.split('/').pop()!.replace(/\.[^.]+$/, '') === slug)?.[1];
+const all = clients.map(c => ({ ...c, img: logoFor(c.slug) })).filter(c => c.img);
+---
+<section class="clients" id="clients" aria-labelledby="clients-title">
+  <div class="wrap clients-in">
+    <h2 class="clients-title" id="clients-title" data-lift>Trusted by manufacturers in <b>Germany</b> and the <b>United States</b></h2>
+    <ul class="clients-logos" data-lift style="--i:1">
+      {all.map(c => (
+        <li class:list={{ 'is-white': c.white }} style={`--s:${c.scale ?? 1}`}>
+          <img src={c.img!.src} width={c.img!.width} height={c.img!.height} alt={c.name} loading="lazy" decoding="async" />
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .clients { padding-block: clamp(40px, 5vw, 64px); border-block: 1px solid var(--line); background: var(--surface); }
+  .clients-in { display: grid; gap: clamp(20px, 2.5vw, 32px); }
+  .clients-title { margin: 0; font-family: var(--font-sans); font-size: 1rem; font-weight: 500; letter-spacing: 0; color: var(--text-3); text-align: center; }
+  .clients-title b { font-weight: 700; color: var(--text); }
+  .clients-logos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: center; gap: 26px clamp(20px, 3vw, 44px); }
+  .clients-logos li { display: grid; place-items: center; height: 44px; min-width: 0; }
+  .clients-logos img { width: auto; height: calc(26px * var(--s)); max-width: 100%; object-fit: contain; mix-blend-mode: multiply; }
+  .clients-logos li.is-white img { filter: brightness(0); opacity: .82; mix-blend-mode: normal; }
+  :global([data-theme="dark"]) .clients-logos li { background: #fff; border-radius: 10px; padding: 0 10px; }
+  @media (max-width: 860px) { .clients-logos { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .clients-logos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 18px; } .clients-logos img { height: calc(20px * var(--s)); } }
+</style>

@@ -1,0 +1,25 @@
+---
+/* RF Power: a studio photo of the unit on a light grey backdrop that matches the
+   site's own panels. The photo fills the frame; the backdrop is plain, so any
+   crop only trims empty grey and the unit always stays whole and centred.
+   Still, served as a sharp, resized WebP. */
+import { getImage } from 'astro:assets';
+import photo from '../../assets/products/rf-power-studio.webp';
+interface Props { class?: string; [key: string]: unknown }
+const { class: cls, ...rest } = Astro.props;
+const img = await getImage({ src: photo, width: 1600, format: 'webp', quality: 86 });
+---
+<div class:list={['rpp', cls]} {...rest}>
+  <img src={img.src} width={img.attributes.width} height={img.attributes.height} alt="RF Power portable power station: a dark grey and green unit with the RF logo, four AC sockets on its side and wheels for moving it" loading="lazy" decoding="async" />
+</div>
+
+<style>
+  /* Backdrop = the photo's own top and bottom colours, so spare room in tall frames is invisible */
+  .rpp { container-type: size; overflow: hidden; display: grid; place-items: center; background: linear-gradient(180deg, #e9edf2 0%, #e9edf2 45%, #e0e4eb 55%, #e0e4eb 100%); }
+  /* Wide frames: the photo fills edge to edge (only plain backdrop is trimmed) */
+  .rpp img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; transform: none; object-fit: cover; object-position: 50% 52%; }
+  /* Tall frames: the photo enlarged so the unit fills about two-thirds of the width (only plain backdrop is trimmed at the sides), its top and bottom edges fading into the backdrop */
+  @container (aspect-ratio < 1.35) {
+    .rpp img { position: static; inset: auto; height: auto; width: 150%; flex: none; object-fit: contain; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 8%, #000 92%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 8%, #000 92%, transparent 100%); }
+  }
+</style>

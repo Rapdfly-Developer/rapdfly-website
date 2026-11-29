@@ -1,0 +1,59 @@
+---
+import ProductMedia from './ProductMedia.astro';
+import { Image } from 'astro:assets';
+import { products } from '../data/products';
+---
+<section class="section" id="products" data-stop>
+  <div class="wrap">
+    <div class="section-head" style="margin-bottom:48px">
+      <span class="t-label" data-lift>Products</span>
+      <h2 class="t-h1" data-lift>Products we build and run ourselves</h2>
+      <p class="t-body" data-lift style="--i:3">Alongside client work we build our own products. All of them are live, and we can walk you through any of them on a call.</p>
+    </div>
+
+    <div class="stack" data-stack>
+      {products.map((p, i) => (
+        <div class="stack-item" style={`--si:${i}`}>
+          <article class="pcard spot" data-stack-card>
+            <div class="pcard-media"><ProductMedia image={p.image} shot={p.shot} tint={p.accent} visual={p.visual} alt={p.alt} widths={[640, 960, 1280]} sizes="(max-width: 860px) 100vw, 56vw" /></div>
+            <div class="pcard-body">
+              <div class="pcard-top"><span class="chip"><i class={`ph ph-${p.icon}`}></i>{p.type}</span></div>
+              <h3>{p.name}</h3>
+              <p class="t-body">{p.description}</p>
+              {p.facts && (
+                <div class="product-facts">
+                  {p.facts.map(f => <div><b>{f.count !== undefined ? <><span data-count={f.count}>0</span>{f.unit}</> : f.value}</b><span>{f.label}</span></div>)}
+                </div>
+              )}
+              {p.models && (
+                <a class="model-strip" href={`/demo/${p.slug}#models`} style={`--acc:${p.accent}`}>
+                  <span class="model-strip-row">{p.models.map(m => <span class="model-chip"><Image src={m.image} width={160} format="webp" alt="" loading="lazy" decoding="async" class="model-img" /><b>{m.name.replace('RF ', '')}</b></span>)}</span>
+                  <span class="model-strip-cta">Compare the {p.models.length} models when you book a demo<i class="ph ph-arrow-right"></i></span>
+                </a>
+              )}
+              {p.specs && <div class="specs">{p.specs.map(s => <span class="chip">{s}</span>)}</div>}
+              {p.uses && (
+                <div class="uses" style={`--acc:${p.accent}`}>
+                  {p.uses.map(u => <span class="use"><i class={`ph-light ph-${u.icon}`} aria-hidden="true"></i>{u.label}</span>)}
+                </div>
+              )}
+              {p.features && <ul class="feat">{p.features.map(f => <li><i class="ph ph-check"></i>{f}</li>)}</ul>}
+              <div class="product-actions">
+                <a class="btn btn--sm btn--signal" href={`/demo/${p.slug}`}>Request demo<span class="btn-ico"><i class="ph ph-arrow-right"></i><i class="ph ph-arrow-right"></i></span></a>
+                {p.links.map(l => <a class="btn btn--sm btn--ghost btn--plain" href={l.href} target={l.external ? '_blank' : undefined} rel={l.external ? 'noopener' : undefined}>{l.label}</a>)}
+              </div>
+            </div>
+          </article>
+        </div>
+      ))}
+    </div>
+    <article class="pcard pcard--slot" data-lift>
+      <div class="pcard-body">
+        <span class="ico"><i class="ph-light ph-package"></i></span>
+        <h3 style="font-size:clamp(1.5rem,1.2rem + 1vw,2.25rem)">More products on the way</h3>
+        <p class="t-body">We add each one here once it's ready to show. Want an early look?</p>
+        <a class="btn btn--sm btn--ghost btn--plain" href="/demo/early-access">Get early access</a>
+      </div>
+    </article>
+  </div>
+</section>

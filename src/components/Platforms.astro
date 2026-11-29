@@ -1,0 +1,30 @@
+---
+import { platforms, stats } from '../data/site';
+const svgs = import.meta.glob<string>('../assets/logos/*.svg', { query: '?raw', import: 'default', eager: true });
+const mark = (slug: string) => svgs[`../assets/logos/${slug}.svg`];
+const loop = [...platforms, ...platforms];
+---
+<section class="platforms" aria-labelledby="platforms-title">
+  <p class="wrap t-small" id="platforms-title">Platforms we build on, implement and partner with</p>
+  <ul class="sr-only">{platforms.map(p => <li>{p.name}</li>)}</ul>
+  <div class="marquee logo-marquee" aria-hidden="true">
+    <div class="marquee-track">
+      {loop.map(p => (
+        <span class="logo" style={`--brand:${p.color};--s:${p.scale}`} title={p.name}>
+          <span class="logo-mark" set:html={mark(p.logo)} />
+          {p.label && <span class="logo-name">{p.label}</span>}
+        </span>
+      ))}
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="stats">
+      {stats.map((s, i) => (
+        <div data-lift style={`--i:${i}`}>
+          <b>{s.count !== undefined ? <span data-count={s.count}>0</span> : s.value}{s.suffix && <small>{s.suffix}</small>}</b>
+          <span class="t-small">{s.label}</span>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

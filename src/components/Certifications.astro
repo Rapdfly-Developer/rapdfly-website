@@ -1,0 +1,51 @@
+---
+/* Only what a visitor needs: the standard, who assessed it and when it runs
+   until. Certificate numbers, the registered address and audit dates stay off
+   the site. */
+const isos = [
+  {
+    id: 'qms', core: '9001', ring: 'ISO 9001:2015 · Quality management · Rapdfly ·',
+    standard: 'ISO 9001:2015', system: 'Quality Management System',
+    text: 'How we plan, deliver and improve our work is independently audited against the international standard for quality.',
+  },
+  {
+    id: 'isms', core: '27001', ring: 'ISO/IEC 27001:2022 · Information security · Rapdfly ·',
+    standard: 'ISO/IEC 27001:2022', system: 'Information Security Management System',
+    text: 'How we protect the data and systems we handle for clients is independently audited against the international standard for information security.',
+  },
+];
+const scope = 'IT services including software development and maintenance, e-commerce solutions, data processing, networking, system integration, IT infrastructure management and web applications, with related consultancy.';
+---
+<section class="section" id="certifications" data-stop style="background:var(--bg-sunk)">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="t-label" data-lift>Certifications</span>
+      <h2 class="t-h1" data-lift>Certified to ISO 9001 and ISO/IEC 27001</h2>
+      <p class="t-body" data-lift style="--i:3">One covers how we run projects, the other how we protect client data. Both were assessed independently by QRO.</p>
+    </div>
+    <div class="iso-grid">
+      {isos.map((c, i) => (
+        <article class="cert-iso spot" data-lift style={`--i:${i}`}>
+          <div class="cert-iso-top">
+            <div class="seal" aria-hidden="true">
+              <svg viewBox="0 0 132 132"><defs><path id={`ring-${c.id}`} d="M66 66 m-54 0 a54 54 0 1 1 108 0 a54 54 0 1 1 -108 0"/></defs><text><textPath href={`#ring-${c.id}`}>{c.ring}</textPath></text></svg>
+              <span class="seal-core">{c.core}</span>
+            </div>
+            <span class="chip chip--ok"><i class="ph ph-seal-check"></i>Certified</span>
+          </div>
+          <div class="cert-iso-body">
+            <h3 class="t-h2">{c.standard}</h3>
+            <p class="cert-system">{c.system}</p>
+            <p class="t-body">{c.text}</p>
+          </div>
+          <dl class="cert-meta">
+            <div><dt>Assessed by</dt><dd>QRO</dd></div>
+            <div><dt>Certified</dt><dd>November 2026</dd></div>
+            <div><dt>Valid until</dt><dd>November 2029</dd></div>
+          </dl>
+        </article>
+      ))}
+    </div>
+    <p class="cert-scope" data-lift><i class="ph ph-info"></i><span><b>Scope of both certificates</b> includes {scope.charAt(0).toLowerCase() + scope.slice(1)}</span></p>
+  </div>
+</section>

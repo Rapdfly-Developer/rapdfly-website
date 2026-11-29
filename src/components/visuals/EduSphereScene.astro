@@ -1,0 +1,84 @@
+---
+/* EduSphere 360, shown with two of its own screens (from the EduSphere site):
+   an MYP unit assessment, where criteria A to D add up to a grade on the IB
+   boundaries, and the AI marking card, where a mark is drafted, reviewed by
+   the teacher and only then published to the family. Bars fill and the three
+   checks appear in turn. Sample student work. */
+interface Props { class?: string; [key: string]: unknown }
+const { class: cls, ...rest } = Astro.props;
+const criteria = [
+  { k: 'A', name: 'Knowing and understanding', v: 6 },
+  { k: 'B', name: 'Inquiring and designing', v: 5 },
+  { k: 'C', name: 'Processing and evaluating', v: 7 },
+  { k: 'D', name: 'Reflecting on impacts', v: 6 },
+];
+const total = criteria.reduce((n, c) => n + c.v, 0);
+const checks = ['Marks drafted by AI', 'Reviewed by Ms Joshi', 'Published to the family'];
+---
+<div class:list={['esx', cls]} role="img" aria-label={`EduSphere 360 screens: an MYP 4 Sciences assessment totalling ${total} of 32 for grade 6, and an AI-marked Physics answer, reviewed by the teacher before it is published to the family`} {...rest}>
+  <div class="esx-in" aria-hidden="true">
+    <section class="esx-card esx-myp">
+      <header><small>MYP 4 · Sciences</small><b>Energy transfer: unit assessment</b></header>
+      <ul>
+        {criteria.map((c, i) => (
+          <li style={`--v:${c.v / 8};--i:${i}`}>
+            <span class="esx-k">{c.k}</span>
+            <span class="esx-name">{c.name}</span>
+            <span class="esx-v">{c.v}/8</span>
+            <span class="esx-track"><i></i></span>
+          </li>
+        ))}
+      </ul>
+      <footer><span>{total} / 32 · boundary 24 to 27</span><b>6</b></footer>
+    </section>
+
+    <section class="esx-card esx-ai">
+      <header><small>Physics HL · Paper 2 · Q1(b)</small><span class="esx-sample">Sample</span></header>
+      <p class="esx-eq">F = Δp / Δt = (0.16 × 12) / 0.030 = 64</p>
+      <div class="esx-mark"><small>Suggested mark</small><b>1 / 2</b></div>
+      <p class="esx-why">Method correct. The answer has no unit (N), so the answer mark is withheld.</p>
+      <ol class="esx-checks">
+        {checks.map((t, i) => <li style={`--i:${i}`}><i class="ph ph-check"></i>{t}</li>)}
+      </ol>
+    </section>
+  </div>
+</div>
+
+<style>
+  .esx { --u: min(1cqw, 1.7cqh); --a: #2563EB; container-type: size; overflow: hidden; background: linear-gradient(160deg, #eef3fd, #e3ebfb); }
+  .esx-in { position: absolute; inset: 0; display: grid; grid-template-columns: 1.05fr 1fr; align-items: center; gap: calc(var(--u) * 2.4); padding: calc(var(--u) * 5); font-size: calc(var(--u) * 1.5); color: #12203d; }
+  .esx-card { display: grid; gap: 1em; padding: 1.4em; border-radius: 1.2em; background: #fff; border: 1px solid #dbe3f3; box-shadow: 0 1.2em 2.4em -1.2em rgba(30, 60, 120, .3); }
+  .esx-card header { display: flex; justify-content: space-between; align-items: flex-start; gap: .6em; }
+  .esx-card header small { display: block; font-size: .85em; font-weight: 650; color: #5c6b8a; }
+  .esx-card header b { display: block; margin-top: .2em; font-size: 1.05em; }
+  .esx-myp header { display: grid; gap: 0; }
+  .esx-myp ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .8em; }
+  .esx-myp li { display: grid; grid-template-columns: 1.8em 1fr auto; grid-template-areas: 'k n v' 'k t t'; align-items: center; column-gap: .7em; row-gap: .35em; }
+  .esx-k { grid-area: k; display: grid; place-items: center; width: 1.8em; height: 1.8em; border-radius: .5em; background: #e8efff; color: var(--a); font-weight: 800; }
+  .esx-name { grid-area: n; font-size: .9em; color: #3c4a68; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .esx-v { grid-area: v; font-weight: 750; font-variant-numeric: tabular-nums; }
+  .esx-track { grid-area: t; height: .5em; border-radius: 1em; background: #edf1f8; overflow: hidden; }
+  .esx-track i { display: block; height: 100%; width: calc(var(--v) * 100%); border-radius: inherit; background: var(--a); transform-origin: 0 50%; animation: esx-fill 9s var(--ease-out) infinite; animation-delay: calc(var(--i) * .25s); }
+  @keyframes esx-fill { 0% { transform: scaleX(0); } 12%, 92% { transform: scaleX(1); } 100% { transform: scaleX(1); opacity: .4; } }
+  .esx-myp footer { display: flex; justify-content: space-between; align-items: center; padding-top: .9em; border-top: 1px solid #e6ebf5; color: #5c6b8a; font-size: .9em; }
+  .esx-myp footer b { display: grid; place-items: center; width: 2em; height: 2em; border-radius: .6em; background: var(--a); color: #fff; font-size: 1.5em; }
+
+  .esx-sample { padding: .2em .7em; border-radius: 2em; background: #fff4e0; color: #b26a00; font-size: .8em; font-weight: 700; }
+  .esx-eq { margin: 0; padding: .7em .9em; border-radius: .7em; background: #f5f7fb; font: 600 1em ui-monospace, Consolas, monospace; color: #12203d; }
+  .esx-mark { display: flex; justify-content: space-between; align-items: baseline; }
+  .esx-mark small { color: #5c6b8a; font-weight: 650; }
+  .esx-mark b { font-size: 2em; letter-spacing: -.02em; color: var(--a); }
+  .esx-why { margin: 0; font-size: .92em; line-height: 1.45; color: #3c4a68; }
+  .esx-checks { list-style: none; margin: 0; padding: .9em 0 0; border-top: 1px solid #e6ebf5; display: grid; gap: .5em; }
+  .esx-checks li { display: flex; align-items: center; gap: .6em; font-weight: 650; opacity: .25; animation: esx-check 9s ease-in-out infinite; animation-delay: calc(1.6s + var(--i) * 1.2s); }
+  .esx-checks i { display: grid; place-items: center; width: 1.5em; height: 1.5em; border-radius: 50%; background: #e8efff; color: var(--a); font-size: .9em; }
+  @keyframes esx-check { 0% { opacity: .25; } 6%, 70% { opacity: 1; } 78%, 100% { opacity: .25; } }
+  .esx-checks li:last-child i { background: #dcfce7; color: #15803d; }
+
+  @container (aspect-ratio < 1.35) {
+    .esx-in { grid-template-columns: 1fr; padding: calc(var(--u) * 6); gap: calc(var(--u) * 2.4); font-size: calc(var(--u) * 1.75); align-content: center; }
+    .esx-why, .esx-eq { display: none; }
+  }
+  @container (max-width: 560px) { .esx-myp { display: none; } .esx-in { font-size: calc(var(--u) * 2.4); } }
+  @media (prefers-reduced-motion: reduce) { .esx-track i, .esx-checks li { animation: none; opacity: 1; } }
+</style>

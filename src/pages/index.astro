@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Platforms from '../components/Platforms.astro';
+import Products from '../components/Products.astro';
+import Clients from '../components/Clients.astro';
+import Services from '../components/Services.astro';
+import Process from '../components/Process.astro';
+import Certifications from '../components/Certifications.astro';
+import Contact from '../components/Contact.astro';
+import Faq from '../components/Faq.astro';
+import { site } from '../data/site';
+import { faqPage, productList, serviceCatalog } from '../data/seo';
+
+/* Home page structured data: the FAQ, every product, and the service catalogue */
+const schema = [faqPage, productList, { '@type': 'Organization', '@id': `${site.url}/#organization`, hasOfferCatalog: serviceCatalog }];
+import '../styles/home.css';
+---
+<Base schema={schema}>
+  <Hero />
+  <Platforms />
+  <Products />
+  <Services />
+  <Process />
+  <Clients />
+  <Certifications />
+  <Faq />
+  <Contact />
+</Base>
+
+<script>
+  import '../scripts/scenes';
+</script>
