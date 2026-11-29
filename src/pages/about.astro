@@ -163,22 +163,25 @@ const rowA = expertise.slice(0, half), rowB = expertise.slice(half);
             <div class="bc" data-bc>
               <div class="bc-inner">
                 <div class="bc-face bc-front">
-                  <div class="bc-head">
-                    <img src="/logo.svg" alt="" width="26" height="26" />
-                    <span class="bc-word">Rapdfly</span>
-                    <span class="bc-legal">Private Limited</span>
+                  <div class="bc-band" aria-hidden="true">
+                    <span class="bc-band-top">Est. {site.founded}</span>
+                    <span class="bc-emboss">RF</span>
+                    <span class="bc-band-foot">Bangalore<span class="bc-sep"> · </span><br />Frankfurt</span>
                   </div>
-                  <div class="bc-id">
-                    <h3>{f.name}</h3>
-                    <span class="bc-role">{f.role}</span>
-                  </div>
-                  <div class="bc-foot">
-                    <ul>
+                  <div class="bc-main">
+                    <div class="bc-head">
+                      <img src="/logo.svg" alt="" width="26" height="26" />
+                      <span class="bc-word">Rapdfly</span>
+                      <span class="bc-legal">Private Limited</span>
+                    </div>
+                    <div class="bc-id">
+                      <h3>{f.name}</h3>
+                      <span class="bc-role">{f.role}</span>
+                    </div>
+                    <ul class="bc-foot">
                       <li><i class="ph ph-globe-simple"></i>rapdfly.com</li>
-                      <li><i class="ph ph-linkedin-logo"></i>Rapdfly Private Limited</li>
-                    </ul>
-                    <ul>
                       <li><i class="ph ph-map-pin"></i>HSR Layout, Bangalore 560102</li>
+                      <li><i class="ph ph-linkedin-logo"></i>Rapdfly Private Limited</li>
                       <li><i class="ph ph-map-pin"></i>Frankfurt am Main, Germany</li>
                     </ul>
                   </div>
@@ -205,7 +208,7 @@ const rowA = expertise.slice(0, half), rowB = expertise.slice(half);
   </section>
 
   <script>
-    /* Turn a business card over: the round button, or a click on the card itself */
+    /* Turn a business card over: a click on the card, or the round button */
     document.querySelectorAll<HTMLElement>('.founder').forEach(el => {
       const card = el.querySelector<HTMLElement>('[data-bc]')!;
       const flip = () => card.classList.toggle('is-flipped');
@@ -374,56 +377,68 @@ const rowA = expertise.slice(0, half), rowB = expertise.slice(half);
   /* ---------- Founders ---------- */
   /* Founders: each a business card (it turns over to the Rapdfly side on hover), with the bio below */
   .ab-founders { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 3vw, 44px); margin-top: clamp(36px, 5vw, 56px); }
-  /* Founders: a printed business card each (3.5 x 2 in), white stock on the front,
-     the company side on the back. Sizes follow the card's own width, like print. */
+  /* Founders: a business card each (3.5 x 2 in), drawn with the same surface,
+     line and shadow as the site's other cards. A red band carries the mark;
+     the back is the company side. Sizes follow the card's width, like print. */
   .founder { display: grid; gap: 18px; align-content: start; }
-  .bc { container-type: inline-size; perspective: 1600px; cursor: pointer; }
-  .bc-inner { position: relative; display: grid; aspect-ratio: 1.75; transform-style: preserve-3d; transition: transform 900ms var(--ease-out); }
+  .bc { container-type: inline-size; perspective: 1400px; cursor: pointer; }
+  .bc-inner { position: relative; display: grid; aspect-ratio: 1.75; transform-style: preserve-3d; transition: transform 800ms var(--ease-out); }
+  @media (hover: hover) { .bc:hover:not(.is-flipped) .bc-inner { transform: translateY(-3px); } }
   .bc.is-flipped .bc-inner { transform: rotateY(180deg); }
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) { .bc:hover:not(.is-flipped) .bc-inner { transform: rotateY(-4deg) rotateX(2deg); } }
-  .bc-face { grid-area: 1 / 1; position: relative; overflow: hidden; border-radius: 1.6cqw; -webkit-backface-visibility: hidden; backface-visibility: hidden;
-    box-shadow: 0 .2cqw .3cqw rgba(19, 22, 26, .08), 0 2cqw 4cqw -1.6cqw rgba(19, 22, 26, .28), 0 6cqw 9cqw -6cqw rgba(19, 22, 26, .35); }
-  /* Paper: warm white stock with a faint fibre grain */
-  .bc-front { display: grid; grid-template-rows: auto 1fr auto; padding: 6cqw 6.4cqw 5.4cqw; color: #16191e; background-color: #fbfaf7;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
-  /* Edge-painted red: the card's thickness shows as a red line along the bottom */
-  .bc-front::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: .9cqw; background: var(--r-500); }
-  .bc-head { display: flex; align-items: center; gap: 1.6cqw; }
-  .bc-head img { width: 4.6cqw; height: 4.6cqw; border-radius: .8cqw; }
-  .bc-word { font-weight: 750; font-size: max(12px, 2.7cqw); letter-spacing: -.01em; }
-  .bc-legal { margin-left: auto; font-size: max(9px, 1.55cqw); font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: #8a9097; }
-  .bc-id { align-self: center; display: grid; gap: 1.2cqw; }
-  .bc-id h3 { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: max(17px, 5.3cqw); line-height: 1.02; letter-spacing: -.03em; color: #16191e; }
-  .bc-role { display: inline-flex; align-items: center; gap: 1.4cqw; font-size: max(9.5px, 1.7cqw); font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--r-600, #c8111a); }
-  .bc-role::before { content: ""; width: 3.4cqw; height: 2px; background: currentColor; }
-  .bc-foot { display: grid; grid-template-columns: auto 1fr; gap: 4.4cqw; padding-top: 2.6cqw; border-top: 1px solid #e3e1db; }
-  .bc-foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .9cqw; }
-  .bc-foot ul + ul { padding-left: 4.4cqw; border-left: 1px solid #e3e1db; }
-  .bc-foot li { display: flex; align-items: center; gap: 1.2cqw; font-size: max(10px, 1.78cqw); color: #4a5058; white-space: nowrap; }
-  .bc-foot i { font-size: 1.15em; color: var(--r-500); }
-  /* Back: the company side, dark stock with the mark pressed in */
-  .bc-back { transform: rotateY(180deg); display: grid; place-content: center; justify-items: center; gap: 1.4cqw; text-align: center; color: #fff; background: radial-gradient(120% 90% at 50% 0%, #262b33, #121418 70%); }
-  .bc-back::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: .9cqw; background: var(--r-500); }
-  .bc-back img { width: 11cqw; height: 11cqw; border-radius: 2cqw; box-shadow: 0 1.2cqw 3cqw -1cqw rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(255, 255, 255, .08); }
-  .bc-back-word { margin-top: 1.4cqw; font-weight: 750; font-size: max(15px, 4cqw); letter-spacing: -.02em; }
-  .bc-back-line { font-size: max(11px, 2cqw); color: rgba(255, 255, 255, .7); }
-  .bc-back-site { position: absolute; left: 0; right: 0; bottom: 4.6cqw; font-size: max(9px, 1.5cqw); font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: rgba(255, 255, 255, .45); }
-  /* Narrow cards: one contact column, the card grows to fit */
+  .bc-face { grid-area: 1 / 1; position: relative; overflow: hidden; border-radius: 18px; border: 1px solid var(--line); -webkit-backface-visibility: hidden; backface-visibility: hidden;
+    box-shadow: 0 1px 2px rgba(19, 22, 26, .05), 0 24px 48px -32px rgba(19, 22, 26, .35); }
+
+  .bc-front { display: grid; grid-template-columns: 27% 1fr; color: var(--text); background: var(--surface); }
+
+  /* The red band: fine engraved lines and the mark pressed into it */
+  .bc-band { position: relative; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; padding: 5.4cqw 2cqw 5cqw; text-align: center; overflow: hidden;
+    background: repeating-linear-gradient(135deg, rgba(255, 255, 255, .06) 0 1px, transparent 1px 7px), linear-gradient(170deg, var(--r-500) 0%, #b80f17 100%); }
+  .bc-sep { display: none; }
+  .bc-band-top, .bc-band-foot { font-size: max(8.5px, 1.35cqw); font-weight: 700; letter-spacing: .18em; text-transform: uppercase; line-height: 1.6; color: rgba(255, 255, 255, .85); }
+  .bc-emboss { align-self: center; font-family: var(--font-display); font-stretch: 80%; font-weight: 800; font-size: 11cqw; line-height: 1; letter-spacing: -.05em; color: #c9121a;
+    text-shadow: -1px -1px 0 rgba(0, 0, 0, .28), 1px 1px 0 rgba(255, 255, 255, .25); }
+
+  .bc-main { display: grid; grid-template-rows: auto 1fr auto; padding: 5.2cqw 5.6cqw 4.8cqw; min-width: 0; }
+  .bc-head { display: flex; align-items: center; gap: 1.5cqw; }
+  .bc-head img { width: 4.2cqw; height: 4.2cqw; border-radius: .8cqw; }
+  .bc-word { font-weight: 750; font-size: max(12px, 2.5cqw); letter-spacing: -.01em; }
+  .bc-legal { margin-left: auto; font-size: max(8.5px, 1.35cqw); font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--text-3); }
+  .bc-id { align-self: center; display: grid; gap: 1.3cqw; }
+  .bc-id h3 { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: max(17px, 4.6cqw); line-height: 1.04; letter-spacing: -.028em; color: var(--text); }
+  .bc-role { display: inline-flex; align-items: center; gap: 1.4cqw; font-size: max(9px, 1.5cqw); font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--signal-ink); }
+  .bc-role::before { content: ""; width: 3.2cqw; height: 2px; background: currentColor; }
+  .bc-foot { list-style: none; margin: 0; padding: 2.4cqw 0 0; display: grid; grid-template-columns: auto auto; justify-content: start; gap: 1cqw 4.4cqw; border-top: 1px solid var(--line); }
+  .bc-foot li { display: flex; align-items: center; gap: 1.1cqw; font-size: max(9.5px, 1.6cqw); color: var(--text-2); white-space: nowrap; }
+  .bc-foot i { font-size: 1.15em; color: var(--signal-ink); }
+
+  /* Back: the company side in red, the same engraved lines */
+  .bc-back { transform: rotateY(180deg); display: grid; place-content: center; justify-items: center; gap: 1.2cqw; text-align: center; color: #fff; border-color: transparent;
+    background: repeating-linear-gradient(135deg, rgba(255, 255, 255, .06) 0 1px, transparent 1px 7px), linear-gradient(170deg, var(--r-500) 0%, #b80f17 100%); }
+  .bc-back img { width: 10cqw; height: 10cqw; border-radius: 2cqw; box-shadow: 0 1cqw 2.4cqw -1cqw rgba(0, 0, 0, .45), 0 0 0 .5cqw rgba(255, 255, 255, .14); }
+  .bc-back-word { margin-top: 1.4cqw; font-weight: 750; font-size: max(15px, 3.6cqw); letter-spacing: -.02em; }
+  .bc-back-line { font-size: max(11px, 1.9cqw); color: rgba(255, 255, 255, .85); }
+  .bc-back-site { position: absolute; left: 0; right: 0; bottom: 4.6cqw; font-size: max(8.5px, 1.35cqw); font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: rgba(255, 255, 255, .65); }
+
+  /* Narrow cards: the band runs across the top, contact lines in one column */
   @container (width < 470px) {
     .bc-inner { aspect-ratio: auto; }
-    .bc-face { border-radius: 10px; }
-    .bc-front { gap: 18px; padding: 22px 22px 24px; }
-    .bc-head img { width: 24px; height: 24px; border-radius: 6px; }
-    .bc-foot { grid-template-columns: 1fr; gap: 8px; padding-top: 14px; }
-    .bc-foot ul { gap: 6px; }
-    .bc-foot ul + ul { padding-left: 0; border-left: 0; }
+    .bc-face { border-radius: 14px; }
+    .bc-front { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    .bc-band { grid-template-columns: auto 1fr auto; grid-template-rows: auto; align-items: center; justify-items: start; gap: 12px; padding: 12px 18px; }
+    .bc-band-foot br { display: none; }
+    .bc-sep { display: inline; }
+    .bc-band-foot { justify-self: end; }
+    .bc-emboss { order: -1; font-size: 24px; line-height: 1.1; }
+    .bc-main { gap: 18px; padding: 18px 20px 22px; }
+    .bc-head img { width: 22px; height: 22px; border-radius: 5px; }
+    .bc-foot { grid-template-columns: 1fr; gap: 6px; padding-top: 14px; }
     .bc-role::before { width: 14px; }
-    .bc-back { padding: 28px 16px 44px; }
+    .bc-back { padding: 30px 16px 46px; }
     .bc-back img { width: 52px; height: 52px; border-radius: 12px; }
     .bc-back-site { bottom: 18px; }
   }
   /* Under the card: one line in their words, LinkedIn, and a button to turn the card */
-  .founder-meta { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 4px; }
+  .founder-meta { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 0 4px; }
   .founder-meta p { margin: 0; font-weight: 650; font-size: 1.0625rem; line-height: 1.35; color: var(--text); text-wrap: balance; }
   .founder-actions { flex: none; display: flex; align-items: center; gap: 8px; }
   .founder-flip { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border-radius: 50%; border: 1px solid var(--line-2, var(--line)); background: var(--surface); color: var(--text-2); font-size: 17px; cursor: pointer; transition: border-color 200ms, color 200ms; }
