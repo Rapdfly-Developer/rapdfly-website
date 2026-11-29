@@ -14,13 +14,11 @@ const facts = [
   { count: 99, suffix: '%', label: 'Client satisfaction' },
 ];
 /* The profile card beside the hero: who Rapdfly is, at a glance */
-const countries = [...new Set(clients.map(c => c.country))].sort((a, b) => clients.filter(c => c.country === b).length - clients.filter(c => c.country === a).length);
-const profile = [
-  { icon: 'squares-four', label: 'Practices', items: practices.map(p => p.name) },
-  { icon: 'package', label: 'Flagship products', items: products.filter(p => p.featured).map(p => p.tab ?? p.name) },
-  { icon: 'globe-hemisphere-west', label: 'Clients in', items: countries },
-  { icon: 'seal-check', label: 'Certified', items: ['ISO 9001:2015', 'ISO/IEC 27001:2022'] },
-];
+const countries = [...new Set(clients.map(c => c.country))].map(name => ({ name, n: clients.filter(c => c.country === name).length })).sort((a, b) => b.n - a.n);
+const totalServices = practices.reduce((n, p) => n + p.services.length, 0);
+const practiceTone: Record<string, string> = { enterprise: '#E81A1A', tech: '#13161b', consult: '#9aa1a8', cloud: '#2f6fdb' };
+const flagships = products.filter(p => p.featured).map(p => ({ name: p.tab ?? p.name, icon: p.icon }));
+const years = new Date().getFullYear() - site.founded;
 const half = Math.ceil(expertise.length / 2);
 const rowA = expertise.slice(0, half), rowB = expertise.slice(half);
 ---
@@ -39,16 +37,34 @@ const rowA = expertise.slice(0, half), rowB = expertise.slice(half);
       <aside class="ab-card" data-lift style="--i:3" aria-label="Rapdfly at a glance">
         <div class="ab-card-head">
           <img src="/logo.svg" alt="" width="52" height="52" />
-          <div><b>{site.legal}</b><small>Bangalore, India · since {site.founded}</small></div>
+          <div><b>{site.legal}</b><small>HSR Layout, Bangalore</small></div>
+          <span class="ab-years"><b>{years}</b><small>years</small></span>
         </div>
-        <dl class="ab-card-rows">
-          {profile.map(r => (
-            <div>
-              <dt><i class={`ph ph-${r.icon}`}></i>{r.label}</dt>
-              <dd>{r.items.map(t => <span>{t}</span>)}</dd>
-            </div>
-          ))}
-        </dl>
+
+        <div class="ab-row">
+          <span class="ab-row-label"><i class="ph ph-squares-four"></i>{totalServices} services in {practices.length} practices</span>
+          <div class="ab-bar">{practices.map(p => <i style={`flex:${p.services.length};background:${practiceTone[p.id] ?? '#999'}`} title={p.name}></i>)}</div>
+          <ul class="ab-legend">{practices.map(p => <li><i style={`background:${practiceTone[p.id] ?? '#999'}`}></i>{p.name}<b>{p.services.length}</b></li>)}</ul>
+        </div>
+
+        <div class="ab-row">
+          <span class="ab-row-label"><i class="ph ph-package"></i>Flagship products</span>
+          <ul class="ab-tiles">{flagships.map(f => <li><i class={`ph-light ph-${f.icon}`}></i><span>{f.name}</span></li>)}</ul>
+        </div>
+
+        <div class="ab-row ab-row--split">
+          <div>
+            <span class="ab-row-label"><i class="ph ph-globe-hemisphere-west"></i>Clients in</span>
+            <ul class="ab-countries">{countries.map(c => <li><b>{c.n}</b>{c.name}</li>)}</ul>
+          </div>
+          <div>
+            <span class="ab-row-label"><i class="ph ph-seal-check"></i>Certified</span>
+            <ul class="ab-seals">
+              <li><span class="ab-seal">9001</span><small>ISO 9001:2015<br />Quality</small></li>
+              <li><span class="ab-seal">27001</span><small>ISO/IEC 27001:2022<br />Information security</small></li>
+            </ul>
+          </div>
+        </div>
       </aside>
     </div>
 
@@ -93,6 +109,7 @@ const rowA = expertise.slice(0, half), rowB = expertise.slice(half);
 
   <!-- Principle, mission and vision on one inverted band -->
   <section class="ab-purpose" id="purpose" data-stop>
+    <span class="ab-purpose-mark" aria-hidden="true">RF</span>
     <div class="wrap">
       <blockquote class="ab-quote" data-lift>
         <i class="ph ph-quotes" aria-hidden="true"></i>
@@ -132,7 +149,7 @@ const rowA = expertise.slice(0, half), rowB = expertise.slice(half);
     </div>
   </section>
 
-  <!-- Founders: each gets their own RF-style square -->
+  <!-- Founders: each as a business card, with the bio below -->
   <section class="section ab-team" id="team" data-stop style="background:var(--bg-sunk)">
     <div class="wrap">
       <div class="section-head">
@@ -142,13 +159,29 @@ const rowA = expertise.slice(0, half), rowB = expertise.slice(half);
       <div class="ab-founders">
         {founders.map((f, i) => (
           <article class="ab-founder" data-lift style={`--i:${i}`}>
-            <span class="ab-mono" aria-hidden="true"><span class="ab-mono-bar"></span>{f.initials}</span>
-            <div class="ab-founder-copy">
-              <span class="ab-role">{f.role}</span>
-              <h3>{f.name}</h3>
-              <p>{f.bio}</p>
-              <a class="link" href={f.linkedin} target="_blank" rel="noopener"><i class="ph ph-linkedin-logo"></i>LinkedIn <i class="ph ph-arrow-up-right"></i></a>
+            <div class="bcard" tabindex="0" aria-label={`Business card: ${f.name}, ${f.role}, Rapdfly`}>
+              <div class="bcard-inner">
+                <div class="bcard-face bcard-front">
+                  <span class="bcard-mono" aria-hidden="true">{f.initials}</span>
+                  <div class="bcard-brand"><img src="/logo.svg" alt="" width="30" height="30" /><span>Rapdfly</span></div>
+                  <div class="bcard-who">
+                    <h3>{f.name}</h3>
+                    <span class="bcard-role">{f.role}</span>
+                  </div>
+                  <ul class="bcard-contact">
+                    <li><i class="ph ph-map-pin"></i>HSR Layout, Bangalore</li>
+                    <li><i class="ph ph-globe"></i>rapdfly.com</li>
+                  </ul>
+                </div>
+                <div class="bcard-face bcard-back" aria-hidden="true">
+                  <img src="/logo.svg" alt="" width="72" height="72" />
+                  <b>Rapdfly Private Limited</b>
+                  <span>Adding value since {site.founded}</span>
+                </div>
+              </div>
             </div>
+            <p class="ab-founder-bio">{f.bio}</p>
+            <a class="link" href={f.linkedin} target="_blank" rel="noopener"><i class="ph ph-linkedin-logo"></i>Connect on LinkedIn <i class="ph ph-arrow-up-right"></i></a>
           </article>
         ))}
       </div>
@@ -203,18 +236,38 @@ const rowA = expertise.slice(0, half), rowB = expertise.slice(half);
   .ab-address i { color: var(--signal-ink); font-size: 16px; margin-top: 2px; }
 
   /* The profile card: Rapdfly at a glance */
+  /* The profile card: Rapdfly at a glance, as a small dashboard */
   .ab-card { justify-self: center; width: min(100%, 540px); border-radius: 28px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-2); overflow: hidden; }
-  .ab-card-head { display: flex; align-items: center; gap: 14px; padding: 22px 26px; background: var(--n-900); color: #fff; }
+  .ab-card-head { display: flex; align-items: center; gap: 14px; padding: 20px 24px; background: var(--n-900); color: #fff; }
   .ab-card-head img { border-radius: 12px; }
-  .ab-card-head b { display: block; font-size: 1.125rem; letter-spacing: -.01em; }
-  .ab-card-head small { color: rgba(255, 255, 255, .7); font-size: .875rem; }
-  .ab-card-rows { margin: 0; padding: 8px 26px 20px; }
-  .ab-card-rows > div { display: grid; gap: 10px; padding: 16px 0; border-bottom: 1px solid var(--line); }
-  .ab-card-rows > div:last-child { border-bottom: 0; }
-  .ab-card-rows dt { display: inline-flex; align-items: center; gap: 8px; font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
-  .ab-card-rows dt i { font-size: 16px; color: var(--signal-ink); }
-  .ab-card-rows dd { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-  .ab-card-rows dd span { padding: 6px 12px; border-radius: var(--r-pill); background: var(--surface-2); font-size: .875rem; font-weight: 600; color: var(--text); }
+  .ab-card-head b { display: block; font-size: 1.0625rem; letter-spacing: -.01em; }
+  .ab-card-head small { color: rgba(255, 255, 255, .65); font-size: .8125rem; }
+  .ab-years { margin-left: auto; display: grid; justify-items: center; padding: 6px 12px; border-radius: 14px; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .14); }
+  .ab-years b { font-family: var(--font-display); font-stretch: var(--display-stretch); font-size: 1.5rem; line-height: 1; color: #fff; }
+  .ab-years small { font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; }
+  .ab-row { display: grid; gap: 12px; padding: 18px 24px; border-bottom: 1px solid var(--line); }
+  .ab-row:last-child { border-bottom: 0; }
+  .ab-row-label { display: inline-flex; align-items: center; gap: 8px; font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+  .ab-row-label i { font-size: 16px; color: var(--signal-ink); }
+  .ab-bar { display: flex; gap: 3px; height: 10px; border-radius: 6px; overflow: hidden; }
+  .ab-bar i { display: block; height: 100%; }
+  .ab-legend { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; }
+  .ab-legend li { display: flex; align-items: center; gap: 8px; font-size: .875rem; color: var(--text-2); }
+  .ab-legend li > i { width: 8px; height: 8px; border-radius: 2px; flex: none; }
+  .ab-legend b { margin-left: auto; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+  .ab-tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .ab-tiles li { display: grid; justify-items: center; gap: 6px; padding: 12px 6px; border-radius: 14px; background: var(--surface-2); text-align: center; font-size: .8125rem; font-weight: 650; color: var(--text); }
+  .ab-tiles i { font-size: 22px; color: var(--signal-ink); }
+  .ab-row--split { grid-template-columns: 1fr 1.2fr; gap: 20px; }
+  .ab-row--split > div { display: grid; gap: 12px; align-content: start; }
+  .ab-countries { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .ab-countries li { display: flex; align-items: baseline; gap: 10px; font-size: .9375rem; color: var(--text-2); }
+  .ab-countries b { min-width: 1.4em; font-family: var(--font-display); font-stretch: var(--display-stretch); font-size: 1.25rem; color: var(--signal-ink); }
+  .ab-seals { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .ab-seals li { display: flex; align-items: center; gap: 10px; }
+  .ab-seal { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--r-500); color: #fff; font-size: .6875rem; font-weight: 800; box-shadow: 0 0 0 3px var(--surface), 0 0 0 4px color-mix(in oklab, var(--r-500) 40%, transparent); }
+  .ab-seals small { font-size: .75rem; line-height: 1.35; color: var(--text-2); }
+  @media (max-width: 480px) { .ab-row--split { grid-template-columns: 1fr; } .ab-tiles { grid-template-columns: 1fr 1fr; } }
 
   .ab-rail { margin: clamp(40px, 5vw, 72px) 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--text); }
   .ab-rail > div { display: grid; gap: 6px; align-content: start; padding: 20px clamp(12px, 2vw, 28px) 0; border-left: 1px solid var(--line); }
@@ -257,7 +310,11 @@ const rowA = expertise.slice(0, half), rowB = expertise.slice(half);
   .ab-chapters:not(.is-pinned) .chap-hint, .ab-chapters:not(.is-pinned) .ab-progress { display: none; }
 
   /* ---------- Principle, mission and vision ---------- */
-  .ab-purpose { padding: clamp(80px, 10vw, 152px) 0; background: var(--invert-bg); color: var(--invert-text); }
+  .ab-purpose { padding: clamp(80px, 10vw, 152px) 0; background: var(--invert-bg); color: var(--invert-text); position: relative; overflow: hidden; isolation: isolate; }
+  /* The band's background: a faint grid, a red glow and a large outlined RF mark */
+  .ab-purpose::before { content: ""; position: absolute; inset: 0; z-index: -1; background-image: linear-gradient(color-mix(in oklab, currentColor 7%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in oklab, currentColor 7%, transparent) 1px, transparent 1px); background-size: 64px 64px; -webkit-mask-image: radial-gradient(75% 80% at 72% 35%, #000, transparent 75%); mask-image: radial-gradient(75% 80% at 72% 35%, #000, transparent 75%); }
+  .ab-purpose::after { content: ""; position: absolute; z-index: -1; right: -12%; top: -35%; width: min(70vw, 900px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in oklab, var(--r-500) 30%, transparent), transparent); }
+  .ab-purpose-mark { position: absolute; z-index: -1; right: 4%; bottom: -8%; font-family: var(--font-display); font-stretch: 75%; font-weight: 800; font-size: clamp(14rem, 8rem + 22vw, 34rem); line-height: .8; letter-spacing: -.06em; color: transparent; -webkit-text-stroke: 2px color-mix(in oklab, var(--r-500) 45%, transparent); pointer-events: none; user-select: none; }
   .ab-quote { margin: 0 0 clamp(56px, 7vw, 104px); display: grid; gap: 14px; justify-items: start; }
   .ab-quote i { font-size: clamp(2.5rem, 2rem + 2vw, 4rem); color: var(--r-500); line-height: 1; }
   .ab-quote p { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(2.75rem, 1.2rem + 5.4vw, 6.5rem); letter-spacing: -.045em; line-height: 1; text-wrap: balance; }
@@ -290,18 +347,32 @@ const rowA = expertise.slice(0, half), rowB = expertise.slice(half);
   }
 
   /* ---------- Founders ---------- */
-  .ab-founders { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: clamp(36px, 5vw, 56px); }
-  .ab-founder { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(20px, 2.4vw, 36px); align-items: start; padding: clamp(24px, 3vw, 40px); border-radius: 28px; background: var(--surface); border: 1px solid var(--line); }
-  .ab-mono { position: relative; display: grid; place-items: center; width: clamp(88px, 7vw, 116px); aspect-ratio: 1; border-radius: 24%; background: var(--r-500); color: #fff; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 800; font-size: clamp(1.875rem, 1.4rem + 1.3vw, 2.75rem); letter-spacing: -.04em; line-height: 1; padding-top: .2em; transition: transform 600ms var(--ease-out); }
-  .ab-mono-bar { position: absolute; top: 17%; left: 24%; right: 24%; height: 6%; border-radius: 99px; background: rgb(255 255 255 / .5); }
-  @media (hover: hover) { .ab-founder:hover .ab-mono { transform: rotate(-5deg); } }
-  .ab-founder-copy { display: grid; gap: 10px; min-width: 0; }
-  .ab-role { font-size: .75rem; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; color: var(--signal-ink); }
-  .ab-founder-copy h3 { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(1.5rem, 1.2rem + 1vw, 2.125rem); letter-spacing: -.035em; line-height: 1.05; }
-  .ab-founder-copy p { margin: 4px 0 0; color: var(--text-2); line-height: 1.6; max-width: 58ch; }
-  .ab-founder-copy .link { justify-self: start; margin-top: 6px; }
-  @media (max-width: 1100px) { .ab-founders { grid-template-columns: minmax(0, 1fr); } }
-  @media (max-width: 520px) { .ab-founder { grid-template-columns: minmax(0, 1fr); } }
+  /* Founders: each a business card (it turns over to the Rapdfly side on hover), with the bio below */
+  .ab-founders { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 3vw, 44px); margin-top: clamp(36px, 5vw, 56px); }
+  .ab-founder { display: grid; gap: 18px; align-content: start; }
+  .bcard { perspective: 1400px; aspect-ratio: 1.75; border-radius: 18px; outline: none; }
+  .bcard-inner { position: relative; height: 100%; transform-style: preserve-3d; transition: transform 800ms var(--ease-out); }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) { .bcard:hover .bcard-inner, .bcard:focus-visible .bcard-inner { transform: rotateY(180deg); } }
+  .bcard:focus-visible { box-shadow: 0 0 0 3px var(--r-500); }
+  .bcard-face { position: absolute; inset: 0; border-radius: 18px; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden; box-shadow: 0 24px 48px -24px rgba(19, 22, 26, .55), 0 2px 6px rgba(19, 22, 26, .08); }
+  .bcard-front { display: grid; grid-template-rows: auto 1fr auto; padding: clamp(20px, 2.4vw, 30px) clamp(22px, 2.6vw, 34px); background: radial-gradient(90% 120% at 100% 0%, #262b33, #14171c 60%); color: #fff; }
+  .bcard-front::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--r-500); }
+  .bcard-mono { position: absolute; right: -2%; bottom: -14%; font-family: var(--font-display); font-stretch: 75%; font-weight: 800; font-size: clamp(7rem, 5rem + 6vw, 11rem); line-height: 1; letter-spacing: -.06em; color: transparent; -webkit-text-stroke: 1.5px rgba(255, 255, 255, .1); pointer-events: none; }
+  .bcard-brand { display: flex; align-items: center; gap: 10px; font-weight: 750; letter-spacing: -.01em; }
+  .bcard-brand img { border-radius: 7px; }
+  .bcard-who { align-self: center; display: grid; gap: 6px; }
+  .bcard-who h3 { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(1.4rem, 1.1rem + 1vw, 2rem); letter-spacing: -.03em; line-height: 1.05; color: #fff; }
+  .bcard-role { font-size: .75rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #ff6b6b; }
+  .bcard-contact { list-style: none; margin: 0; padding: 14px 0 0; display: flex; flex-wrap: wrap; gap: 6px 18px; border-top: 1px solid rgba(255, 255, 255, .12); font-size: .8125rem; color: rgba(255, 255, 255, .75); }
+  .bcard-contact li { display: inline-flex; align-items: center; gap: 6px; }
+  .bcard-contact i { color: #ff6b6b; }
+  .bcard-back { transform: rotateY(180deg); display: grid; place-content: center; justify-items: center; gap: 10px; background: radial-gradient(80% 100% at 30% 20%, #ff3b3b, #c8111a); color: #fff; text-align: center; }
+  .bcard-back img { border-radius: 16px; box-shadow: 0 8px 24px -8px rgba(0, 0, 0, .4); }
+  .bcard-back b { font-size: 1.0625rem; margin-top: 6px; }
+  .bcard-back span { font-size: .8125rem; opacity: .85; }
+  .ab-founder-bio { margin: 0; color: var(--text-2); line-height: 1.6; max-width: 58ch; }
+  .ab-founder .link { justify-self: start; }
+  @media (max-width: 900px) { .ab-founders { grid-template-columns: minmax(0, 1fr); max-width: 560px; } }
 
   /* ---------- Expertise and industries ---------- */
   .ab-drift { display: grid; gap: 6px; margin-top: clamp(28px, 4vw, 48px); }
