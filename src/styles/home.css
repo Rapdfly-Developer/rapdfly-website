@@ -94,7 +94,7 @@
   .feat li { display: grid; grid-template-columns: 16px 1fr; gap: 8px; font-size: .8125rem; line-height: 1.4; color: var(--text-2); }
   .feat li i { color: var(--signal-ink); margin-top: 2px; }
   @media (max-width: 560px) { .uses { grid-template-columns: 1fr 1fr; } .feat { grid-template-columns: 1fr; } }
-  .pcard--slot { background: var(--bg-sunk); box-shadow: none; border-style: dashed; border-color: var(--line-2); min-height: 320px; grid-template-columns: 1fr; place-items: center; text-align: center; }
+  .pcard--slot { background: var(--bg-sunk); box-shadow: none; border-style: dashed; border-color: var(--line-2); min-height: 0; grid-template-columns: 1fr; place-items: center; text-align: center; }
   .pcard--slot .pcard-body { justify-items: center; max-width: 520px; }
   @media (max-width: 860px) { .pcard { grid-template-columns: 1fr; min-height: 0; } .pcard-media { aspect-ratio: 16 / 10; } }
 
