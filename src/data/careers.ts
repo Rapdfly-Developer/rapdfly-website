@@ -35,10 +35,10 @@ export const usualRoles: Role[] = [
 
 /** What working at Rapdfly is like, from the current careers page. */
 export const life = [
-  { icon: 'briefcase', title: 'Real projects from day one', text: 'No make-work tasks. Freshers and veterans alike work on live enterprise systems for real clients.' },
-  { icon: 'sparkle', title: 'AI-first culture', text: 'Every role uses AI tools. We help you learn the latest AI-assisted ways of working, so you grow faster.' },
-  { icon: 'chalkboard-teacher', title: 'Mentorship and growth', text: 'Learn directly from the founders and senior engineers, with knowledge sessions, certifications and hands-on guidance.' },
-  { icon: 'users-three', title: 'A collaborative team', text: 'Flat hierarchy and open communication. Your ideas are heard and your wins are celebrated as a team.' },
-  { icon: 'clock-countdown', title: 'Flexible working', text: 'Outcomes over hours. Flexible timings with a focus on delivery, so you can do your best work without burning out.' },
-  { icon: 'buildings', title: 'Enterprise exposure', text: 'ERP, cloud, CRM and AI integrations for mid-to-large enterprises: experience that sets a career apart.' },
+  { icon: 'briefcase', title: 'Real projects from day one', text: 'Everyone, freshers included, works on live enterprise systems for paying clients.' },
+  { icon: 'sparkle', title: 'AI tools at work', text: 'Every role uses AI tools day to day, and we show you how we use them.' },
+  { icon: 'chalkboard-teacher', title: 'Mentorship and growth', text: 'You learn from the founders and senior engineers, with certifications and regular knowledge sessions.' },
+  { icon: 'users-three', title: 'Direct access', text: 'No layers of managers. You talk to the founders and the client team directly.' },
+  { icon: 'clock-countdown', title: 'Flexible working', text: 'We judge the work, not the hours. Timings are flexible as long as deliveries land.' },
+  { icon: 'buildings', title: 'Enterprise exposure', text: 'ERP, cloud, CRM and AI projects for mid-sized and large companies, the kind of work that is hard to get early in a career.' },
 ];

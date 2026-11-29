@@ -29,8 +29,8 @@ const rowA = expertise.slice(0, half), rowB = expertise.slice(half);
     <div class="wrap ab-hero-grid">
       <div class="ab-hero-copy">
         <span class="t-label" data-lift>About Rapdfly</span>
-        <h1 class="ab-title" data-split>Where purpose <span class="t-quiet">meets precision.</span></h1>
-        <p class="t-lead" data-lift style="--i:4">A one-stop technology partner, built on the belief that every business deserves rapid, meaningful value, delivered with integrity, expertise and real care for your growth.</p>
+        <h1 class="ab-title" data-split>Enterprise technology, <span class="t-quiet">built in Bangalore since 2018</span></h1>
+        <p class="t-lead" data-lift style="--i:4">We started with e-commerce consulting. Today we implement enterprise systems, build AI and IoT solutions and make products of our own, for clients in India, Germany and the United States.</p>
         <p class="ab-address" data-lift style="--i:5"><i class="ph ph-map-pin"></i>{contact.address}</p>
         <p class="ab-address" data-lift style="--i:6"><i class="ph ph-map-pin"></i>{contact.deAddress}</p>
       </div>
@@ -87,7 +87,7 @@ const rowA = expertise.slice(0, half), rowB = expertise.slice(half);
       <div class="ab-track" data-track>
         <article class="chap chap--intro">
           <span class="t-label">Our story</span>
-          <h2 class="t-h1">From a bold idea to a <span class="t-quiet">full-spectrum partner.</span></h2>
+          <h2 class="t-h1">From e-commerce consulting to enterprise IT</h2>
           <p class="chap-lede">{story[0]}</p>
           <p class="chap-hint" aria-hidden="true"><i class="ph ph-arrow-right"></i>Keep scrolling</p>
         </article>
@@ -133,8 +133,8 @@ const rowA = expertise.slice(0, half), rowB = expertise.slice(half);
   <section class="section ab-values" id="values" data-stop>
     <div class="wrap">
       <div class="section-head">
-        <span class="t-label" data-lift>What drives us</span>
-        <h2 class="t-h1" data-split>Four values <span class="t-quiet">we work by.</span></h2>
+        <span class="t-label" data-lift>Values</span>
+        <h2 class="t-h1" data-lift>What we hold ourselves to</h2>
       </div>
       <ul class="vals" data-vals>
         {values.map((v, i) => (
@@ -154,29 +154,49 @@ const rowA = expertise.slice(0, half), rowB = expertise.slice(half);
   <section class="section ab-team" id="team" data-stop style="background:var(--bg-sunk)">
     <div class="wrap">
       <div class="section-head">
-        <span class="t-label" data-lift>The people behind Rapdfly</span>
-        <h2 class="t-h1" data-split>Meet our <span class="t-quiet">founders.</span></h2>
+        <span class="t-label" data-lift>Leadership</span>
+        <h2 class="t-h1" data-lift>The founders</h2>
       </div>
       <div class="ab-founders">
         {founders.map((f, i) => (
-          <article class="fcard" data-lift style={`--i:${i}`}>
-            <header class="fcard-top">
-              <span class="fcard-mono" aria-hidden="true">{f.initials}</span>
-              <div class="fcard-brand"><img src="/logo.svg" alt="" width="28" height="28" /><span>Rapdfly</span><small>Since {site.founded}</small></div>
-              <div class="fcard-who">
-                <h3>{f.name}</h3>
-                <span class="fcard-role">{f.role}</span>
+          <article class="founder" data-lift style={`--i:${i}`}>
+            <div class="bc" data-bc>
+              <div class="bc-inner">
+                <div class="bc-face bc-front">
+                  <div class="bc-head">
+                    <img src="/logo.svg" alt="" width="26" height="26" />
+                    <span class="bc-word">Rapdfly</span>
+                    <span class="bc-legal">Private Limited</span>
+                  </div>
+                  <div class="bc-id">
+                    <h3>{f.name}</h3>
+                    <span class="bc-role">{f.role}</span>
+                  </div>
+                  <div class="bc-foot">
+                    <ul>
+                      <li><i class="ph ph-globe-simple"></i>rapdfly.com</li>
+                      <li><i class="ph ph-linkedin-logo"></i>Rapdfly Private Limited</li>
+                    </ul>
+                    <ul>
+                      <li><i class="ph ph-map-pin"></i>HSR Layout, Bangalore 560102</li>
+                      <li><i class="ph ph-map-pin"></i>Frankfurt am Main, Germany</li>
+                    </ul>
+                  </div>
+                </div>
+                <div class="bc-face bc-back" aria-hidden="true">
+                  <img src="/logo.svg" alt="" width="64" height="64" />
+                  <span class="bc-back-word">Rapdfly</span>
+                  <span class="bc-back-line">Add real value, every time.</span>
+                  <span class="bc-back-site">rapdfly.com · Est. {site.founded}</span>
+                </div>
               </div>
-            </header>
-            <div class="fcard-body">
-              <p class="fcard-line">{f.line}</p>
-              <ul class="fcard-focus" aria-label="Leads">
-                {f.focus.map(x => <li>{x}</li>)}
-              </ul>
-              <footer class="fcard-foot">
-                <span><i class="ph ph-map-pin"></i>HSR Layout, Bangalore</span>
-                <a class="fcard-in" href={f.linkedin} target="_blank" rel="noopener" aria-label={`${f.name} on LinkedIn`}><i class="ph ph-linkedin-logo"></i>LinkedIn<i class="ph ph-arrow-up-right"></i></a>
-              </footer>
+            </div>
+            <div class="founder-meta">
+              <p>{f.line}</p>
+              <div class="founder-actions">
+                <button class="founder-flip" type="button" data-bc-flip aria-label={`Turn over ${f.name}'s card`}><i class="ph ph-arrows-clockwise"></i></button>
+                <a class="founder-in" href={f.linkedin} target="_blank" rel="noopener"><i class="ph ph-linkedin-logo"></i>LinkedIn</a>
+              </div>
             </div>
           </article>
         ))}
@@ -184,12 +204,22 @@ const rowA = expertise.slice(0, half), rowB = expertise.slice(half);
     </div>
   </section>
 
+  <script>
+    /* Turn a business card over: the round button, or a click on the card itself */
+    document.querySelectorAll<HTMLElement>('.founder').forEach(el => {
+      const card = el.querySelector<HTMLElement>('[data-bc]')!;
+      const flip = () => card.classList.toggle('is-flipped');
+      card.addEventListener('click', flip);
+      el.querySelector('[data-bc-flip]')?.addEventListener('click', flip);
+    });
+  </script>
+
   <!-- Expertise drifts past in two rows; industries sit below as one line -->
   <section class="section ab-skills" id="expertise" data-stop>
     <div class="wrap">
       <div class="section-head">
-        <span class="t-label" data-lift>Team expertise</span>
-        <h2 class="t-h1" data-split>What we know well, <span class="t-quiet">and where.</span></h2>
+        <span class="t-label" data-lift>Expertise</span>
+        <h2 class="t-h1" data-lift>Skills and industries</h2>
       </div>
     </div>
     <ul class="sr-only">{expertise.map(e => <li>{e}</li>)}</ul>
@@ -208,9 +238,9 @@ const rowA = expertise.slice(0, half), rowB = expertise.slice(half);
   <section class="ab-cta" data-stop>
     <div class="wrap">
       <div class="ab-cta-panel" data-lift>
-        <h2 class="ab-cta-title" data-split>Ready to grow <span class="t-quiet">together?</span></h2>
+        <h2 class="ab-cta-title" data-lift>Have a project in mind?</h2>
         <div class="ab-cta-side">
-          <p>Let's explore how Rapdfly can add real value to your business. One short call is enough to start.</p>
+          <p>Tell us what you're working on. A 30-minute call is usually enough to know whether we can help.</p>
           <div class="hero-actions">
             <a class="btn ab-btn-light" href="/#contact">Talk to us<span class="btn-ico"><i class="ph ph-arrow-right"></i><i class="ph ph-arrow-right"></i></span></a>
             <a class="btn ab-btn-line" href="/#services">See our services<span class="btn-ico"><i class="ph ph-arrow-right"></i><i class="ph ph-arrow-right"></i></span></a>
@@ -308,7 +338,6 @@ const rowA = expertise.slice(0, half), rowB = expertise.slice(half);
   /* ---------- Principle, mission and vision ---------- */
   .ab-purpose { padding: clamp(80px, 10vw, 152px) 0; background: var(--invert-bg); color: var(--invert-text); position: relative; overflow: hidden; isolation: isolate; }
   /* The band's background: a faint grid, a red glow and a large outlined RF mark */
-  .ab-purpose::before { content: ""; position: absolute; inset: 0; z-index: -1; background-image: linear-gradient(color-mix(in oklab, currentColor 7%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in oklab, currentColor 7%, transparent) 1px, transparent 1px); background-size: 64px 64px; -webkit-mask-image: radial-gradient(75% 80% at 72% 35%, #000, transparent 75%); mask-image: radial-gradient(75% 80% at 72% 35%, #000, transparent 75%); }
   .ab-purpose::after { content: ""; position: absolute; z-index: -1; right: -12%; top: -35%; width: min(70vw, 900px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in oklab, var(--r-500) 30%, transparent), transparent); }
   .ab-purpose-mark { position: absolute; z-index: -1; right: 4%; bottom: -8%; font-family: var(--font-display); font-stretch: 75%; font-weight: 800; font-size: clamp(14rem, 8rem + 22vw, 34rem); line-height: .8; letter-spacing: -.06em; color: transparent; -webkit-text-stroke: 2px color-mix(in oklab, var(--r-500) 45%, transparent); pointer-events: none; user-select: none; }
   .ab-quote { margin: 0 0 clamp(56px, 7vw, 104px); display: grid; gap: 14px; justify-items: start; }
@@ -345,32 +374,65 @@ const rowA = expertise.slice(0, half), rowB = expertise.slice(half);
   /* ---------- Founders ---------- */
   /* Founders: each a business card (it turns over to the Rapdfly side on hover), with the bio below */
   .ab-founders { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 3vw, 44px); margin-top: clamp(36px, 5vw, 56px); }
-  /* One card per founder: a dark business-card face on top, what they stand for and lead below */
-  .fcard { display: grid; grid-template-rows: auto 1fr; border-radius: 22px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 30px 60px -36px rgba(19, 22, 26, .45), 0 1px 2px rgba(19, 22, 26, .05); transition: transform 500ms var(--ease-out), box-shadow 500ms var(--ease-out); }
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .fcard:hover { transform: translateY(-4px); box-shadow: 0 40px 70px -36px rgba(19, 22, 26, .55), 0 1px 2px rgba(19, 22, 26, .05); }
-    .fcard:hover .fcard-mono { transform: translateX(-10px); -webkit-text-stroke-color: rgba(255, 70, 70, .35); }
+  /* Founders: a printed business card each (3.5 x 2 in), white stock on the front,
+     the company side on the back. Sizes follow the card's own width, like print. */
+  .founder { display: grid; gap: 18px; align-content: start; }
+  .bc { container-type: inline-size; perspective: 1600px; cursor: pointer; }
+  .bc-inner { position: relative; display: grid; aspect-ratio: 1.75; transform-style: preserve-3d; transition: transform 900ms var(--ease-out); }
+  .bc.is-flipped .bc-inner { transform: rotateY(180deg); }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) { .bc:hover:not(.is-flipped) .bc-inner { transform: rotateY(-4deg) rotateX(2deg); } }
+  .bc-face { grid-area: 1 / 1; position: relative; overflow: hidden; border-radius: 1.6cqw; -webkit-backface-visibility: hidden; backface-visibility: hidden;
+    box-shadow: 0 .2cqw .3cqw rgba(19, 22, 26, .08), 0 2cqw 4cqw -1.6cqw rgba(19, 22, 26, .28), 0 6cqw 9cqw -6cqw rgba(19, 22, 26, .35); }
+  /* Paper: warm white stock with a faint fibre grain */
+  .bc-front { display: grid; grid-template-rows: auto 1fr auto; padding: 6cqw 6.4cqw 5.4cqw; color: #16191e; background-color: #fbfaf7;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  /* Edge-painted red: the card's thickness shows as a red line along the bottom */
+  .bc-front::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: .9cqw; background: var(--r-500); }
+  .bc-head { display: flex; align-items: center; gap: 1.6cqw; }
+  .bc-head img { width: 4.6cqw; height: 4.6cqw; border-radius: .8cqw; }
+  .bc-word { font-weight: 750; font-size: max(12px, 2.7cqw); letter-spacing: -.01em; }
+  .bc-legal { margin-left: auto; font-size: max(9px, 1.55cqw); font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: #8a9097; }
+  .bc-id { align-self: center; display: grid; gap: 1.2cqw; }
+  .bc-id h3 { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: max(17px, 5.3cqw); line-height: 1.02; letter-spacing: -.03em; color: #16191e; }
+  .bc-role { display: inline-flex; align-items: center; gap: 1.4cqw; font-size: max(9.5px, 1.7cqw); font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--r-600, #c8111a); }
+  .bc-role::before { content: ""; width: 3.4cqw; height: 2px; background: currentColor; }
+  .bc-foot { display: grid; grid-template-columns: auto 1fr; gap: 4.4cqw; padding-top: 2.6cqw; border-top: 1px solid #e3e1db; }
+  .bc-foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .9cqw; }
+  .bc-foot ul + ul { padding-left: 4.4cqw; border-left: 1px solid #e3e1db; }
+  .bc-foot li { display: flex; align-items: center; gap: 1.2cqw; font-size: max(10px, 1.78cqw); color: #4a5058; white-space: nowrap; }
+  .bc-foot i { font-size: 1.15em; color: var(--r-500); }
+  /* Back: the company side, dark stock with the mark pressed in */
+  .bc-back { transform: rotateY(180deg); display: grid; place-content: center; justify-items: center; gap: 1.4cqw; text-align: center; color: #fff; background: radial-gradient(120% 90% at 50% 0%, #262b33, #121418 70%); }
+  .bc-back::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: .9cqw; background: var(--r-500); }
+  .bc-back img { width: 11cqw; height: 11cqw; border-radius: 2cqw; box-shadow: 0 1.2cqw 3cqw -1cqw rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(255, 255, 255, .08); }
+  .bc-back-word { margin-top: 1.4cqw; font-weight: 750; font-size: max(15px, 4cqw); letter-spacing: -.02em; }
+  .bc-back-line { font-size: max(11px, 2cqw); color: rgba(255, 255, 255, .7); }
+  .bc-back-site { position: absolute; left: 0; right: 0; bottom: 4.6cqw; font-size: max(9px, 1.5cqw); font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: rgba(255, 255, 255, .45); }
+  /* Narrow cards: one contact column, the card grows to fit */
+  @container (width < 470px) {
+    .bc-inner { aspect-ratio: auto; }
+    .bc-face { border-radius: 10px; }
+    .bc-front { gap: 18px; padding: 22px 22px 24px; }
+    .bc-head img { width: 24px; height: 24px; border-radius: 6px; }
+    .bc-foot { grid-template-columns: 1fr; gap: 8px; padding-top: 14px; }
+    .bc-foot ul { gap: 6px; }
+    .bc-foot ul + ul { padding-left: 0; border-left: 0; }
+    .bc-role::before { width: 14px; }
+    .bc-back { padding: 28px 16px 44px; }
+    .bc-back img { width: 52px; height: 52px; border-radius: 12px; }
+    .bc-back-site { bottom: 18px; }
   }
-  .fcard-top { position: relative; isolation: isolate; overflow: hidden; display: grid; gap: clamp(36px, 5vw, 64px); padding: clamp(22px, 2.4vw, 30px) clamp(22px, 2.6vw, 34px) clamp(24px, 2.6vw, 32px); background: radial-gradient(90% 140% at 100% 0%, #2a3038, #14171c 62%); color: #fff; }
-  .fcard-top::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--r-500); }
-  .fcard-mono { position: absolute; z-index: -1; right: -1%; bottom: -22%; font-family: var(--font-display); font-stretch: 75%; font-weight: 800; font-size: clamp(7rem, 5rem + 6vw, 11rem); line-height: 1; letter-spacing: -.06em; color: transparent; -webkit-text-stroke: 1.5px rgba(255, 255, 255, .1); pointer-events: none; transition: transform 700ms var(--ease-out), -webkit-text-stroke-color 700ms; }
-  .fcard-brand { display: flex; align-items: center; gap: 10px; font-weight: 750; letter-spacing: -.01em; }
-  .fcard-brand img { border-radius: 7px; }
-  .fcard-brand small { margin-left: auto; font-size: .75rem; font-weight: 600; letter-spacing: .04em; color: rgba(255, 255, 255, .55); }
-  .fcard-who { display: grid; gap: 8px; }
-  .fcard-who h3 { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(1.5rem, 1.1rem + 1.1vw, 2.125rem); letter-spacing: -.03em; line-height: 1.04; color: #fff; }
-  .fcard-role { font-size: .75rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #ff6b6b; }
-  .fcard-body { display: grid; align-content: start; gap: 18px; padding: clamp(22px, 2.4vw, 30px) clamp(22px, 2.6vw, 34px); }
-  .fcard-line { position: relative; margin: 0; padding-left: 18px; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 700; font-size: clamp(1.2rem, 1rem + .7vw, 1.55rem); line-height: 1.22; letter-spacing: -.02em; color: var(--text); text-wrap: balance; }
-  .fcard-line::before { content: ""; position: absolute; left: 0; top: .18em; bottom: .18em; width: 3px; border-radius: 3px; background: var(--r-500); }
-  .fcard-focus { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-  .fcard-focus li { padding: 6px 12px; border-radius: 999px; background: var(--bg-sunk); border: 1px solid var(--line); font-size: .8125rem; font-weight: 600; color: var(--text-2); }
-  .fcard-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 4px; padding-top: 16px; border-top: 1px solid var(--line); font-size: .8125rem; color: var(--text-3); }
-  .fcard-foot > span { display: inline-flex; align-items: center; gap: 6px; }
-  .fcard-foot > span i { color: var(--r-500); }
-  .fcard-in { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 999px; background: var(--text); color: var(--surface); font-weight: 650; text-decoration: none; transition: background 200ms; }
-  .fcard-in:hover { background: var(--r-500); color: #fff; }
-  .fcard-in:focus-visible { outline: 2px solid var(--r-500); outline-offset: 2px; }
+  /* Under the card: one line in their words, LinkedIn, and a button to turn the card */
+  .founder-meta { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 4px; }
+  .founder-meta p { margin: 0; font-weight: 650; font-size: 1.0625rem; line-height: 1.35; color: var(--text); text-wrap: balance; }
+  .founder-actions { flex: none; display: flex; align-items: center; gap: 8px; }
+  .founder-flip { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border-radius: 50%; border: 1px solid var(--line-2, var(--line)); background: var(--surface); color: var(--text-2); font-size: 17px; cursor: pointer; transition: border-color 200ms, color 200ms; }
+  .founder-flip:hover { border-color: var(--text-3); color: var(--text); }
+  .founder-in { display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 15px; border-radius: 999px; background: var(--text); color: var(--surface); font-size: .875rem; font-weight: 650; text-decoration: none; transition: background 200ms; }
+  .founder-in:hover { background: var(--r-500); color: #fff; }
+  .founder-flip:focus-visible, .founder-in:focus-visible { outline: 2px solid var(--r-500); outline-offset: 2px; }
+  @media (max-width: 520px) { .founder-meta { flex-direction: column; align-items: flex-start; } }
+  @media (prefers-reduced-motion: reduce) { .bc-inner { transition: none; } }
   @media (max-width: 900px) { .ab-founders { grid-template-columns: minmax(0, 1fr); max-width: 560px; } }
 
   /* ---------- Expertise and industries ---------- */

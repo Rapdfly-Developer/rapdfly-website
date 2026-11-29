@@ -1,20 +1,20 @@
 /** About page content, carried over from the previous about and team pages. */
 export const story = [
-  'Rapdfly was founded in 2018 with a clear and ambitious vision: to become the most reliable value-adding partner for businesses navigating a fast-changing digital landscape. What began as consulting in e-commerce and technology implementation quickly grew into something far bigger.',
-  'Our founders saw that businesses were not just looking for software vendors. They needed a trusted co-pilot: someone who understood their goals, spoke their language, and had the technical depth to turn strategy into reality. That insight became the DNA of Rapdfly.',
-  'Today we work across sales and marketing, branding, CRM, web development, AI, IoT and enterprise systems, for clients in manufacturing, banking, retail and beyond. Every engagement is anchored in one principle: add real value, every time.',
+  'Rapdfly started in Bangalore in 2018, helping businesses set up and run e-commerce. Clients kept asking for more: CRM, websites, then the systems behind them. Eight years on, that is most of what we do.',
+  'Most of our clients did not want another software vendor. They wanted one team that understood the business, could build the system and would still pick up the phone after go-live.',
+  'Today we work on ERP, CRM, AI, IoT and cloud for clients in manufacturing, banking and retail, and build products of our own alongside.',
 ];
 
 export const mission =
-  'To add sustained, measurable value to every customer we serve, through innovative technology, strategic consulting and a relentless commitment to excellence. We do not stop at delivery; we stay with you through every stage of growth.';
+  'To leave every client measurably better off: systems that work, a team that can run them, and support for as long as they need it.';
 export const vision =
-  'To be the most trusted technology partner for businesses across industries, building an ecosystem of partnerships, products and people that drives faster, smarter and more sustainable growth.';
+  'To be the first call a growing business makes when it needs technology done properly, in India and abroad.';
 
 export const values = [
-  { icon: 'lightning', title: 'Accelerate technology', text: 'We adopt and deploy the right tools at the speed your business needs, so you never fall behind.' },
-  { icon: 'handshake', title: 'Collaborate for better', text: 'Partnerships, not transactions. Your goals become our mission and your wins become our measure of success.' },
-  { icon: 'rocket-launch', title: 'Empower businesses', text: 'We hand you the tools, strategy and support to reach your full potential, then keep backing you.' },
-  { icon: 'leaf', title: 'Sustainability at core', text: 'We build for the long run: responsible, resilient solutions that serve people, planet and profit equally.' },
+  { icon: 'lightning', title: 'Move quickly', text: 'We use proven tools and get them running fast, so a project is never waiting on us.' },
+  { icon: 'handshake', title: 'Work as one team', text: 'We plan with your people, share one tracker and report the same numbers you see.' },
+  { icon: 'rocket-launch', title: 'Leave you independent', text: 'Every handover comes with training and documentation, so your team can run what we built.' },
+  { icon: 'leaf', title: 'Build to last', text: 'We pick systems and hardware that will still be supported years from now, and that use less energy.' },
 ];
 
 export const journey = [
@@ -30,7 +30,6 @@ export const founders = [
     name: 'Venkataswara Jagadeesan',
     role: 'CEO and Founder',
     line: 'Partners care about the outcome, not just the delivery.',
-    focus: ['Client strategy', 'Product direction', 'Business development'],
     linkedin: 'https://www.linkedin.com/in/venkataswara-jagadeesan-b3073a58/',
   },
   {
@@ -38,7 +37,6 @@ export const founders = [
     name: 'Gowtham Kumar Palaniappan',
     role: 'CTO and Co-Founder',
     line: 'Hard engineering, turned into results a business can measure.',
-    focus: ['Architecture', 'Engineering', 'Innovation'],
     linkedin: 'https://in.linkedin.com/in/gowtham-kumar-palaniappan-71a331109',
   },
 ];

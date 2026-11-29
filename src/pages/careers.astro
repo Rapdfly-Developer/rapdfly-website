@@ -45,9 +45,9 @@ const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', '
       <div class="cj-hero-copy">
         <span class="t-label" data-lift>Careers at Rapdfly</span>
         {hiring
-          ? <h1 class="t-display cj-title" data-split>We're hiring. <span class="t-quiet">Come build with us.</span></h1>
-          : <h1 class="t-display cj-title" data-split>No open roles today. <span class="t-quiet">The door is still open.</span></h1>}
-        <p class="t-lead" data-lift style="--i:4">A small team doing big enterprise work. We hire a few people at a time, freshers as gladly as veterans, and AI skills are an advantage, never a requirement.</p>
+          ? <h1 class="t-display cj-title" data-split>We're hiring <span class="t-quiet">in Bangalore</span></h1>
+          : <h1 class="t-display cj-title" data-split>No open roles right now, <span class="t-quiet">but we read every note</span></h1>}
+        <p class="t-lead" data-lift style="--i:4">We're a small team working on enterprise projects. We hire a few people at a time, freshers as well as experienced people. AI skills help, but they aren't required.</p>
         <div class="hero-actions" data-lift style="--i:5">
           <a class="btn btn--signal" href="#note">Apply now<span class="btn-ico"><i class="ph ph-arrow-down"></i><i class="ph ph-arrow-down"></i></span></a>
           <a class="btn btn--ghost" href="#hiring">How we hire<span class="btn-ico"><i class="ph ph-arrow-down"></i><i class="ph ph-arrow-down"></i></span></a>
@@ -77,7 +77,7 @@ const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', '
       <div class="cj-head">
         <div class="section-head">
           <span class="t-label" data-lift>A day at Rapdfly</span>
-          <h2 class="t-h1" data-split>A small team where your work <span class="t-quiet">moves the needle.</span></h2>
+          <h2 class="t-h1" data-lift>What working here is like</h2>
         </div>
         <div class="cj-nav" data-lift>
           <button class="icon-btn" type="button" data-day-prev aria-label="Earlier in the day"><i class="ph ph-arrow-left"></i></button>
@@ -103,8 +103,8 @@ const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', '
     <div class="wrap">
       <div class="section-head">
         <span class="t-label" data-lift>How we hire</span>
-        <h2 class="t-h1" data-split>Five steps. <span class="t-quiet">No black box.</span></h2>
-        <p class="t-body" data-lift style="--i:3">A short, human process. You always know where you stand and what comes next.</p>
+        <h2 class="t-h1" data-lift>Five steps from your note to day one</h2>
+        <p class="t-body" data-lift style="--i:3">You'll always know where you stand and what happens next.</p>
       </div>
       <ol class="cj-path" data-path style={`--steps:${steps.length}`}>
         {steps.map((st, i) => (
@@ -127,7 +127,7 @@ const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', '
     <div class="wrap">
       <div class="section-head">
         <span class="t-label" data-lift>{hiring ? 'Open roles' : 'Roles we hire for'}</span>
-        <h2 class="t-h1" data-split>{hiring ? 'Current openings.' : 'Roles we hire for.'} <span class="t-quiet">{hiring ? 'Freshers welcome.' : 'Be the first to hear.'}</span></h2>
+        <h2 class="t-h1" data-lift>{hiring ? 'Current openings' : 'Roles we hire for'}</h2>
         {!hiring && <p class="t-body" data-lift style="--i:3">None of these is open today. They're the roles we fill most often. Ask to be notified and you'll hear from us before a role is posted anywhere.</p>}
       </div>
       <div class="cj-role-grid">
@@ -153,7 +153,7 @@ const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', '
     <div class="wrap">
       <div class="section-head">
         <span class="t-label" data-lift>Why people stay</span>
-        <h2 class="t-h1" data-split>Six things you get <span class="t-quiet">from day one.</span></h2>
+        <h2 class="t-h1" data-lift>What you get from day one</h2>
       </div>
       <ul class="cj-bento">
         {life.map((l, i) => (
@@ -172,8 +172,8 @@ const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', '
     <div class="wrap">
       <div class="section-head">
         <span class="t-label" data-lift>Apply here</span>
-        <h2 class="t-h1" data-split>Your application, <span class="t-quiet">in one paragraph.</span></h2>
-        <p class="t-body" data-lift style="--i:3">This letter is the whole application. Fill in the highlighted blanks and send it. No forms to upload, no cover letter.</p>
+        <h2 class="t-h1" data-lift>Apply with one paragraph</h2>
+        <p class="t-body" data-lift style="--i:3">Fill in the highlighted blanks and send it. That's the whole application: no CV upload, no cover letter.</p>
       </div>
       <form class="letter card" id="letter" novalidate data-lift style="--i:2" aria-label="Job application">
         <div class="letter-top">

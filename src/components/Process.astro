@@ -10,9 +10,9 @@ const pct = (n: number) => `${n}%`;
     <div class="plan-intro">
       <div class="section-head">
         <span class="t-label" data-lift>How we work</span>
-        <h2 class="t-h1" data-split>From first call to handover, <span class="t-quiet">in four steps.</span></h2>
+        <h2 class="t-h1" data-lift>How a project runs, from first call to handover</h2>
       </div>
-      <p class="t-body" data-lift style="--i:3">The same plan for a two-week fix and a two-year programme. You see it before any work starts, and you always know which step we are on.</p>
+      <p class="t-body" data-lift style="--i:3">Every project follows these four steps, whether it's a two-week fix or a two-year programme. You get the plan before work starts.</p>
     </div>
 
     <div class="plan" data-plan data-lift style={`--golive:${pct(goLive)}`}>
@@ -34,8 +34,7 @@ const pct = (n: number) => `${n}%`;
               <div class="plan-info">
                 <span class="plan-n">{String(i + 1).padStart(2, '0')}</span>
                 <div>
-                  <span class="plan-label">{s.label}</span>
-                  <h3>{s.title}</h3>
+                  <h3>{s.label}</h3>
                   <p>{s.text}</p>
                 </div>
               </div>
@@ -83,7 +82,6 @@ const pct = (n: number) => `${n}%`;
   .plan-row + .plan-row { border-top: 1px solid var(--line); }
   .plan-info { display: grid; grid-template-columns: auto 1fr; gap: 16px; padding: clamp(20px, 2.4vw, 30px) clamp(18px, 2.4vw, 32px); border-right: 1px solid var(--line); }
   .plan-n { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: 1rem; color: var(--text-3); line-height: 1.6; font-variant-numeric: tabular-nums; }
-  .plan-label { display: block; font-size: .6875rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--signal-ink); }
   .plan-info h3 { margin-top: 4px; font-size: clamp(1.25rem, 1.05rem + .6vw, 1.625rem); letter-spacing: -.025em; line-height: 1.1; }
   .plan-info p { margin-top: 8px; font-size: .9375rem; line-height: 1.55; color: var(--text-2); max-width: 44ch; }
 

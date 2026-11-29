@@ -22,9 +22,7 @@ const all = clients.map(c => ({ ...c, img: logoFor(c.slug) })).filter(c => c.img
 </section>
 
 <style>
-  /* A light band: soft grid and a red glow from the top, in the site's own language */
-  .clients { position: relative; isolation: isolate; padding-block: clamp(48px, 6vw, 80px); border-block: 1px solid var(--line); background: radial-gradient(50% 120% at 50% 0%, color-mix(in oklab, var(--r-500) 7%, transparent), transparent 70%), var(--surface); }
-  .clients::before { content: ""; position: absolute; inset: 0; z-index: -1; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 48px 48px; opacity: .55; -webkit-mask-image: radial-gradient(60% 90% at 50% 50%, #000, transparent 80%); mask-image: radial-gradient(60% 90% at 50% 50%, #000, transparent 80%); }
+  .clients { padding-block: clamp(40px, 5vw, 64px); border-block: 1px solid var(--line); background: var(--surface); }
   .clients-in { display: grid; gap: clamp(20px, 2.5vw, 32px); }
   .clients-title { margin: 0; font-family: var(--font-sans); font-size: 1rem; font-weight: 500; letter-spacing: 0; color: var(--text-3); text-align: center; }
   .clients-title b { font-weight: 700; color: var(--text); }
