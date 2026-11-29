@@ -63,7 +63,7 @@ const io = new IntersectionObserver(entries => entries.forEach(en => {
   if (!en.isIntersecting) return;
   show(owner.get(en.target) || (en.target as HTMLElement));
   io.unobserve(en.target);
-}), { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+}), { rootMargin: '0px 0px -6% 0px', threshold: 0 });
 
 revealables.forEach(el => {
   // A fully clipped [data-door] never intersects, so watch its parent instead

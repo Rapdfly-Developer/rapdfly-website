@@ -9,7 +9,7 @@ import type { ImageMetadata } from 'astro';
 import RFHealthVisual from './visuals/RFHealthVisual.astro';
 import BusinessOSVisual from './visuals/BusinessOSVisual.astro';
 import BusinessOSScene from './visuals/BusinessOSScene.astro';
-import RFPowerRange from './visuals/RFPowerRange.astro';
+import RFPowerPhoto from './visuals/RFPowerPhoto.astro';
 import HuskWoodVisual from './visuals/HuskWoodVisual.astro';
 import HuskWoodScene from './visuals/HuskWoodScene.astro';
 import EarlyAccessVisual from './visuals/EarlyAccessVisual.astro';
@@ -42,7 +42,7 @@ interface Props {
 }
 const { image, visual, shot, tint = '#E81A1A', ui = false, facts, alt = '', width, widths, sizes, loading = 'lazy', fetchpriority, class: cls, ...rest } = Astro.props;
 
-const scenes: Partial<Record<Visual, any>> = { 'business-os': BusinessOSScene, 'husk-wood': HuskWoodScene, 'rf-power': RFPowerRange, 'early-access': EarlyAccessVisual, edusphere: EduSphereScene, slipstream: SlipStreamScene, agritrail: AgriTrailScene, 'rf-cattle': RFCattleScene };
+const scenes: Partial<Record<Visual, any>> = { 'business-os': BusinessOSScene, 'husk-wood': HuskWoodScene, 'rf-power': RFPowerPhoto, 'early-access': EarlyAccessVisual, edusphere: EduSphereScene, slipstream: SlipStreamScene, agritrail: AgriTrailScene, 'rf-cattle': RFCattleScene };
 const screens: Partial<Record<Visual, { C: any; tint: string }>> = {
   'rf-health': { C: RFHealthVisual, tint: '#13877A' },
   'business-os': { C: BusinessOSVisual, tint: '#3A4C80' },
