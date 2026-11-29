@@ -1,24 +1,25 @@
 ---
-/* RF Power: the product photo from the RF Power product sheet, on site. The
-   whole photo always shows, edge to edge, so nothing is cut off; whatever room
-   the frame has left over takes the photo's own sky-to-ground colours, and the
-   photo's edges fade into it, so there is no seam and no empty band.
+/* RF Power: a studio photo of the unit on a light grey backdrop that matches the
+   site's own panels. The photo fills the frame; the backdrop is plain, so any
+   crop only trims empty grey and the unit always stays whole and centred.
    Still, served as a sharp, resized WebP. */
 import { getImage } from 'astro:assets';
-import photo from '../../assets/products/rf-power-photo.png';
+import photo from '../../assets/products/rf-power-studio.webp';
 interface Props { class?: string; [key: string]: unknown }
 const { class: cls, ...rest } = Astro.props;
-const img = await getImage({ src: photo, width: 1024, format: 'webp', quality: 86 });
+const img = await getImage({ src: photo, width: 1600, format: 'webp', quality: 86 });
 ---
 <div class:list={['rpp', cls]} {...rest}>
-  <img class="rpp-fg" src={img.src} width={img.attributes.width} height={img.attributes.height} alt="RF Power portable power station on a construction site, with four AC sockets on its side and wheels for moving it" loading="lazy" decoding="async" />
+  <img src={img.src} width={img.attributes.width} height={img.attributes.height} alt="RF Power portable power station: a dark grey and green unit with the RF logo, four AC sockets on its side and wheels for moving it" loading="lazy" decoding="async" />
 </div>
 
 <style>
-  .rpp { container-type: size; overflow: hidden; display: grid; grid-template: 100% / 100%; place-items: center; background: linear-gradient(180deg, #c6e1f2 0%, #e6eef4 42%, #ebe7e0 62%, #f4f1ec 100%); }
-  /* The image box is exactly the photo (no letterbox inside it), so the edge fade lands on the photo */
-  .rpp img { position: static; inset: auto; width: auto; height: 100%; max-width: 100%; max-height: 100%; transform: none; object-fit: contain; }
-  /* The photo's edges fade into the backdrop: left and right in wide frames, top and bottom in tall ones */
-  .rpp .rpp-fg { object-fit: contain; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%); }
-  @container (aspect-ratio < 1.35) { .rpp img { width: 100%; height: auto; } .rpp .rpp-fg { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 7%, #000 93%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 7%, #000 93%, transparent 100%); } }
+  /* Backdrop = the photo's own top and bottom colours, so spare room in tall frames is invisible */
+  .rpp { container-type: size; overflow: hidden; display: grid; place-items: center; background: linear-gradient(180deg, #e9edf2 0%, #e9edf2 45%, #e0e4eb 55%, #e0e4eb 100%); }
+  /* Wide frames: the photo fills edge to edge (only plain backdrop is trimmed) */
+  .rpp img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; transform: none; object-fit: cover; object-position: 50% 52%; }
+  /* Tall frames: the photo enlarged so the unit fills about two-thirds of the width (only plain backdrop is trimmed at the sides), its top and bottom edges fading into the backdrop */
+  @container (aspect-ratio < 1.35) {
+    .rpp img { position: static; inset: auto; height: auto; width: 150%; flex: none; object-fit: contain; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 8%, #000 92%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 8%, #000 92%, transparent 100%); }
+  }
 </style>

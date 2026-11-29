@@ -29,14 +29,16 @@ export const founders = [
     initials: 'VJ',
     name: 'Venkataswara Jagadeesan',
     role: 'CEO and Founder',
-    bio: 'Built Rapdfly from the ground up on one conviction: businesses deserve a partner who genuinely cares about their outcomes. Leads client strategy, product direction and business development with a hands-on approach and deep domain expertise across IT, consulting and e-commerce.',
+    line: 'Partners care about the outcome, not just the delivery.',
+    focus: ['Client strategy', 'Product direction', 'Business development'],
     linkedin: 'https://www.linkedin.com/in/venkataswara-jagadeesan-b3073a58/',
   },
   {
     initials: 'GK',
     name: 'Gowtham Kumar Palaniappan',
     role: 'CTO and Co-Founder',
-    bio: "Technology architect and growth strategist behind Rapdfly's engineering and innovation. Bridges complex technical realities and clear business impact, so every solution we deliver is robust, scalable and built to last.",
+    line: 'Hard engineering, turned into results a business can measure.',
+    focus: ['Architecture', 'Engineering', 'Innovation'],
     linkedin: 'https://in.linkedin.com/in/gowtham-kumar-palaniappan-71a331109',
   },
 ];
