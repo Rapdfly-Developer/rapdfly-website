@@ -12,12 +12,13 @@ export const GET: APIRoute = () => {
     .map(country => `- ${country}: ${clients.filter(c => c.country === country).map(c => `${c.name} (${c.makes.toLowerCase()})`).join(', ')}`);
   const body = `# ${site.name}
 
-> ${site.legal} is an ISO 9001:2015 and ISO/IEC 27001:2022 certified technology company in HSR Layout, Bangalore, India, founded in ${site.founded}. It implements and supports enterprise systems, builds AI, IoT and automation, runs cloud on AWS and IBM Cloud, and makes products of its own. Clients include manufacturers in Germany, the United States and Sweden.
+> ${site.legal} is an ISO 9001:2015 and ISO/IEC 27001:2022 certified technology company in HSR Layout, Bangalore, India, with an office in Frankfurt am Main, Germany, founded in ${site.founded}. It implements and supports enterprise systems, builds AI, IoT and automation, runs cloud on AWS and IBM Cloud, and makes products of its own. Clients include manufacturers in Germany, the United States and Sweden.
 
 ## Contact
 - Email: ${contact.email}
 - Phone: ${contact.phone} (${contact.hours})
-- Address: ${contact.address}
+- Address (India): ${contact.address}
+- Address (Germany): ${contact.deAddress}
 - LinkedIn: ${contact.linkedin}
 
 ## Services

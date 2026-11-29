@@ -20,7 +20,7 @@ export const faq = [
   },
   {
     q: 'Where is Rapdfly based?',
-    a: `Rapdfly Private Limited is based in HSR Layout, Bangalore, Karnataka, India, and has been in business since ${site.founded}. It works with clients in India, ${countries.filter(c => c !== 'India').join(', ').replace(/, ([^,]*)$/, ' and $1')}.`,
+    a: `Rapdfly Private Limited is based in HSR Layout, Bangalore, Karnataka, India, with an office in Frankfurt am Main, Germany, and has been in business since ${site.founded}. It works with clients in India, ${countries.filter(c => c !== 'India').join(', ').replace(/, ([^,]*)$/, ' and $1')}.`,
   },
   {
     q: 'Does Rapdfly work with clients outside India?',
@@ -60,14 +60,24 @@ export const organization = {
   foundingDate: String(site.founded),
   email: contact.email,
   telephone: contact.phone,
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: 'No. 29/A (E), 27th Main Rd, 1st Sector, HSR Layout',
-    addressLocality: 'Bangalore',
-    addressRegion: 'Karnataka',
-    postalCode: '560102',
-    addressCountry: 'IN',
-  },
+  address: [
+    {
+      '@type': 'PostalAddress',
+      streetAddress: 'No. 29/A (E), 27th Main Rd, 1st Sector, HSR Layout',
+      addressLocality: 'Bangalore',
+      addressRegion: 'Karnataka',
+      postalCode: '560102',
+      addressCountry: 'IN',
+    },
+    {
+      '@type': 'PostalAddress',
+      streetAddress: 'Mathilde-Maier-Str. 8',
+      addressLocality: 'Frankfurt am Main',
+      addressRegion: 'Hesse',
+      postalCode: '60326',
+      addressCountry: 'DE',
+    },
+  ],
   areaServed: ['India', ...countries].map(name => ({ '@type': 'Country', name })),
   contactPoint: { '@type': 'ContactPoint', contactType: 'sales', email: contact.email, telephone: contact.phone, availableLanguage: ['English'] },
   sameAs: [contact.linkedin, contact.instagram],

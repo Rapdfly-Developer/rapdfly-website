@@ -16,6 +16,9 @@ export const contact = {
   hours: 'Mon to Fri, 9:00 to 18:30 IST',
   area: 'HSR Layout, Bangalore',
   address: 'No. 29/A (E), 27th Main Rd, 1st Sector, HSR Layout, Bangalore 560102',
+  /** Germany office */
+  deArea: 'Frankfurt am Main, Germany',
+  deAddress: 'Mathilde-Maier-Str. 8, 60326 Frankfurt am Main, Germany',
   linkedin: 'https://www.linkedin.com/in/rapdfly-private-limited-60b169230',
   instagram: 'https://www.instagram.com/rapdfly_private_limited',
   businessOs: 'https://app.rapdfly.com/',
