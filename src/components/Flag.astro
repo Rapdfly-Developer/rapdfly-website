@@ -1,0 +1,32 @@
+---
+/* A small country flag for addresses (India and Germany), sized to the text
+   around it. Drawn flat with a hairline edge so it sits quietly next to type. */
+interface Props { code: 'in' | 'de'; class?: string }
+const { code, class: cls } = Astro.props;
+const label = code === 'in' ? 'India' : 'Germany';
+---
+<svg class:list={['flag', cls]} viewBox="0 0 30 20" width="30" height="20" role="img" aria-label={label}>
+  <clipPath id={`flag-${code}`}><rect width="30" height="20" rx="3" /></clipPath>
+  <g clip-path={`url(#flag-${code})`}>
+    {code === 'in' ? (
+      <>
+        <rect width="30" height="6.67" fill="#FF9933" />
+        <rect y="6.67" width="30" height="6.67" fill="#FFFFFF" />
+        <rect y="13.33" width="30" height="6.67" fill="#138808" />
+        <circle cx="15" cy="10" r="2.6" fill="none" stroke="#000080" stroke-width=".9" />
+        <circle cx="15" cy="10" r=".7" fill="#000080" />
+      </>
+    ) : (
+      <>
+        <rect width="30" height="6.67" fill="#000000" />
+        <rect y="6.67" width="30" height="6.67" fill="#DD0000" />
+        <rect y="13.33" width="30" height="6.67" fill="#FFCE00" />
+      </>
+    )}
+  </g>
+  <rect x=".5" y=".5" width="29" height="19" rx="2.5" fill="none" stroke="rgba(19,22,26,.16)" />
+</svg>
+
+<style>
+  .flag { display: inline-block; flex: none; width: 1.3em; height: auto; vertical-align: -0.12em; }
+</style>
