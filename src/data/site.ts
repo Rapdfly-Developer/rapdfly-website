@@ -19,6 +19,8 @@ export const contact = {
   /** Germany office */
   deArea: 'Frankfurt am Main, Germany',
   deAddress: 'Mathilde-Maier-Str. 8, 60326 Frankfurt am Main, Germany',
+  /** The same address without the country, for places that show a flag instead */
+  deStreet: 'Mathilde-Maier-Str. 8, 60326 Frankfurt am Main',
   linkedin: 'https://www.linkedin.com/in/rapdfly-private-limited-60b169230',
   instagram: 'https://www.instagram.com/rapdfly_private_limited',
   businessOs: 'https://app.rapdfly.com/',
