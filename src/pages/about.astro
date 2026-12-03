@@ -6,6 +6,7 @@ import { products } from '../data/products';
 import { contact, site, clients } from '../data/site';
 import '../styles/home.css';
 import { breadcrumbs } from '../data/seo';
+import Flag from '../components/Flag.astro';
 
 const facts = [
   { value: String(site.founded), label: 'Founded in Bangalore' },
@@ -31,8 +32,8 @@ const rowA = expertise.slice(0, half), rowB = expertise.slice(half);
         <span class="t-label" data-lift>About Rapdfly</span>
         <h1 class="ab-title" data-split>Enterprise technology, <span class="t-quiet">built in Bangalore since 2018</span></h1>
         <p class="t-lead" data-lift style="--i:4">We started with e-commerce consulting. Today we implement enterprise systems, build AI and IoT solutions and make products of our own, for clients in India, Germany and the United States.</p>
-        <p class="ab-address" data-lift style="--i:5"><i class="ph ph-map-pin"></i>{contact.address}</p>
-        <p class="ab-address" data-lift style="--i:6"><i class="ph ph-map-pin"></i>{contact.deAddress}</p>
+        <p class="ab-address" data-lift style="--i:5"><Flag code="in" /><span><b>India</b>{contact.address}</span></p>
+        <p class="ab-address" data-lift style="--i:6"><Flag code="de" /><span><b>Germany</b>{contact.deStreet}</span></p>
       </div>
 
       <aside class="ab-card" data-lift style="--i:3" aria-label="Rapdfly at a glance">
@@ -180,9 +181,9 @@ const rowA = expertise.slice(0, half), rowB = expertise.slice(half);
                     </div>
                     <ul class="bc-foot">
                       <li><i class="ph ph-globe-simple"></i>rapdfly.com</li>
-                      <li><i class="ph ph-map-pin"></i>HSR Layout, Bangalore 560102</li>
+                      <li><Flag code="in" />HSR Layout, Bangalore</li>
                       <li><i class="ph ph-linkedin-logo"></i>Rapdfly Private Limited</li>
-                      <li><i class="ph ph-map-pin"></i>Frankfurt am Main, Germany</li>
+                      <li><Flag code="de" />Frankfurt am Main</li>
                     </ul>
                   </div>
                 </div>
@@ -262,7 +263,8 @@ const rowA = expertise.slice(0, half), rowB = expertise.slice(half);
   .ab-title { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(2.75rem, 1.2rem + 5vw, 6rem); letter-spacing: -.045em; line-height: .98; text-wrap: balance; }
   .ab-hero-copy .t-lead { margin: 0; max-width: 48ch; color: var(--text-2); }
   .ab-address { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: .875rem; color: var(--text-3); }
-  .ab-address i { color: var(--signal-ink); font-size: 16px; margin-top: 2px; }
+  .ab-address { align-items: center; }
+  .ab-address b { margin-right: 8px; font-weight: 650; color: var(--text-2); }
 
   /* The profile card: Rapdfly at a glance */
   /* The profile card: Rapdfly at a glance, as a small dashboard */
