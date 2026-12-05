@@ -61,10 +61,6 @@ const graph = { '@context': 'https://schema.org', '@graph': [organization, websi
       const h = document.documentElement, n = performance.getEntriesByType('navigation')[0];
       if (document.referrer && new URL(document.referrer).origin === location.origin && (!n || n.type !== 'reload')) {
         h.classList.add('vt-arrive');
-        // The page fades in under the nav; a page loaded ahead of time waits until it is shown
-        const show = () => h.classList.add('page-in'), fadeIn = () => { requestAnimationFrame(show); setTimeout(show, 80); };
-        h.classList.add('page-wait');
-        if (document.prerendering) document.addEventListener('prerenderingchange', fadeIn, { once: true }); else fadeIn();
       }
     } catch (e) {}
   </script>
