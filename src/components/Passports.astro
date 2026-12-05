@@ -2,7 +2,7 @@
 /* Digital Product Passports: a service we run for manufacturers selling into
    the EU. RF Tessera is the platform we do it on, so it is named as the tool,
    not the headline. */
-import PassportScene from './visuals/PassportScene.astro';
+import PassportViews from './visuals/PassportViews.astro';
 import { products } from '../data/products';
 const tool = products.find(p => p.slug === 'rf-tessera');
 const steps = [
@@ -24,7 +24,7 @@ const steps = [
 
     <div class="dpp-body">
       <div class="dpp-stage" data-lift style="--i:2">
-        <PassportScene class="pv pv--scene" />
+        <PassportViews class="pv pv--scene" />
       </div>
 
       <div class="dpp-side">

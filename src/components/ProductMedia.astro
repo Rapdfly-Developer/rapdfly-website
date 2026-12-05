@@ -1,5 +1,6 @@
 ---
 import PassportScene from './visuals/PassportScene.astro';
+import TesseraRules from './visuals/TesseraRules.astro';
 /* A product's picture. Every product is drawn in code (src/components/visuals).
    By default a product shows its scene: an illustration of what it does.
    With `ui`, a product that has an app screen shows that instead (demo pages).
@@ -19,7 +20,7 @@ import SlipStreamScene from './visuals/SlipStreamScene.astro';
 import AgriTrailScene from './visuals/AgriTrailScene.astro';
 import RFCattleScene from './visuals/RFCattleScene.astro';
 
-export type Visual = 'rf-tessera' | 'rf-health' | 'business-os' | 'rf-power' | 'husk-wood' | 'early-access' | 'edusphere' | 'slipstream' | 'agritrail' | 'rf-cattle';
+export type Visual = 'rf-tessera' | 'rf-tessera-ui' | 'rf-health' | 'business-os' | 'rf-power' | 'husk-wood' | 'early-access' | 'edusphere' | 'slipstream' | 'agritrail' | 'rf-cattle';
 
 interface Props {
   image?: ImageMetadata;
@@ -45,6 +46,7 @@ const { image, visual, shot, tint = '#E81A1A', ui = false, facts, alt = '', widt
 
 const scenes: Partial<Record<Visual, any>> = { 'rf-tessera': PassportScene, 'business-os': BusinessOSScene, 'husk-wood': HuskWoodScene, 'rf-power': RFPowerPhoto, 'early-access': EarlyAccessVisual, edusphere: EduSphereScene, slipstream: SlipStreamScene, agritrail: AgriTrailScene, 'rf-cattle': RFCattleScene };
 const screens: Partial<Record<Visual, { C: any; tint: string }>> = {
+  'rf-tessera-ui': { C: TesseraRules, tint: '#2F4BFF' },
   'rf-health': { C: RFHealthVisual, tint: '#13877A' },
   'business-os': { C: BusinessOSVisual, tint: '#3A4C80' },
   'husk-wood': { C: HuskWoodVisual, tint: '#8A5A2B' },

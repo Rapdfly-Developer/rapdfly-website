@@ -30,6 +30,8 @@ export interface Product {
   type: string;
   icon: string;          // Phosphor icon name
   image?: ImageMetadata;
+  /** A different drawing for the product card and demo page, when the hero shows the idea rather than the tool. */
+  cardVisual?: Visual;
   /** Shown in the hero showcase (only the flagship products). */
   featured?: boolean;
   /** A short highlight shown on the product's card and tab, e.g. a first. */
@@ -77,11 +79,12 @@ export const products: Product[] = [
     type: 'Digital Product Passport platform',
     icon: 'qr-code',
     visual: 'rf-tessera',
-    alt: 'A Digital Product Passport: the QR label on a sample e-bike battery and the passport it opens on a phone',
+    cardVisual: 'rf-tessera-ui',
+    alt: 'A Digital Product Passport: the QR label on a sample LMT battery and the passport it opens on a phone',
     heroLine: 'that makes products EU passport-ready.',
     short: "India's first Digital Product Passport service provider. We get your products passport-ready for the EU, on RF Tessera, our own platform.",
     description:
-      "The platform behind our Digital Product Passport service. RF Tessera gathers your product data and evidence, checks it against the EU Battery Regulation and the ESPR, and publishes a signed passport behind a QR code, with the right view for buyers, repairers, recyclers and authorities.",
+      "The platform behind our passport service. Your product data goes in, gets checked against the EU rules, and comes out as a signed passport behind a QR code.",
     heroFacts: [
       { value: '18 Feb 2027', label: 'Battery passports become mandatory' },
       { value: 'QR + GS1', label: 'A Digital Link on every item' },
@@ -130,7 +133,7 @@ export const products: Product[] = [
     heroLine: 'that powers the field.',
     short: 'Portable power stations from 1 to 5 kWh, built for industrial use.',
     description:
-      'Portable LiFePO4 power stations for industrial work. Five models, from a 9kg 1 kWh unit to a 5 kWh unit on rolling wheels, each giving 220V AC power with no fuel and no fumes.',
+      'Portable LiFePO4 power stations for industrial work. Five models from 1 to 5 kWh, each giving 220V AC power with no fuel and no fumes.',
     heroFacts: [
       { value: '1 to 5 kWh', label: 'Five models' },
       { value: 'LiFePO4', label: 'Long-life battery' },

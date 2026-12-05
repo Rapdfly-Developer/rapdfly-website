@@ -37,8 +37,8 @@ const clip = (t: string, n = 158) => (t.length <= n ? t : t.slice(0, t.lastIndex
           <a class="btn btn--signal dm-cta" href="#request" data-lift style="--i:6">Request the demo<span class="btn-ico"><i class="ph ph-arrow-down"></i><i class="ph ph-arrow-down"></i></span></a>
         </div>
         <div class="dm-media bezel" data-lift style="--i:3"><div class="plate">
-          <div class:list={['dm-media-in', { 'is-visual': p.visual }]}>
-            <ProductMedia image={p.uiImage ?? p.image} shot={p.shot} tint={p.accent} visual={p.visual} ui facts={p.heroFacts} class={p.uiImage ? "is-shot" : undefined} alt={p.alt} widths={[640, 960, 1280]} sizes="(max-width: 960px) 100vw, 50vw" loading="eager" fetchpriority="high" />
+          <div class:list={['dm-media-in', { 'is-visual': p.cardVisual ?? p.visual }]}>
+            <ProductMedia image={p.uiImage ?? p.image} shot={p.shot} tint={p.accent} visual={p.cardVisual ?? p.visual} ui facts={p.heroFacts} class={p.uiImage ? "is-shot" : undefined} alt={p.alt} widths={[640, 960, 1280]} sizes="(max-width: 960px) 100vw, 50vw" loading="eager" fetchpriority="high" />
           </div>
         </div></div>
       </div>
@@ -62,7 +62,7 @@ const clip = (t: string, n = 158) => (t.length <= n ? t : t.slice(0, t.lastIndex
       <div class="wrap dm-request-grid">
         <aside class="dm-side">
           <div class="pass" data-pass>
-            <div class="pass-media"><ProductMedia image={p.image} shot={p.shot} tint={p.accent} visual={p.visual} width={720} class="is-on" /></div>
+            <div class="pass-media"><ProductMedia image={p.image} shot={p.shot} tint={p.accent} visual={p.cardVisual ?? p.visual} width={720} class="is-on" /></div>
             <div class="pass-main">
               <span class="t-label">Your demo request</span>
               <b class="pass-product">{p.name}</b>
