@@ -59,8 +59,8 @@ const graph = { '@context': 'https://schema.org', '@graph': [organization, websi
     /* Arriving from another page of the site: show what is on screen straight away, no entrance */
     try { const n = performance.getEntriesByType('navigation')[0]; if (document.referrer && new URL(document.referrer).origin === location.origin && (!n || n.type !== 'reload')) document.documentElement.classList.add('vt-arrive'); } catch (e) {}
   </script>
-  <!-- Load the next page while the pointer rests on its link, so moving between pages is instant -->
-  <script type="speculationrules" is:inline>{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/api/*"}}]},"eagerness":"eager"}],"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/api/*"}}]},"eagerness":"moderate"}]}</script>
+  <!-- Get linked pages ready ahead of time, so moving between pages is instant -->
+  <script type="speculationrules" is:inline>{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/api/*"}}]},"eagerness":"eager"}],"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/api/*"}}]},"eagerness":"eager"}]}</script>
   <slot name="head" />
 </head>
 <body>
