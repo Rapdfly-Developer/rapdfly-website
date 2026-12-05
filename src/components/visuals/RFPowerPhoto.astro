@@ -10,7 +10,7 @@ const { class: cls, ...rest } = Astro.props;
 const img = await getImage({ src: photo, width: 1600, format: 'webp', quality: 86 });
 ---
 <div class:list={['rpp', cls]} {...rest}>
-  <img src={img.src} width={img.attributes.width} height={img.attributes.height} alt="RF Power portable power station: a dark grey and green unit with the RF logo, four AC sockets on its side and wheels for moving it" loading="lazy" decoding="async" />
+  <img src={img.src} width={img.attributes.width} height={img.attributes.height} alt="RF Power portable power station: a dark grey and green unit with the RF logo, wheels, and four AC sockets, USB-A, USB-C and a car 12V port on its side" loading="lazy" decoding="async" />
 </div>
 
 <style>
