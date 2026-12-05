@@ -58,14 +58,44 @@
   }
   .cloud-strip { display: flex; align-items: center; gap: 16px 24px; flex-wrap: wrap; padding-top: 22px; border-top: 1px solid var(--line); position: relative; z-index: 1; }
   .cloud-strip p { color: var(--text-2); font-size: .9375rem; margin-right: auto; }
+  .cloud-strip { justify-content: space-between; }
+  .rules, .cloud-partners { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; }
+  .rules-lead { display: inline-flex; align-items: center; gap: 7px; margin-right: 4px; font-size: .9375rem; color: var(--text-2); }
+  .rules-lead i { font-size: 18px; color: var(--dpp); }
+  .rule-chip { display: inline-flex; align-items: center; height: 28px; padding: 0 11px; border-radius: var(--r-pill); border: 1px solid var(--line); background: var(--surface); font-size: .8125rem; font-weight: 600; color: var(--text); }
+
+  /* The announcement above the hero headline */
+  .hero-news { justify-self: start; display: inline-flex; align-items: center; gap: 10px; max-width: 100%; padding: 5px 14px 5px 5px; border-radius: var(--r-pill); border: 1px solid color-mix(in oklab, var(--dpp) 22%, var(--line)); background: var(--surface); color: var(--text-2); font-size: .875rem; line-height: 1.3; text-decoration: none; box-shadow: var(--shadow-1); transition: border-color var(--d-ui) ease, transform 400ms var(--ease-out); }
+  .hero-news-tag { flex: none; padding: 4px 10px; border-radius: var(--r-pill); background: var(--dpp); color: #fff; font-size: .75rem; font-weight: 700; }
+  .hero-news b { color: var(--text); font-weight: 650; }
+  .hero-news i { flex: none; color: var(--dpp); transition: transform 400ms var(--ease-out); }
+  @media (hover: hover) { .hero-news:hover { border-color: var(--dpp); } .hero-news:hover i { transform: translateX(3px); } }
+  @media (max-width: 560px) { .hero-news { font-size: .8125rem; } }
+
+  /* RF Tessera in the showcase: a quiet cobalt mark, nothing louder */
+  .show-tab.is-new .ico { position: relative; }
+  .show-tab.is-new .ico::after { content: ""; position: absolute; top: -2px; right: -2px; width: 8px; height: 8px; border-radius: 50%; background: var(--dpp); box-shadow: 0 0 0 2px var(--surface); }
+  .show-tab.is-new[aria-selected="true"] .ico { background: var(--dpp); }
+  .show-tab.is-new .bar { background: var(--dpp); }
+  /* RF Tessera's product card: a cobalt hairline on top, its first, and the rules it is built to */
+  .pcard--first { box-shadow: inset 0 3px 0 var(--dpp), var(--shadow-2); }
+  .chip--dpp { color: var(--dpp); background: var(--dpp-wash); border-color: transparent; }
+  .chip--dpp i { color: inherit; }
+  .pcard-rules { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0; font-size: .875rem; color: var(--text-2); }
+  .pcard-rules > i { font-size: 17px; color: var(--dpp); }
+  .pcard-rules .rule-chip { height: 26px; font-size: .75rem; }
+  .show-badge { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 6px; font-size: .8125rem; font-weight: 600; color: var(--dpp); }
 
   /* ---------- Platforms + numbers ---------- */
-  .platforms { padding-block: clamp(48px, 7vw, 88px) 0; display: grid; gap: 22px; }
+  .platforms { padding-block: clamp(36px, 5vw, 64px) 0; display: grid; gap: 22px; }
   .stats { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: clamp(56px, 7vw, 96px); border-top: 1px solid var(--line); }
   .stats > div { padding: 28px 24px 0 0; display: grid; gap: 6px; }
   .stats > div + div { padding-left: 24px; border-left: 1px solid var(--line); }
   .stats b { font-family: var(--font-display); font-stretch: var(--display-stretch); font-size: clamp(2.5rem, 2rem + 2.5vw, 4.25rem); font-weight: 750; letter-spacing: -.045em; line-height: 1; font-variant-numeric: tabular-nums; }
   .stats b small { font-size: .5em; color: var(--signal-ink); margin-left: 2px; letter-spacing: 0; }
+  .platforms-title { text-align: center; color: var(--text-3); }
+  .markets-flags { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-height: 1em; }
+  .markets-flags .flag { width: clamp(32px, 1.5rem + 1vw, 46px); }
   @media (max-width: 760px) { .stats { grid-template-columns: 1fr 1fr; } .stats > div:nth-child(3) { border-left: 0; padding-left: 0; } .stats > div { padding-bottom: 20px; } }
 
   /* ---------- Products: stacking cards ---------- */
@@ -109,7 +139,7 @@
   .cert-iso-body { display: grid; gap: 8px; }
   .cert-system { font-weight: 650; color: var(--signal-ink); }
   .cert-meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding-top: 20px; border-top: 1px solid var(--line); }
-  .cert-meta dt { font-size: .6875rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+  .cert-meta dt { font-size: .6875rem; font-weight: 700; letter-spacing: 0; color: var(--text-3); }
   .cert-meta dd { margin: 4px 0 0; font-weight: 650; color: var(--text); }
   .chip--ok { color: var(--ok-500); border-color: color-mix(in oklab, var(--ok-500) 35%, var(--line)); background: color-mix(in oklab, var(--ok-500) 8%, var(--surface)); }
   .cert-scope { display: grid; grid-template-columns: 18px 1fr; gap: 10px; margin-top: 16px; padding: 16px 20px; border-radius: 16px; border: 1px dashed var(--line-2); font-size: .875rem; line-height: 1.55; color: var(--text-2); }
@@ -134,11 +164,16 @@
   .foot { padding-top: var(--section); padding-bottom: 32px; border-top: 1px solid var(--line); overflow: clip; }
   .foot-grid { display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 32px; }
   .foot-grid ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
-  .foot-grid a { color: var(--text-2); font-size: .9375rem; }
-  .foot-grid a:hover { color: var(--text); }
-  .wordmark { display: flex; align-items: center; gap: clamp(12px, 2vw, 28px); margin-top: clamp(56px, 8vw, 120px); font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; letter-spacing: -.055em; font-size: clamp(4rem, 17vw, 15rem); line-height: .82; }
-  .wordmark img { width: .78em; height: .78em; flex: none; }
-  .foot-base { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); }
+  .foot-grid ul a { color: var(--text-2); font-size: .9375rem; }
+  .foot-grid ul a:hover { color: var(--text); }
+  .wordmark { display: inline-flex; align-items: center; gap: .3em; justify-self: start; color: var(--text); font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; letter-spacing: -.045em; font-size: clamp(2rem, 1.6rem + 1.6vw, 3rem); line-height: 1; }
+  .wordmark img { width: .9em; height: .9em; flex: none; }
+  .foot-base { display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap; margin-top: clamp(40px, 5vw, 64px); padding-top: 20px; border-top: 1px solid var(--line); }
+  .foot-base a:not(.link) { color: var(--text-2); }
+  .foot-base a:not(.link):hover { color: var(--text); }
+  .foot-rules { display: inline-flex; align-items: center; gap: 6px; color: var(--text-3); }
+  .foot-rules i { color: var(--dpp); font-size: 1.05em; }
+  .foot-top { margin-left: auto; }
   @media (max-width: 860px) { .foot-grid { grid-template-columns: 1fr 1fr; } }
 
   .menu-pop { inset: 84px 12px auto 12px; margin: 0; width: auto; border: 1px solid var(--line); border-radius: var(--r-surface); background: var(--surface); color: var(--text); padding: 10px; box-shadow: var(--shadow-2); transition: opacity var(--d-ui) ease, transform var(--d-ui) var(--ease-out), overlay var(--d-ui) allow-discrete, display var(--d-ui) allow-discrete; }
@@ -188,9 +223,9 @@
   .form-actions .form-note { margin: 0; }
 
   /* Footer */
-  .foot-about { display: grid; gap: 12px; align-content: start; max-width: 320px; }
-  .foot-about b { font-family: var(--font-display); font-stretch: var(--display-stretch); font-size: 1.25rem; letter-spacing: -.02em; }
-  .wordmark { overflow: hidden; padding-bottom: .04em; }
+  .foot-about { display: grid; gap: 16px; align-content: start; max-width: 340px; }
+  .foot-about b { color: var(--text); font-weight: 650; }
+  .wordmark { overflow: hidden; padding-bottom: .06em; }
   .wm-text { display: inline-flex; }
   .wm-ch { display: inline-block; }
   .menu-pop .menu-cta { color: var(--signal-ink); }
@@ -206,3 +241,5 @@
   /* Four or more products: drop tab icons on laptop widths so names fit */
   @media (max-width: 1500px) { .show-tabs[style*="--n:4"] .show-tab .ico { display: none; } .show-tabs[style*="--n:4"] .show-tab { justify-content: center; text-align: center; } }
   @media (max-width: 1180px) { .show-tabs[style*="--n:5"] .show-tab .ico, .show-tabs[style*="--n:6"] .show-tab .ico { display: none; } }
+  /* Five or more tabs on a phone: tighter padding so names like "Business OS" fit whole */
+  @media (max-width: 480px) { .show-tabs[style*="--n:5"] .show-tab, .show-tabs[style*="--n:6"] .show-tab { padding-inline: 2px; } .show-tabs[style*="--n:5"] .show-tab b, .show-tabs[style*="--n:6"] .show-tab b { font-size: .75rem; text-overflow: clip; } }

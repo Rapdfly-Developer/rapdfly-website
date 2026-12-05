@@ -7,6 +7,7 @@ export const practices: Practice[] = [
     id: 'enterprise',
     name: 'Enterprise IT',
     services: [
+      { name: 'Digital Product Passport', icon: 'qr-code', description: 'Passports for products sold in the EU, battery passports first: we gather the data and proof, check it against the rules and publish a signed passport behind a QR code.', points: ['EU Battery Regulation and ESPR', 'Supplier data and evidence', 'QR code on every item', "Kept current over the product's life"], link: { label: 'How our passport service works', href: '/#dpp' } },
       { name: 'ERP', icon: 'tree-structure', description: 'Unify finance, supply chain, manufacturing, HR and operations on one platform, with full visibility and control.', points: ['Finance and accounting', 'Supply chain and inventory', 'HR, payroll and workforce', 'Real-time analytics'] },
       { name: 'HMIS', icon: 'first-aid-kit', description: 'End-to-end hospital management: patient records, appointments, pharmacy, labs and billing in one platform.', points: ['EMR / EHR records', 'Appointments and scheduling', 'Pharmacy and labs', 'Insurance and billing'] },
       { name: 'CMMS', icon: 'buildings', description: 'Assets, maintenance, space planning and energy monitoring for commercial and industrial facilities.', points: ['Asset lifecycle', 'Preventive maintenance', 'Work orders', 'Energy monitoring and IoT'] },

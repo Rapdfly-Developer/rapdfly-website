@@ -1,0 +1,70 @@
+---
+/* Digital Product Passports: a service we run for manufacturers selling into
+   the EU. RF Tessera is the platform we do it on, so it is named as the tool,
+   not the headline. */
+import PassportScene from './visuals/PassportScene.astro';
+import { products } from '../data/products';
+const tool = products.find(p => p.slug === 'rf-tessera');
+const steps = [
+  { t: 'We map what the rules ask', d: 'Which fields your product needs, who may see each one, and by when.' },
+  { t: 'We gather the data and the proof', d: 'From your systems and your suppliers, with every value traced to its source document.' },
+  { t: 'We publish the passport', d: 'Signed and versioned, behind a QR code on every item, with the right view for buyers, repairers and authorities.' },
+  { t: 'We keep it current', d: 'Repairs, second life and recycling are added over the product\'s life.' },
+];
+---
+<section class="section dpp-sec" id="dpp" aria-labelledby="dpp-title" data-stop>
+  <div class="wrap">
+    <div class="dpp-top">
+      <div class="section-head">
+        <span class="t-label" data-lift>Digital Product Passports</span>
+        <h2 class="t-h1" id="dpp-title" data-lift>Your products, <span style="white-space:nowrap">passport-ready</span> for the EU</h2>
+      </div>
+      <p class="t-lead dpp-lead" data-lift style="--i:2">We're India's first Digital Product Passport service provider. From 18 February 2027 batteries sold in the EU need a digital passport, and more product groups follow. We do the work with you, on RF Tessera, the platform we built for it.</p>
+    </div>
+
+    <div class="dpp-body">
+      <div class="dpp-stage" data-lift style="--i:2">
+        <PassportScene class="pv pv--scene" />
+      </div>
+
+      <div class="dpp-side">
+        <ol class="dpp-steps">
+          {steps.map((s, i) => (
+            <li data-lift style={`--i:${i + 2}`}>
+              <span class="dpp-n" aria-hidden="true">{i + 1}</span>
+              <div><h3>{s.t}</h3><p>{s.d}</p></div>
+            </li>
+          ))}
+        </ol>
+        <p class="dpp-rules" data-lift style="--i:6"><i class="ph ph-shield-check" aria-hidden="true"></i>Built to the EU Battery Regulation, the ESPR and GDPR</p>
+        <div class="dpp-acts" data-lift style="--i:7">
+          <a class="btn btn--signal" href={tool ? `/demo/${tool.slug}` : '#contact'}>Talk to us about passports<span class="btn-ico"><i class="ph ph-arrow-right"></i><i class="ph ph-arrow-right"></i></span></a>
+          <a class="link" href="#products">See RF Tessera <i class="ph ph-arrow-down"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .dpp-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px clamp(32px, 5vw, 80px); align-items: end; }
+  .dpp-top .section-head { max-width: none; }
+  .dpp-lead { margin: 0; max-width: 54ch; }
+  .dpp-body { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 64px); margin-top: clamp(36px, 5vw, 64px); align-items: center; }
+  .dpp-stage { position: relative; aspect-ratio: 16 / 11; border-radius: var(--r-surface); overflow: hidden; box-shadow: var(--shadow-2); }
+  .dpp-side { display: grid; gap: 22px; align-content: center; }
+  .dpp-steps { list-style: none; margin: 0; padding: 0; display: grid; }
+  .dpp-steps li { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; padding: 18px 0; border-top: 1px solid var(--line); }
+  .dpp-steps li:last-child { border-bottom: 1px solid var(--line); }
+  .dpp-n { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--text-3); font-size: .8125rem; font-weight: 700; color: var(--text-2); transition: background-color 300ms ease, border-color 300ms ease, color 300ms ease; }
+  .dpp-steps li:hover .dpp-n { background: var(--r-500); border-color: var(--r-500); color: #fff; }
+  .dpp-steps h3 { font-size: 1.125rem; letter-spacing: -.015em; line-height: 1.3; }
+  .dpp-steps p { margin: 4px 0 0; font-size: .9375rem; line-height: 1.55; color: var(--text-2); }
+  .dpp-rules { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: .875rem; color: var(--text-3); }
+  .dpp-rules i { font-size: 1.1em; color: var(--text-2); }
+  .dpp-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; }
+  @media (max-width: 960px) {
+    .dpp-top, .dpp-body { grid-template-columns: minmax(0, 1fr); }
+    .dpp-stage { aspect-ratio: 4 / 3.4; }
+  }
+</style>

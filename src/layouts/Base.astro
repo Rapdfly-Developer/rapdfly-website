@@ -54,7 +54,13 @@ const graph = { '@context': 'https://schema.org', '@graph': [organization, websi
   <!-- Apply the saved theme before paint so there is no flash -->
   <script is:inline>
     try { const t = localStorage.getItem('rf-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    /* The nav takes its place without animating; nav.ts lifts this once it has settled */
+    document.documentElement.classList.add('nav-instant');
+    /* Arriving from another page of the site: show what is on screen straight away, no entrance */
+    try { const n = performance.getEntriesByType('navigation')[0]; if (document.referrer && new URL(document.referrer).origin === location.origin && (!n || n.type !== 'reload')) document.documentElement.classList.add('vt-arrive'); } catch (e) {}
   </script>
+  <!-- Load the next page while the pointer rests on its link, so moving between pages is instant -->
+  <script type="speculationrules" is:inline>{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/api/*"}}]},"eagerness":"eager"}],"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/api/*"}}]},"eagerness":"moderate"}]}</script>
   <slot name="head" />
 </head>
 <body>

@@ -1,0 +1,117 @@
+---
+/* Imprint (Impressum): the provider details German law asks every
+   business website to show (§ 5 Digitale-Dienste-Gesetz). Kept plain and
+   complete, like most company sites: no cards, no rules, just spacing. Facts live in data/site.ts; a field left
+   empty there is not shown. */
+import Base from '../layouts/Base.astro';
+import { site, contact, imprint } from '../data/site';
+import { founders } from '../data/about';
+import { breadcrumbs } from '../data/seo';
+import '../styles/home.css';
+
+const updated = '4 December 2026';
+const roleOf = (name: string) => founders.find(f => f.name === name)?.role;
+const tax = [
+  imprint.vatId && { k: 'VAT ID under § 27a UStG', v: imprint.vatId },
+  imprint.gstin && { k: 'GSTIN, India', v: imprint.gstin },
+].filter(Boolean) as { k: string; v: string }[];
+
+---
+<Base title="Imprint | Rapdfly" description="Imprint of Rapdfly Private Limited: provider, directors, contact, register entry and offices in Bangalore and Frankfurt." schema={[breadcrumbs([{ name: 'Imprint', path: '/imprint' }])]}>
+  <section class="im-hero" id="top">
+    <div class="im-glow" aria-hidden="true"></div>
+    <div class="wrap im-in">
+      <h1 class="t-display im-title" data-lift>Imprint</h1>
+      <p class="t-lead" data-lift style="--i:1">Information under § 5 of the German Digital Services Act for rapdfly.com.</p>
+    </div>
+  </section>
+
+  <section class="im-body">
+    <div class="wrap im-in">
+      <div class="im-facts">
+        <div class="im-fact">
+          <h2>Provider</h2>
+          <p><b>{site.legal}</b><br />Private limited company under Indian law<br />{contact.address}<br />India</p>
+        </div>
+        <div class="im-fact">
+          <h2>Represented by</h2>
+          {imprint.directors.length > 0
+            ? <p>{imprint.directors.map((d, i) => <>{i > 0 && <br />}<b>{d}</b>{roleOf(d) && `, ${roleOf(d)}`}</>)}</p>
+            : <p>The directors of {site.legal}.</p>}
+        </div>
+        <div class="im-fact">
+          <h2>Contact</h2>
+          <p>Phone <a href={`tel:${contact.tel}`}>{contact.phone}</a><br />Email <a href={`mailto:${contact.email}`}>{contact.email}</a><br />{contact.hours}</p>
+        </div>
+        <div class="im-fact">
+          <h2>Register entry</h2>
+          <p>{imprint.registrar}{imprint.cin && <><br />Corporate Identity Number {imprint.cin}</>}</p>
+        </div>
+        <div class="im-fact">
+          <h2>Office in Germany</h2>
+          <p>{site.legal}<br />{contact.deStreet}<br />Germany
+            {imprint.deRepresentative && <><br />Represented by {imprint.deRepresentative}</>}
+            {imprint.deRegister && <><br />Commercial register {imprint.deRegister}</>}</p>
+        </div>
+        {tax.length > 0 && (
+          <div class="im-fact">
+            <h2>Tax</h2>
+            <p>{tax.map((t, i) => <>{i > 0 && <br />}{t.k} {t.v}</>)}</p>
+          </div>
+        )}
+      </div>
+
+      <div class="im-legal">
+        <div>
+          <h2>Dispute resolution</h2>
+          <p>We work with businesses. We are not willing or obliged to take part in dispute resolution proceedings before a consumer arbitration board.</p>
+        </div>
+        <div>
+          <h2>Liability for content</h2>
+          <p>We write the content of this website with care and keep it up to date, but we cannot guarantee that it is complete, correct and current at all times. As a service provider we are responsible for our own content on these pages under the general laws. We are not obliged to monitor information sent or stored by others, or to look for signs of unlawful activity. If we become aware of a legal violation, we will remove the content concerned straight away.</p>
+        </div>
+        <div>
+          <h2>Liability for links</h2>
+          <p>This website links to websites of others, whose content we do not control. The provider or operator of a linked page is always responsible for its content. We checked the linked pages for possible legal violations when we added the links and found none. If we become aware of a violation, we will remove the link straight away.</p>
+        </div>
+        <div>
+          <h2>Copyright</h2>
+          <p>Text, images, graphics and design on this website belong to {site.legal} unless marked otherwise, and are protected by copyright. Copying, editing or sharing them beyond what the law allows needs our written permission. Client and partner names and logos belong to their owners.</p>
+        </div>
+      </div>
+
+      <p class="im-updated">Last updated {updated}</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* A soft red wash at the top, then plain text held together by spacing */
+  .im-hero { position: relative; padding: clamp(128px, 17vh, 184px) 0 clamp(40px, 5vw, 64px); overflow: clip; }
+  .im-glow { position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(55% 85% at 85% 0%, color-mix(in oklab, var(--r-500) 18%, transparent), transparent 70%),
+      radial-gradient(40% 60% at 10% 10%, color-mix(in oklab, var(--r-500) 6%, transparent), transparent 70%),
+      linear-gradient(180deg, var(--surface), var(--bg)); }
+  .im-in { position: relative; max-width: 960px; }
+  .im-hero .im-in { display: grid; gap: 14px; }
+  .im-title { margin: 0; font-size: clamp(2.75rem, 1.6rem + 4vw, 5.25rem); }
+  .im-hero .t-lead { max-width: 46ch; margin: 0; }
+
+  .im-body { padding: clamp(24px, 3vw, 40px) 0 var(--section); }
+  .im-body h2 { margin: 0 0 10px; font-size: 1.0625rem; font-weight: 650; letter-spacing: -.01em; color: var(--text); }
+  .im-body p { margin: 0; font-size: 1rem; line-height: 1.7; color: var(--text-2); }
+  .im-body b { color: var(--text); font-weight: 650; }
+  .im-body a { color: var(--text); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--r-500) 40%, transparent); text-underline-offset: 3px; transition: text-decoration-color 200ms ease; }
+  .im-body a:hover { text-decoration-color: var(--r-500); }
+
+  /* The facts: a calm two-column grid, a short red tick above each heading */
+  .im-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(36px, 4vw, 52px) clamp(32px, 6vw, 88px); }
+  .im-fact h2::before { content: ""; display: block; width: 18px; height: 3px; margin-bottom: 12px; border-radius: 2px; background: var(--r-500); }
+
+  /* The legal text: one comfortable reading column */
+  .im-legal { display: grid; gap: 36px; max-width: 68ch; margin-top: clamp(72px, 9vw, 112px); }
+  .im-updated { margin-top: 56px !important; font-size: .875rem !important; color: var(--text-3) !important; }
+
+  @media (max-width: 720px) { .im-facts { grid-template-columns: minmax(0, 1fr); } }
+</style>

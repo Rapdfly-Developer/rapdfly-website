@@ -37,8 +37,16 @@ export interface Product {
   image?: ImageMetadata;
   /** Shown in the hero showcase (only the flagship products). */
   featured?: boolean;
+  /** A short highlight shown on the product's card and tab, e.g. a first. */
+  badge?: string;
+  /** The rules the product is built to, shown as small marks. */
+  rules?: string[];
   /** Short name for tight spots such as the hero tabs (defaults to name). */
   tab?: string;
+  /** Title in the hero panel when it should name the service, not the product (defaults to name). */
+  heroTitle?: string;
+  /** Words on the hero panel's button (defaults to Request demo). */
+  heroCta?: string;
   /** A closer product shot for the demo page, when the main image is a scene. */
   uiImage?: ImageMetadata;
   /** A real screenshot of the product, shown framed on a tinted stage. */
@@ -61,6 +69,59 @@ export interface Product {
 }
 
 export const products: Product[] = [
+  {
+    id: 'RF Tessera',
+    slug: 'rf-tessera',
+    accent: '#2F4BFF',
+    name: 'RF Tessera',
+    featured: true,
+    tab: 'Passports',
+    heroTitle: 'Digital Product Passports',
+    heroCta: 'Talk to us',
+    rules: ['EU Battery Regulation 2023/1542', 'ESPR 2024/1781', 'GDPR'],
+    type: 'Digital Product Passport platform',
+    icon: 'qr-code',
+    visual: 'rf-tessera',
+    alt: 'A Digital Product Passport: the QR label on a sample e-bike battery and the passport it opens on a phone',
+    heroLine: 'that makes products EU passport-ready.',
+    short: "India's first Digital Product Passport service provider. We get your products passport-ready for the EU, on RF Tessera, our own platform.",
+    description:
+      "The platform behind our Digital Product Passport service. RF Tessera gathers your product data and evidence, checks it against the EU Battery Regulation and the ESPR, and publishes a signed passport behind a QR code, with the right view for buyers, repairers, recyclers and authorities.",
+    heroFacts: [
+      { value: '18 Feb 2027', label: 'Battery passports become mandatory' },
+      { value: 'QR + GS1', label: 'A Digital Link on every item' },
+      { value: '4 levels', label: 'Who sees what, as the law sets it' },
+    ],
+    features: [
+      'Data and evidence in one place, with every value traced to its source document',
+      'Gaps checked against the rules before anything is published',
+      'Requests to suppliers for the data only they have',
+      'Signed, versioned passports behind a QR code on each battery',
+      'Repair, second life and recycling recorded over the battery\'s life',
+    ],
+    links: [],
+    demo: {
+      headline: 'Get your batteries passport-ready before February 2027.',
+      lead: 'We walk through RF Tessera with one of your battery models: what the passport needs, what you already have, and what your suppliers still owe you.',
+      title: 'RF Tessera walkthrough',
+      length: '45 min',
+      formats: ['Video call', 'At our Bangalore office', 'At your site'],
+      agenda: [
+        'What the EU Battery Regulation asks of your batteries, and by when',
+        'Your model in RF Tessera: the fields, the evidence and the gaps',
+        'Supplier data requests and who sees what',
+        'The public passport behind the QR code',
+        'Timeline and pricing for your range',
+      ],
+      questions: [
+        { id: 'category', label: 'What kind of batteries do you make or sell?', type: 'pick', required: true, pass: 'Batteries', options: ['E-bike, scooter or other light vehicle (LMT)', 'Industrial, above 2 kWh', 'Electric vehicle', 'Something else'] },
+        { id: 'market', label: 'Do you sell them in the EU today?', type: 'pick', pass: 'EU market', options: ['Yes, already', 'From 2027', 'We supply someone who does', 'Not sure yet'] },
+        { id: 'role', label: 'Which of these describes you?', type: 'pick', pass: 'Role', options: ['Manufacturer', 'Importer or distributor', 'Cell or component supplier', 'Something else'] },
+        { id: 'models', label: 'How many battery models?', type: 'pick', pass: 'Models', options: ['1 to 5', '6 to 20', 'More than 20'] },
+        { id: 'today', label: 'Where does your product data live today?', type: 'multi', options: ['ERP', 'PLM', 'Spreadsheets', 'With our suppliers', 'Not sure'] },
+      ],
+    },
+  },
   {
     id: 'RF Power',
     slug: 'rf-power',

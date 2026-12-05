@@ -7,10 +7,13 @@ import { breadcrumbs } from '../data/seo';
 const hiring = openRoles.length > 0;
 const roles = hiring ? openRoles : usualRoles;
 const roleOptions = [...new Set([...roles.map(r => r.title), 'Something else'])];
+const openings = openRoles.reduce((n, r) => n + (r.openings ?? 1), 0);
+/* "an AI and prompt engineer", "a sales manager": reads right inside the letter */
+const asRole = (t: string) => (/^[AEIOU]/i.test(t) ? 'an ' : 'a ') + (/^AI\b/.test(t) ? t : t[0].toLowerCase() + t.slice(1));
 
 /* The sticker wall in the hero */
 const stickers = [
-  { cls: 'st-dark', icon: '', big: String(openRoles.length), text: hiring ? 'roles open now' : 'open roles today' },
+  { cls: 'st-dark', icon: '', big: String(openings), text: hiring ? (openings === 1 ? 'opening right now' : 'openings right now') : 'open roles today' },
   { cls: 'st-red', icon: 'sparkle', text: 'AI tools in every role' },
   { cls: 'st-light', icon: 'briefcase', text: 'Real client work from week one' },
   { cls: 'st-light', icon: 'chalkboard-teacher', text: 'Learn straight from the founders' },
@@ -38,7 +41,7 @@ const steps = [
 ];
 const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', 'Repeat'];
 ---
-<Base title="Careers at Rapdfly | Tech jobs in Bangalore" description="Frontend, backend and project roles at Rapdfly, Bangalore: real enterprise work from day one, AI tools in every role and founders who mentor. Apply in minutes." schema={[breadcrumbs([{ name: 'Careers', path: '/careers' }])]}>
+<Base title="Careers at Rapdfly | Tech jobs in Bangalore" description={hiring ? `${openings} openings at Rapdfly, Bangalore: an AI and prompt engineer, a sales manager and sales executives for medical software, and interns. Apply in two minutes.` : 'Frontend, backend and project roles at Rapdfly, Bangalore: real enterprise work from day one, AI tools in every role and founders who mentor. Apply in minutes.'} schema={[breadcrumbs([{ name: 'Careers', path: '/careers' }])]}>
   <!-- Hero: the honest status, with the energy of the place stuck on the wall beside it -->
   <section class="cj-hero" id="top" data-stop>
     <div class="wrap cj-hero-grid">
@@ -47,9 +50,11 @@ const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', '
         {hiring
           ? <h1 class="t-display cj-title" data-split>We're hiring <span class="t-quiet">in Bangalore</span></h1>
           : <h1 class="t-display cj-title" data-split>No open roles right now, <span class="t-quiet">but we read every note</span></h1>}
-        <p class="t-lead" data-lift style="--i:4">We're a small team working on enterprise projects. We hire a few people at a time, freshers as well as experienced people. AI skills help, but they aren't required.</p>
+        {hiring
+          ? <p class="t-lead" data-lift style="--i:4">{openings} openings right now: an AI and prompt engineer, sales roles for RF Health, our software for hospitals and clinics, and two internships. Applying takes two minutes.</p>
+          : <p class="t-lead" data-lift style="--i:4">We're a small team working on enterprise projects. We hire a few people at a time, freshers as well as experienced people. AI skills help, but they aren't required.</p>}
         <div class="hero-actions" data-lift style="--i:5">
-          <a class="btn btn--signal" href="#note">Apply now<span class="btn-ico"><i class="ph ph-arrow-down"></i><i class="ph ph-arrow-down"></i></span></a>
+          <a class="btn btn--signal" href={hiring ? '#roles' : '#note'}>{hiring ? 'See the openings' : 'Apply now'}<span class="btn-ico"><i class="ph ph-arrow-down"></i><i class="ph ph-arrow-down"></i></span></a>
           <a class="btn btn--ghost" href="#hiring">How we hire<span class="btn-ico"><i class="ph ph-arrow-down"></i><i class="ph ph-arrow-down"></i></span></a>
         </div>
       </div>
@@ -87,7 +92,7 @@ const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', '
     </div>
     <ol class="cj-strip" data-day>
       {day.map((d, i) => (
-        <li class:list={['cj-moment', { 'is-hot': d.hot }]} data-lift style={`--i:${i}`}>
+        <li class:list={['cj-moment card spot', { 'is-hot': d.hot }]} data-lift style={`--i:${i}`}>
           <span class="cj-when"><i class="ph ph-clock"></i>{d.when}</span>
           <span class="cj-moment-ico"><i class={`ph ph-${d.item.icon}`}></i></span>
           <span class="cj-moment-line">{d.moment}</span>
@@ -123,25 +128,29 @@ const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', '
   </section>
 
   <!-- Roles -->
-  <section class="section cj-roles" id="roles" data-stop style="background:var(--bg-sunk)">
+  <section class="section cj-roles" id="roles" data-stop>
     <div class="wrap">
       <div class="section-head">
         <span class="t-label" data-lift>{hiring ? 'Open roles' : 'Roles we hire for'}</span>
-        <h2 class="t-h1" data-lift>{hiring ? 'Current openings' : 'Roles we hire for'}</h2>
+        <h2 class="t-h1" data-lift>{hiring ? `${openings} openings across ${openRoles.length} roles` : 'Roles we hire for'}</h2>
+        {hiring && <p class="t-body" data-lift style="--i:3">Press Apply on a role and the form below fills in the role for you. The rest takes two minutes, and a link to your CV or LinkedIn is enough.</p>}
         {!hiring && <p class="t-body" data-lift style="--i:3">None of these is open today. They're the roles we fill most often. Ask to be notified and you'll hear from us before a role is posted anywhere.</p>}
       </div>
-      <div class="cj-role-grid">
+      <div class="cj-board" style={roles.length === 4 ? '--cols:2' : undefined}>
         {roles.map((r, i) => (
-          <article class="cj-role card" data-lift style={`--i:${i}`} data-role-card={r.title}>
+          <article class="cj-role card spot" data-lift style={`--i:${i}`} data-role-card={r.title}>
             <div class="cj-role-top">
-              <span class:list={['cj-state', { 'is-open': hiring }]}><span aria-hidden="true"></span>{hiring ? 'Open now' : 'Not open yet'}</span>
-              <span class="chip chip--signal"><i class="ph ph-sparkle"></i>AI advantage</span>
+              <span class:list={['chip', { 'chip--live': hiring }]}>{hiring ? 'Open now' : 'Not open yet'}</span>
+              {hiring && r.openings && <span class="chip chip--signal">{r.openings} {r.openings === 1 ? 'opening' : 'openings'}</span>}
             </div>
             <h3>{r.title}</h3>
-            <p class="t-body">{r.summary}</p>
-            <ul class="cj-skills">{r.skills.map(sk => <li>{sk}</li>)}</ul>
-            <p class="cj-ai"><i class="ph ph-sparkle"></i><span><b>AI skills, added advantage.</b> {r.aiPlus}</span></p>
-            <a class="btn btn--sm" href="#note" data-role={r.title}>{hiring ? 'Apply now' : 'Notify me when it opens'}<span class="btn-ico"><i class="ph ph-bell-simple"></i><i class="ph ph-bell-simple"></i></span></a>
+            {hiring && <p class="cj-meta"><span><i class="ph ph-briefcase"></i>{r.experience}</span><span><i class="ph ph-map-pin"></i>{r.type}</span></p>}
+            <p class="cj-sum">{r.summary}</p>
+            <ul class="cj-skills">{r.skills.map(sk => <li class="chip">{sk}</li>)}</ul>
+            <p class="cj-ai"><i class="ph ph-sparkle"></i><span><b>{r.plusLabel ?? 'AI skills, added advantage.'}</b> {r.aiPlus}</span></p>
+            <div class="cj-role-foot">
+              <a class:list={['btn btn--sm', { 'btn--signal': hiring }]} href="#note" data-role={r.title}>{hiring ? 'Apply for this role' : 'Notify me when it opens'}<span class="btn-ico"><i class={`ph ph-${hiring ? 'arrow-down' : 'bell-simple'}`}></i><i class={`ph ph-${hiring ? 'arrow-down' : 'bell-simple'}`}></i></span></a>
+            </div>
           </article>
         ))}
       </div>
@@ -157,7 +166,7 @@ const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', '
       </div>
       <ul class="cj-bento">
         {life.map((l, i) => (
-          <li class:list={['cj-perk', `cj-perk--${i}`]} data-lift style={`--i:${i}`}>
+          <li class:list={['cj-perk spot', `cj-perk--${i}`]} data-lift style={`--i:${i}`}>
             <span class="cj-perk-ico"><i class={`ph ph-${l.icon}`}></i></span>
             <h3>{l.title}</h3>
             <p>{l.text}</p>
@@ -175,7 +184,7 @@ const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', '
         <h2 class="t-h1" data-lift>Apply with one paragraph</h2>
         <p class="t-body" data-lift style="--i:3">Fill in the highlighted blanks and send it. That's the whole application: no CV upload, no cover letter.</p>
       </div>
-      <form class="letter card" id="letter" novalidate data-lift style="--i:2" aria-label="Job application">
+      <form class="letter card spot" id="letter" novalidate data-lift style="--i:2" aria-label="Job application">
         <div class="letter-top">
           <span class="letter-badge"><i class="ph ph-file-text"></i>Application form</span>
           <ol class="letter-how">
@@ -188,16 +197,18 @@ const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', '
         <p class="letter-text">
           Hi Rapdfly, I'm
           <label class="blank"><span class="sr-only">Your name</span><input name="name" required maxlength="120" autocomplete="name" placeholder="your name"></label>,
-          and I'd like to join as a
-          <label class="blank blank--select"><span class="sr-only">Role</span><select name="role">{roleOptions.map(o => <option>{o}</option>)}</select></label>.
+          and I'd like to join as
+          <label class="blank blank--select"><span class="sr-only">Role</span><select name="role">{roleOptions.map(o => <option value={o}>{o === 'Something else' ? 'something else' : asRole(o)}</option>)}</select></label>.
           I'm
-          <label class="blank blank--select"><span class="sr-only">Experience</span><select name="experience"><option>a fresher</option><option>1 to 3 years in</option><option>3 to 7 years in</option><option>more than 7 years in</option></select></label>,
+          <label class="blank blank--select"><span class="sr-only">Experience</span><select name="experience"><option>a student</option><option>a fresher</option><option>1 to 3 years in</option><option>3 to 7 years in</option><option>more than 7 years in</option></select></label>,
           and I'd love to work on
           <label class="blank blank--wide"><span class="sr-only">What you want to work on</span><input name="interest" maxlength="200" placeholder="what excites you"></label>.
           You can see my work at
           <label class="blank blank--wide"><span class="sr-only">Portfolio, LinkedIn or CV link</span><input name="link" type="url" maxlength="200" placeholder="a link to your CV, LinkedIn or portfolio"></label>
           and reach me at
-          <label class="blank blank--wide"><span class="sr-only">Email</span><input name="email" type="email" required maxlength="160" autocomplete="email" placeholder="your email"></label>.
+          <label class="blank blank--wide"><span class="sr-only">Email</span><input name="email" type="email" required maxlength="160" autocomplete="email" placeholder="your email"></label>
+          or on
+          <label class="blank"><span class="sr-only">Phone, if you like</span><input name="phone" type="tel" maxlength="40" autocomplete="tel" placeholder="your phone, if you like"></label>.
         </p>
         <div class="cj-meter" aria-hidden="true"><span class="cj-meter-bar"><i data-meter></i></span><span class="cj-meter-text" data-meter-text>0 of 4 blanks filled</span></div>
         <div class="letter-foot">
@@ -248,7 +259,7 @@ const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', '
 
   /* ---------- The ticker ---------- */
   .cj-band-clip { overflow: clip; padding-block: clamp(20px, 3vw, 44px); }
-  .cj-band { position: relative; z-index: 2; padding: clamp(16px, 2vw, 24px) 0; background: var(--n-900); color: #fff; rotate: -1.6deg; overflow: hidden; width: 104%; margin-left: -2%; }
+  .cj-band { position: relative; z-index: 2; padding: clamp(16px, 2vw, 24px) 0; background: var(--n-900); color: #fff; overflow: hidden; }
   .cj-band .marquee { -webkit-mask-image: none; mask-image: none; }
   .cj-word { display: inline-flex; align-items: center; gap: clamp(22px, 3vw, 44px); padding-inline: clamp(11px, 1.5vw, 22px); font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 800; font-size: clamp(2rem, 1.2rem + 3vw, 4rem); letter-spacing: -.035em; line-height: 1; white-space: nowrap; }
   .cj-word::after { content: ""; width: .28em; height: .28em; border-radius: 50%; background: var(--r-500); }
@@ -258,18 +269,19 @@ const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', '
   .cj-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
   .cj-nav { display: flex; gap: 10px; }
   .cj-nav .icon-btn:disabled { opacity: .35; pointer-events: none; }
-  .cj-strip { list-style: none; margin: clamp(32px, 4vw, 52px) 0 0; display: grid; grid-auto-flow: column; grid-auto-columns: clamp(260px, 26vw, 340px); gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: max(var(--gutter), calc((100vw - var(--max)) / 2)); padding: 8px max(var(--gutter), calc((100vw - var(--max)) / 2)) 28px; scrollbar-width: none; }
+  /* The day: a strip of the site's cards, one in red for the AI hour */
+  .cj-strip { list-style: none; margin: clamp(32px, 4vw, 52px) 0 0; display: grid; grid-auto-flow: column; grid-auto-columns: clamp(260px, 26vw, 330px); gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: max(var(--gutter), calc((100vw - var(--max)) / 2)); padding: 8px max(var(--gutter), calc((100vw - var(--max)) / 2)) 28px; scrollbar-width: none; }
   .cj-strip::-webkit-scrollbar { display: none; }
-  .cj-moment { scroll-snap-align: start; position: relative; display: grid; align-content: start; gap: 10px; min-height: 340px; padding: 26px; border-radius: 26px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-1); transition: transform 500ms var(--ease-out), box-shadow 400ms ease; }
-  @media (hover: hover) { .cj-moment:hover { transform: translateY(-6px) rotate(-1deg); box-shadow: var(--shadow-2); } }
-  .cj-when { display: inline-flex; align-items: center; gap: 7px; justify-self: start; padding: 6px 12px; border-radius: var(--r-pill); background: var(--surface-2); font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); }
-  .cj-moment-ico { display: grid; place-items: center; width: 56px; height: 56px; margin-top: 18px; border-radius: 16px; background: var(--signal-wash); color: var(--signal-ink); font-size: 26px; }
+  .cj-moment { scroll-snap-align: start; display: grid; align-content: start; gap: 10px; min-height: 320px; padding: 26px; transition: transform 500ms var(--ease-out), box-shadow 400ms ease; }
+  @media (hover: hover) { .cj-moment:hover { transform: translateY(-4px); box-shadow: var(--shadow-2); } }
+  .cj-when { display: inline-flex; align-items: center; gap: 7px; justify-self: start; font-size: .8125rem; font-weight: 650; color: var(--text-3); }
+  .cj-moment-ico { display: grid; place-items: center; width: 48px; height: 48px; margin-top: 14px; border-radius: 14px; background: var(--signal-wash); color: var(--signal-ink); font-size: 24px; }
   .cj-moment-line { margin-top: auto; padding-top: 14px; font-size: .875rem; color: var(--text-3); }
-  .cj-moment h3 { font-size: 1.375rem; letter-spacing: -.02em; line-height: 1.15; }
+  .cj-moment h3 { font-size: 1.3125rem; letter-spacing: -.02em; line-height: 1.15; }
   .cj-moment p { font-size: .9375rem; line-height: 1.55; color: var(--text-2); }
   .cj-moment.is-hot { background: var(--r-500); border-color: transparent; color: #fff; }
-  .cj-moment.is-hot .cj-when, .cj-moment.is-hot .cj-moment-ico { background: rgba(255,255,255,.18); color: #fff; }
-  .cj-moment.is-hot .cj-moment-line, .cj-moment.is-hot p { color: rgba(255,255,255,.88); }
+  .cj-moment.is-hot .cj-when, .cj-moment.is-hot .cj-moment-line, .cj-moment.is-hot p { color: rgba(255,255,255,.85); }
+  .cj-moment.is-hot .cj-moment-ico { background: rgba(255,255,255,.18); color: #fff; }
 
   /* ---------- How we hire ---------- */
   /* Five columns, each led by a large outlined numeral that fills as you reach it */
@@ -292,30 +304,33 @@ const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', '
   }
 
   /* ---------- Roles ---------- */
-  .cj-role-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: clamp(36px, 5vw, 56px); }
-  .cj-role { position: relative; display: flex; flex-direction: column; gap: 16px; padding: clamp(22px, 2.4vw, 32px); overflow: hidden; transition: transform 500ms var(--ease-out), box-shadow 400ms ease; }
-  .cj-role::before { content: ""; position: absolute; left: 0; top: 0; height: 4px; width: 100%; background: var(--r-500); transform: scaleX(0); transform-origin: 0 50%; transition: transform 600ms var(--ease-out); }
-  @media (hover: hover) { .cj-role:hover { transform: translateY(-6px); box-shadow: var(--shadow-2); } .cj-role:hover::before { transform: scaleX(1); } }
-  .cj-role-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .cj-state { display: inline-flex; align-items: center; gap: 8px; font-size: .8125rem; font-weight: 650; color: var(--text-3); }
-  .cj-state > span { width: 8px; height: 8px; border-radius: 50%; background: var(--text-3); }
-  .cj-state.is-open { color: var(--ok-500); } .cj-state.is-open > span { background: var(--ok-500); }
+  /* The site's own cards: chips on top, the role, what it involves, one clear button */
+  .cj-roles { background: var(--bg-sunk); }
+  .cj-board { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 18px; margin-top: clamp(36px, 5vw, 56px); }
+  .cj-role { position: relative; display: flex; flex-direction: column; gap: 16px; padding: clamp(24px, 2.6vw, 34px); overflow: hidden; transition: transform 500ms var(--ease-out), box-shadow 400ms ease; }
+  .cj-role > * { position: relative; }
+  @media (hover: hover) { .cj-role:hover { transform: translateY(-4px); box-shadow: var(--shadow-2); } }
+  .cj-role-top { display: flex; flex-wrap: wrap; gap: 8px; }
   .cj-role h3 { font-size: clamp(1.5rem, 1.2rem + .9vw, 2rem); letter-spacing: -.03em; line-height: 1.05; }
+  .cj-meta { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: -6px 0 0; font-size: .875rem; color: var(--text-2); }
+  .cj-meta span { display: inline-flex; align-items: center; gap: 6px; }
+  .cj-meta i { color: var(--text-3); }
+  .cj-sum { margin: 0; font-size: 1rem; line-height: 1.6; color: var(--text-2); }
   .cj-skills { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-  .cj-skills li { padding: 6px 11px; border-radius: var(--r-pill); background: var(--surface-2); font-size: .8125rem; color: var(--text-2); }
-  .cj-ai { display: grid; grid-template-columns: 18px 1fr; gap: 10px; font-size: .875rem; line-height: 1.5; color: var(--text-2); padding: 14px; border-radius: 14px; background: var(--signal-wash); }
+  .cj-skills .chip { height: auto; min-height: 28px; padding-block: 4px; white-space: normal; background: var(--surface-2); }
+  .cj-ai { display: grid; grid-template-columns: 18px 1fr; gap: 10px; margin: 0; font-size: .875rem; line-height: 1.5; color: var(--text-2); padding: 14px 16px; border-radius: var(--r-inner); background: var(--signal-wash); }
   .cj-ai i { color: var(--signal-ink); margin-top: 3px; }
   .cj-ai b { color: var(--text); }
-  .cj-role .btn { align-self: flex-start; margin-top: auto; }
-  @media (max-width: 1000px) { .cj-role-grid { grid-template-columns: minmax(0, 1fr); } }
+  .cj-role-foot { margin-top: auto; padding-top: 18px; border-top: 1px solid var(--line); }
+  @media (max-width: 1000px) { .cj-board { grid-template-columns: minmax(0, 1fr); } }
 
   /* ---------- Life bento ---------- */
   .cj-bento { list-style: none; margin: clamp(36px, 5vw, 56px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(210px, auto); gap: 16px; }
-  .cj-perk { display: grid; align-content: space-between; gap: 18px; padding: clamp(22px, 2.4vw, 30px); border-radius: 26px; background: var(--surface); border: 1px solid var(--line); transition: transform 500ms var(--ease-out); }
-  @media (hover: hover) { .cj-perk:hover { transform: translateY(-4px) rotate(-.6deg); } }
+  .cj-perk { display: grid; align-content: space-between; gap: 18px; padding: clamp(22px, 2.4vw, 30px); border-radius: var(--r-surface); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-1); transition: transform 500ms var(--ease-out), box-shadow 400ms ease; }
+  @media (hover: hover) { .cj-perk:hover { transform: translateY(-4px); box-shadow: var(--shadow-2); } }
   .cj-perk h3 { font-size: clamp(1.25rem, 1.05rem + .6vw, 1.625rem); letter-spacing: -.025em; line-height: 1.1; margin-top: auto; }
   .cj-perk p { font-size: .9375rem; line-height: 1.55; color: var(--text-2); }
-  .cj-perk-ico { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: var(--surface-2); color: var(--text); font-size: 26px; }
+  .cj-perk-ico { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); color: var(--text); font-size: 24px; }
   .cj-perk--0 { grid-column: span 2; grid-row: span 2; background: var(--n-900); color: #fff; border-color: transparent; }
   .cj-perk--0 h3 { font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.75rem); }
   .cj-perk--0 p { color: rgba(255,255,255,.78); font-size: 1.0625rem; max-width: 40ch; }
@@ -336,7 +351,7 @@ const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', '
   .blank--wide input { min-width: 14ch; }
   .blank input:hover, .blank select:hover { background: color-mix(in oklab, var(--r-500) 11%, transparent); }
   .letter-top { display: flex; align-items: center; justify-content: space-between; gap: 14px 24px; flex-wrap: wrap; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
-  .letter-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: var(--r-pill); background: var(--r-500); color: #fff; font-size: .8125rem; font-weight: 700; letter-spacing: .02em; }
+  .letter-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: var(--r-pill); background: var(--r-500); color: #fff; font-size: .8125rem; font-weight: 700; }
   .letter-how { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; }
   .letter-how li { display: inline-flex; align-items: center; gap: 8px; font-size: .875rem; color: var(--text-2); }
   .letter-how span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--surface-2); font-size: .75rem; font-weight: 700; color: var(--text); }
@@ -391,11 +406,13 @@ const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', '
   const meterText = letter.querySelector<HTMLElement>('[data-meter-text]')!;
 
   /* The meter fills as the blanks do */
+  /* The phone blank is optional, so the meter counts the other four */
+  const counted = blanks.filter(i => i.name !== 'phone');
   function updateMeter() {
-    const filled = blanks.filter(i => i.value.trim()).length;
+    const filled = counted.filter(i => i.value.trim()).length;
     blanks.forEach(i => i.closest('.blank')!.classList.toggle('is-filled', !!i.value.trim()));
-    meter.style.setProperty('--m', String(filled / blanks.length));
-    meterText.textContent = filled === blanks.length ? 'All set. Send it when you are ready.' : `${filled} of ${blanks.length} blanks filled`;
+    meter.style.setProperty('--m', String(filled / counted.length));
+    meterText.textContent = filled === counted.length ? 'All set. Send it when you are ready.' : `${filled} of ${counted.length} blanks filled`;
   }
   blanks.forEach(i => i.addEventListener('input', updateMeter));
   updateMeter();
@@ -471,7 +488,8 @@ const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', '
         name: d.name, email: d.email,
         engagementModel: 'Careers',
         service: `Open application: ${d.role}`,
-        message: `Hi Rapdfly, I'm ${d.name}, and I'd like to join as a ${d.role}. I'm ${d.experience}, and I'd love to work on ${d.interest || '(not said)'}. You can see my work at ${d.link || '(no link given)'} and reach me at ${d.email}.`,
+        phone: d.phone || '',
+        message: `Hi Rapdfly, I'm ${d.name}, and I'd like to join as ${d.role === 'Something else' ? 'something else' : (/^[AEIOU]/i.test(d.role) ? 'an ' : 'a ') + d.role}. I'm ${d.experience}, and I'd love to work on ${d.interest || '(not said)'}. You can see my work at ${d.link || '(no link given)'} and reach me at ${d.email}${d.phone ? ` or ${d.phone}` : ''}.`,
         website: d.website || '', elapsed: Date.now() - renderedAt,
       });
       status.dataset.state = 'ok';

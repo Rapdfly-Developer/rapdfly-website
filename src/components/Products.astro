@@ -14,12 +14,13 @@ import { products } from '../data/products';
     <div class="stack" data-stack>
       {products.map((p, i) => (
         <div class="stack-item" style={`--si:${i}`}>
-          <article class="pcard spot" data-stack-card>
+          <article class:list={['pcard spot']} data-stack-card>
             <div class="pcard-media"><ProductMedia image={p.image} shot={p.shot} tint={p.accent} visual={p.visual} alt={p.alt} widths={[640, 960, 1280]} sizes="(max-width: 860px) 100vw, 56vw" /></div>
             <div class="pcard-body">
               <div class="pcard-top"><span class="chip"><i class={`ph ph-${p.icon}`}></i>{p.type}</span></div>
               <h3>{p.name}</h3>
               <p class="t-body">{p.description}</p>
+              {p.rules && <p class="pcard-rules"><i class="ph ph-shield-check" aria-hidden="true"></i><span>Built to</span>{p.rules.map(r => <span class="rule-chip">{r}</span>)}</p>}
               {p.facts && (
                 <div class="product-facts">
                   {p.facts.map(f => <div><b>{f.count !== undefined ? <><span data-count={f.count}>0</span>{f.unit}</> : f.value}</b><span>{f.label}</span></div>)}

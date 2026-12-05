@@ -44,6 +44,12 @@ if (nav) {
       nav.style.setProperty('--nav-p', self.progress.toFixed(4));
     },
   });
+  // Settle the shape and the pill for this page at once, then allow motion again
+  const top = () => (window.scrollY || document.documentElement.scrollTop) > 80;
+  nav.classList.toggle('is-island', top());
+  place(active);
+  setTimeout(() => root.classList.remove('nav-instant'), 200);
+  addEventListener('pagereveal', () => { nav.classList.toggle('is-island', top()); place(active); });
   nav.addEventListener('transitionend', e => { if (e.target === nav && e.propertyName === 'width') place(active); });
 
   /* A link becomes active while its section is under the reading line */
@@ -56,7 +62,12 @@ if (nav) {
   }), { rootMargin: '-40% 0px -55% 0px' });
   sections.forEach(s => io.observe(s));
   addEventListener('resize', () => place(active));
-  document.fonts?.ready.then(() => place(active));
+  // Fonts can land a moment late; move the pill without a glide when they do
+  document.fonts?.ready.then(() => {
+    if (!pill) return;
+    pill.style.transition = 'none'; place(active);
+    requestAnimationFrame(() => requestAnimationFrame(() => { pill.style.transition = ''; }));
+  });
 }
 
 /* Mobile menu closes when a section link is chosen */

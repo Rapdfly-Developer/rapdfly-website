@@ -65,14 +65,23 @@ const io = new IntersectionObserver(entries => entries.forEach(en => {
   io.unobserve(en.target);
 }), { rootMargin: '0px 0px -6% 0px', threshold: 0 });
 
+const root = document.documentElement;
+const arriving = root.classList.contains('vt-arrive');
 revealables.forEach(el => {
   // A fully clipped [data-door] never intersects, so watch its parent instead
   const target = el.hasAttribute('data-door') ? el.parentElement! : el;
   const r = target.getBoundingClientRect();
-  if (r.top < innerHeight && r.bottom > 0 && !target.closest('[hidden]')) { setTimeout(() => show(el), 60); return; }
+  if (r.top < innerHeight && r.bottom > 0 && !target.closest('[hidden]')) {
+    // Moving between pages: on-screen content is already shown, so settle it now
+    if (arriving) { el.classList.add('is-in', 'is-settled'); if (el.hasAttribute('data-count')) countUp(el); return; }
+    setTimeout(() => show(el), 60); return;
+  }
   owner.set(target, el);
   io.observe(target);
 });
+
+// Off-screen content keeps its entrance: hide it again once the first frame is out
+if (arriving) requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('vt-arrive')));
 
 /** Replay entrances inside a container, e.g. when a tab panel opens */
 export function replay(scope: HTMLElement) {

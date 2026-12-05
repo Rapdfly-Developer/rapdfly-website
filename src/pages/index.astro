@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import Platforms from '../components/Platforms.astro';
+import Passports from '../components/Passports.astro';
 import Products from '../components/Products.astro';
 import Clients from '../components/Clients.astro';
 import Services from '../components/Services.astro';
@@ -18,11 +19,12 @@ import '../styles/home.css';
 ---
 <Base schema={schema}>
   <Hero />
+  <Clients />
   <Platforms />
+  <Passports />
   <Products />
   <Services />
   <Process />
-  <Clients />
   <Certifications />
   <Faq />
   <Contact />

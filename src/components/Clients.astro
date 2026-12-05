@@ -10,7 +10,7 @@ const all = clients.map(c => ({ ...c, img: logoFor(c.slug) })).filter(c => c.img
 ---
 <section class="clients" id="clients" aria-labelledby="clients-title">
   <div class="wrap clients-in">
-    <h2 class="clients-title" id="clients-title" data-lift>Trusted by manufacturers in <b>Germany</b> and the <b>United States</b></h2>
+    <h2 class="clients-title" id="clients-title" data-lift>Trusted by manufacturers in <b>Germany</b>, <b>Sweden</b> and the <b>United States</b></h2>
     <ul class="clients-logos" data-lift style="--i:1">
       {all.map(c => (
         <li class:list={{ 'is-white': c.white }} style={`--s:${c.scale ?? 1}`}>
