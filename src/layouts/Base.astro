@@ -57,10 +57,19 @@ const graph = { '@context': 'https://schema.org', '@graph': [organization, websi
     /* The nav takes its place without animating; nav.ts lifts this once it has settled */
     document.documentElement.classList.add('nav-instant');
     /* Arriving from another page of the site: show what is on screen straight away, no entrance */
-    try { const n = performance.getEntriesByType('navigation')[0]; if (document.referrer && new URL(document.referrer).origin === location.origin && (!n || n.type !== 'reload')) document.documentElement.classList.add('vt-arrive'); } catch (e) {}
+    try {
+      const h = document.documentElement, n = performance.getEntriesByType('navigation')[0];
+      if (document.referrer && new URL(document.referrer).origin === location.origin && (!n || n.type !== 'reload')) {
+        h.classList.add('vt-arrive');
+        // The page fades in under the nav; a page loaded ahead of time waits until it is shown
+        const show = () => h.classList.add('page-in'), fadeIn = () => { requestAnimationFrame(show); setTimeout(show, 80); };
+        h.classList.add('page-wait');
+        if (document.prerendering) document.addEventListener('prerenderingchange', fadeIn, { once: true }); else fadeIn();
+      }
+    } catch (e) {}
   </script>
-  <!-- Get linked pages ready ahead of time, so moving between pages is instant -->
-  <script type="speculationrules" is:inline>{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/api/*"}}]},"eagerness":"eager"}],"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/api/*"}}]},"eagerness":"eager"}]}</script>
+  <!-- Fetch linked pages ahead (cheap), and fully prepare only the one under the pointer, to keep memory low -->
+  <script type="speculationrules" is:inline>{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/api/*"}}]},"eagerness":"eager"}],"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/api/*"}}]},"eagerness":"moderate"}]}</script>
   <slot name="head" />
 </head>
 <body>

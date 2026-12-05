@@ -42,6 +42,21 @@ document.addEventListener('click', e => {
   history.replaceState(null, '', url.hash);
 });
 
+/* Moving to another page of the site: fade the page (not the nav) out first */
+document.addEventListener('click', e => {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href]');
+  if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
+  const url = new URL(a.href, location.href);
+  if (url.origin !== location.origin || url.pathname === location.pathname || url.pathname.startsWith('/api/')) return;
+  e.preventDefault();
+  if (reduce) { location.href = url.href; return; }
+  document.documentElement.classList.add('is-leaving');
+  setTimeout(() => { location.href = url.href; }, 110);
+});
+/* Coming back with the browser's back button restores the page as it was left */
+addEventListener('pageshow', e => { if (e.persisted) document.documentElement.classList.remove('is-leaving'); });
+
 /* Re-measure scroll scenes when layout changes (tabs, fonts, images) */
 addEventListener('rf:layout', () => ScrollTrigger.refresh());
 addEventListener('load', () => ScrollTrigger.refresh());
