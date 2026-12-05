@@ -42,6 +42,23 @@ document.addEventListener('click', e => {
   history.replaceState(null, '', url.hash);
 });
 
+/* Arriving at a section from another page: stay on it while fonts and images
+   settle, until the visitor scrolls themself, so it never drifts or jumps */
+const hashTarget = (window as any).__rfHashTarget as HTMLElement | undefined;
+if (hashTarget) {
+  let touched = false;
+  const stop = () => { touched = true; };
+  ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(t => addEventListener(t, stop, { once: true, passive: true }));
+  const snap = () => {
+    if (touched) return;
+    hashTarget.scrollIntoView({ block: 'start', behavior: 'instant' as ScrollBehavior });
+    lenis?.scrollTo(window.scrollY, { immediate: true, force: true });
+  };
+  snap();
+  document.fonts?.ready.then(snap);
+  addEventListener('load', () => requestAnimationFrame(snap));
+}
+
 /* Re-measure scroll scenes when layout changes (tabs, fonts, images) */
 addEventListener('rf:layout', () => ScrollTrigger.refresh());
 addEventListener('load', () => ScrollTrigger.refresh());

@@ -66,6 +66,8 @@ const graph = { '@context': 'https://schema.org', '@graph': [organization, websi
   </script>
   <!-- Fetch linked pages ahead (cheap), and fully prepare only the one under the pointer, to keep memory low -->
   <script type="speculationrules" is:inline>{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/api/*"}}]},"eagerness":"eager"}],"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/api/*"}}]},"eagerness":"moderate"}]}</script>
+  <!-- Hold the first frame until the page is parsed, so a link to a section opens right at it (Chrome; others ignore) -->
+  <link rel="expect" href="#rf-end" blocking="render">
   <slot name="head" />
 </head>
 <body>
@@ -76,6 +78,18 @@ const graph = { '@context': 'https://schema.org', '@graph': [organization, websi
   </main>
   <Footer />
   <slot name="end" />
+  <!-- Opening a link to a section (e.g. /#dpp): settle at it before anything is drawn -->
+  <script is:inline>
+    (function () {
+      var h = location.hash, el;
+      if (!h || h.length < 2) return;
+      try { el = document.querySelector(decodeURIComponent(h)); } catch (e) { return; }
+      if (!el) return;
+      window.__rfHashTarget = el;
+      el.scrollIntoView({ block: 'start', behavior: 'instant' });
+    })();
+  </script>
+  <div id="rf-end" hidden></div>
   <script>
     import '../scripts/motion';
     import '../scripts/reveal';
