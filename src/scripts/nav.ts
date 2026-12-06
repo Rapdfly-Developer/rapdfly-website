@@ -59,15 +59,33 @@ if (nav) {
   };
   addEventListener('pageswap', save);
   addEventListener('pagehide', save);
+  // Next frame, or a moment later if frames are held back (a background tab)
+  const soon = (fn: () => void) => {
+    let done = false; const go = () => { if (!done) { done = true; fn(); } };
+    requestAnimationFrame(() => requestAnimationFrame(go)); setTimeout(go, 80);
+  };
   let arrived = false;
   const arrive = () => {
     if (arrived) return; arrived = true;
     let prev: { t: number; island: boolean; on: boolean; w: string; x: string } | null = null;
     try { prev = JSON.parse(sessionStorage.getItem(KEY) || 'null'); sessionStorage.removeItem(KEY); } catch {}
-    const settle = () => { nav.classList.toggle('is-island', top()); place(active); };
+    // Which link belongs to the section under the reading line right now, so the
+    // pill can glide straight to it instead of waiting for the observer below
+    const current = () => {
+      const line = innerHeight * 0.45;
+      const here = [...document.querySelectorAll<HTMLElement>('[data-stop]')].find(sec => {
+        const r = sec.getBoundingClientRect(); return r.top <= line && r.bottom > line;
+      });
+      return (here && links.find(a => a.dataset.section === here.id)) || pageLink;
+    };
+    const settle = () => {
+      active = current();
+      links.forEach(a => a.classList.toggle('is-on', a === active));
+      nav.classList.toggle('is-island', top()); place(active);
+    };
     if (!prev || Date.now() - prev.t > 4000 || reduce) {
       settle();
-      requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('nav-instant')));
+      soon(() => root.classList.remove('nav-instant'));
       return;
     }
     // Start where the last page left off, with motion held
@@ -75,11 +93,11 @@ if (nav) {
     nav.classList.toggle('is-island', prev.island);
     if (pill) {
       if (prev.on) { pill.style.width = prev.w; pill.style.transform = prev.x; pill.style.opacity = '1'; }
-      else { place(active); pill.style.opacity = '0'; }
+      else { place(current()); pill.style.opacity = '0'; }
     }
     void nav.offsetWidth;
     // Then glide to this page's own state
-    requestAnimationFrame(() => { root.classList.remove('nav-instant'); settle(); });
+    soon(() => { root.classList.remove('nav-instant'); settle(); });
   };
   if (!document.prerendering) arrive();
   addEventListener('pagereveal', arrive);
