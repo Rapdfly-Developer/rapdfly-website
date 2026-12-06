@@ -4,17 +4,19 @@
    reference page and every Rapdfly page built on it.
    ========================================================================== */
 
-/* Moving between pages: never a blank screen. The old page stays on screen
-   until the new one is ready, then dissolves into it over 0.2 s; the nav
-   holds still. Browsers without this simply switch at once. */
+/* Moving between pages: never a blank screen, never a cut. The old page stays
+   until the new one is ready, then the two cross-fade: the old melts away while
+   the new fades in and settles up a few pixels. The nav holds still throughout.
+   Browsers without view transitions simply switch at once. */
 @view-transition { navigation: auto; }
 ::view-transition-image-pair(root) { isolation: auto; }
-::view-transition-old(root) { z-index: 1; mix-blend-mode: normal; animation: vt-melt 200ms ease-out both; }
-::view-transition-new(root) { mix-blend-mode: normal; animation: none; }
+::view-transition-old(root) { z-index: 1; mix-blend-mode: normal; animation: vt-melt 260ms cubic-bezier(.4, 0, .2, 1) both; }
+::view-transition-new(root) { mix-blend-mode: normal; animation: vt-settle 420ms cubic-bezier(.16, 1, .3, 1) both; }
 ::view-transition-old(site-nav) { display: none; }
 ::view-transition-new(site-nav), ::view-transition-group(site-nav) { animation: none; }
 @keyframes vt-melt { to { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { ::view-transition-old(root) { animation: none; } }
+@keyframes vt-settle { from { opacity: .35; transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation: none; } }
 
 /* --------------------------------------------------------------------------
    1. Primitive tokens
@@ -364,7 +366,7 @@ p { margin: 0; text-wrap: pretty; }
   box-shadow: 0 1px 0 rgba(255,255,255,.08) inset, 0 18px 50px -24px rgba(11,13,16,.45);
 }
 .nav.is-pulse { scale: 1.015; }
-/* On load the nav is simply in place: no morph, no pill gliding in */
+/* Held still while the nav takes up where the last page left it (nav.ts) */
 .nav-instant .nav, .nav-instant .nav * { transition: none !important; }
 .nav-brand { display: flex; align-items: center; gap: 10px; flex: none; font-family: var(--font-display); font-weight: 750; font-stretch: var(--display-stretch); font-size: 1.1875rem; letter-spacing: -.025em; }
 .nav-mark { display: grid; place-items: center; width: 32px; height: 32px; flex: none; }

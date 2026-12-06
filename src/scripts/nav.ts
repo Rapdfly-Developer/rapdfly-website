@@ -44,12 +44,46 @@ if (nav) {
       nav.style.setProperty('--nav-p', self.progress.toFixed(4));
     },
   });
-  // Settle the shape and the pill for this page at once, then allow motion again
+  /* Between pages the nav never snaps. The page being left notes the nav's shape
+     and where its pill sat; the new page starts the nav exactly like that, then
+     lets it glide to its own shape and pill over the usual transition. */
   const top = () => (window.scrollY || document.documentElement.scrollTop) > 80;
-  nav.classList.toggle('is-island', top());
-  place(active);
-  setTimeout(() => root.classList.remove('nav-instant'), 200);
-  addEventListener('pagereveal', () => { nav.classList.toggle('is-island', top()); place(active); });
+  const KEY = 'rf-nav';
+  const save = () => {
+    try {
+      sessionStorage.setItem(KEY, JSON.stringify({
+        t: Date.now(), island: nav.classList.contains('is-island'),
+        on: pill?.style.opacity === '1', w: pill?.style.width || '', x: pill?.style.transform || '',
+      }));
+    } catch {}
+  };
+  addEventListener('pageswap', save);
+  addEventListener('pagehide', save);
+  let arrived = false;
+  const arrive = () => {
+    if (arrived) return; arrived = true;
+    let prev: { t: number; island: boolean; on: boolean; w: string; x: string } | null = null;
+    try { prev = JSON.parse(sessionStorage.getItem(KEY) || 'null'); sessionStorage.removeItem(KEY); } catch {}
+    const settle = () => { nav.classList.toggle('is-island', top()); place(active); };
+    if (!prev || Date.now() - prev.t > 4000 || reduce) {
+      settle();
+      requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('nav-instant')));
+      return;
+    }
+    // Start where the last page left off, with motion held
+    root.classList.add('nav-instant');
+    nav.classList.toggle('is-island', prev.island);
+    if (pill) {
+      if (prev.on) { pill.style.width = prev.w; pill.style.transform = prev.x; pill.style.opacity = '1'; }
+      else { place(active); pill.style.opacity = '0'; }
+    }
+    void nav.offsetWidth;
+    // Then glide to this page's own state
+    requestAnimationFrame(() => { root.classList.remove('nav-instant'); settle(); });
+  };
+  if (!document.prerendering) arrive();
+  addEventListener('pagereveal', arrive);
+  addEventListener('pageshow', e => { if (e.persisted) { nav.classList.toggle('is-island', top()); place(active); } });
   nav.addEventListener('transitionend', e => { if (e.target === nav && e.propertyName === 'width') place(active); });
 
   /* A link becomes active while its section is under the reading line */
