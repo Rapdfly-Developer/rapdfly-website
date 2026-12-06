@@ -5,8 +5,52 @@ export interface Role {
   summary: string;
   skills: string[];
   aiPlus: string;
+  /** How many people we're hiring for this role (open roles only) */
+  openings?: number;
+  /** The experience we're looking for, in plain words */
+  experience?: string;
+  /** Overrides "AI skills, added advantage." for roles where AI is the job */
+  plusLabel?: string;
 }
-export const openRoles: Role[] = [];
+export const openRoles: Role[] = [
+  {
+    title: 'AI and prompt engineer',
+    type: 'Full-time · Bangalore',
+    openings: 1,
+    experience: '2 years building with LLMs',
+    summary: 'Design, test and ship the prompts, agents and AI features inside our products and client projects, and make sure they behave the same way every time.',
+    skills: ['Prompt design and evaluation', 'LLM APIs: OpenAI, Claude, Gemini or open models', 'Python or TypeScript', 'RAG, embeddings and vector databases', 'Testing and measuring AI output', 'Clear writing'],
+    plusLabel: 'Good to have.',
+    aiPlus: 'Agent frameworks, fine-tuning, and a working knowledge of the EU AI Act and GDPR.',
+  },
+  {
+    title: 'Sales manager',
+    type: 'Full-time · Bangalore',
+    openings: 1,
+    experience: 'Experience selling medical software',
+    summary: 'Lead the sales of RF Health, our software for hospitals and clinics: build the pipeline, run demos with doctors and hospital teams, and guide two sales executives.',
+    skills: ['Medical or hospital software sales', 'Selling to hospitals, clinics and doctors', 'Demos, proposals and closing', 'Pipeline and CRM discipline', 'Leading a small team'],
+    aiPlus: 'Using AI tools for research, outreach and proposals.',
+  },
+  {
+    title: 'Sales executive',
+    type: 'Full-time · Bangalore',
+    openings: 2,
+    experience: 'Experience selling medical software',
+    summary: 'Find and win hospitals and clinics for RF Health: first calls, visits, demos and follow-up, working closely with the sales manager.',
+    skills: ['Medical or hospital software sales', 'Field visits and outreach', 'Product demos', 'Follow-ups in a CRM', 'Clear spoken English'],
+    aiPlus: 'Using AI tools to prepare for meetings and follow up faster.',
+  },
+  {
+    title: 'Intern',
+    type: 'Internship · Bangalore',
+    openings: 2,
+    experience: 'Students and recent graduates',
+    summary: 'Work on real client and product work in engineering, AI or sales, with a mentor beside you from the first day.',
+    skills: ['Curiosity and follow-through', 'Basics of programming, or a knack for talking to customers', 'Good written English', 'Comfort with AI tools'],
+    aiPlus: 'Anything you have built or tried with AI tools.',
+  },
+];
 
 /** Roles we hire for most often. Shown as "not open right now" when openRoles is empty. */
 export const usualRoles: Role[] = [

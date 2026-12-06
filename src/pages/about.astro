@@ -12,7 +12,7 @@ const facts = [
   { value: String(site.founded), label: 'Founded in Bangalore' },
   { count: 50, suffix: '+', label: 'Projects delivered' },
   { count: industries.length, label: 'Industries served' },
-  { count: 99, suffix: '%', label: 'Client satisfaction' },
+  { value: '4 regions', label: 'US, Europe, the Middle East and Asia' },
 ];
 /* The profile card beside the hero: who Rapdfly is, at a glance */
 const countries = [...new Set(clients.map(c => c.country))].map(name => ({ name, n: clients.filter(c => c.country === name).length })).sort((a, b) => b.n - a.n);
@@ -275,10 +275,10 @@ const rowA = expertise.slice(0, half), rowB = expertise.slice(half);
   .ab-card-head small { color: rgba(255, 255, 255, .65); font-size: .8125rem; }
   .ab-years { margin-left: auto; display: grid; justify-items: center; padding: 6px 12px; border-radius: 14px; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .14); }
   .ab-years b { font-family: var(--font-display); font-stretch: var(--display-stretch); font-size: 1.5rem; line-height: 1; color: #fff; }
-  .ab-years small { font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; }
+  .ab-years small { font-size: .6875rem; letter-spacing: 0; }
   .ab-row { display: grid; gap: 12px; padding: 18px 24px; border-bottom: 1px solid var(--line); }
   .ab-row:last-child { border-bottom: 0; }
-  .ab-row-label { display: inline-flex; align-items: center; gap: 8px; font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+  .ab-row-label { display: inline-flex; align-items: center; gap: 8px; font-size: .75rem; font-weight: 700; letter-spacing: 0; color: var(--text-3); }
   .ab-row-label i { font-size: 16px; color: var(--signal-ink); }
   .ab-bar { display: flex; gap: 3px; height: 10px; border-radius: 6px; overflow: hidden; }
   .ab-bar i { display: block; height: 100%; }
@@ -328,7 +328,7 @@ const rowA = expertise.slice(0, half), rowB = expertise.slice(half);
   .chap-year { font-family: var(--font-display); font-stretch: 75%; font-weight: 800; font-size: clamp(4.5rem, 2.5rem + 5vw, 8rem); line-height: .82; letter-spacing: -.05em; color: transparent; -webkit-text-stroke: 1.5px var(--r-500); font-variant-numeric: tabular-nums; }
   .chap:last-child .chap-year { font-size: clamp(3rem, 1.8rem + 3.2vw, 5.25rem); }
   .chap-body { display: grid; gap: 10px; }
-  .chap-step { font-size: .75rem; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; color: var(--text-3); }
+  .chap-step { font-size: .75rem; font-weight: 650; letter-spacing: 0; color: var(--text-3); }
   .chap-body h3 { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(1.5rem, 1.1rem + 1vw, 2.125rem); letter-spacing: -.035em; line-height: 1.05; }
   .chap-body p { margin: 0; color: var(--text-2); line-height: 1.55; }
   .chap-body .chap-extra { padding-top: 12px; border-top: 1px solid var(--line); font-size: .9375rem; color: var(--text-3); }
@@ -351,7 +351,7 @@ const rowA = expertise.slice(0, half), rowB = expertise.slice(half);
   .ab-quote p span { font-weight: 400; font-style: italic; opacity: .6; padding-right: .1em; }
   .ab-purpose-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 112px); }
   .ab-purpose-item { display: grid; gap: 18px; align-content: start; padding-top: 22px; border-top: 1px solid color-mix(in oklab, currentColor 22%, transparent); }
-  .ab-purpose-tag { display: inline-flex; align-items: center; gap: 10px; font-size: .8125rem; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; opacity: .7; }
+  .ab-purpose-tag { display: inline-flex; align-items: center; gap: 10px; font-size: .8125rem; font-weight: 650; letter-spacing: 0; opacity: .7; }
   .ab-purpose-tag i { font-size: 18px; color: var(--r-500); }
   .ab-purpose-item p { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 600; font-size: clamp(1.25rem, 1rem + .9vw, 1.875rem); letter-spacing: -.02em; line-height: 1.35; max-width: 34ch; text-wrap: pretty; }
   @media (max-width: 760px) { .ab-purpose-grid { grid-template-columns: minmax(0, 1fr); } }
@@ -396,7 +396,7 @@ const rowA = expertise.slice(0, half), rowB = expertise.slice(half);
   .bc-band { position: relative; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; padding: 5.4cqw 2cqw 5cqw; text-align: center; overflow: hidden;
     background: repeating-linear-gradient(135deg, rgba(255, 255, 255, .06) 0 1px, transparent 1px 7px), linear-gradient(170deg, var(--r-500) 0%, #b80f17 100%); }
   .bc-sep { display: none; }
-  .bc-band-top, .bc-band-foot { font-size: max(8.5px, 1.35cqw); font-weight: 700; letter-spacing: .18em; text-transform: uppercase; line-height: 1.6; color: rgba(255, 255, 255, .85); }
+  .bc-band-top, .bc-band-foot { font-size: max(8.5px, 1.35cqw); font-weight: 700; letter-spacing: 0; line-height: 1.6; color: rgba(255, 255, 255, .85); }
   .bc-emboss { align-self: center; font-family: var(--font-display); font-stretch: 80%; font-weight: 800; font-size: 11cqw; line-height: 1; letter-spacing: -.05em; color: #c9121a;
     text-shadow: -1px -1px 0 rgba(0, 0, 0, .28), 1px 1px 0 rgba(255, 255, 255, .25); }
 
@@ -404,10 +404,10 @@ const rowA = expertise.slice(0, half), rowB = expertise.slice(half);
   .bc-head { display: flex; align-items: center; gap: 1.5cqw; }
   .bc-head img { width: 4.2cqw; height: 4.2cqw; border-radius: .8cqw; }
   .bc-word { font-weight: 750; font-size: max(12px, 2.5cqw); letter-spacing: -.01em; }
-  .bc-legal { margin-left: auto; font-size: max(8.5px, 1.35cqw); font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--text-3); }
+  .bc-legal { margin-left: auto; font-size: max(8.5px, 1.35cqw); font-weight: 600; letter-spacing: 0; color: var(--text-3); }
   .bc-id { align-self: center; display: grid; gap: 1.3cqw; }
   .bc-id h3 { margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: max(17px, 4.6cqw); line-height: 1.04; letter-spacing: -.028em; color: var(--text); }
-  .bc-role { display: inline-flex; align-items: center; gap: 1.4cqw; font-size: max(9px, 1.5cqw); font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--signal-ink); }
+  .bc-role { display: inline-flex; align-items: center; gap: 1.4cqw; font-size: max(9px, 1.5cqw); font-weight: 700; letter-spacing: 0; color: var(--signal-ink); }
   .bc-role::before { content: ""; width: 3.2cqw; height: 2px; background: currentColor; }
   .bc-foot { list-style: none; margin: 0; padding: 2.4cqw 0 0; display: grid; grid-template-columns: auto auto; justify-content: start; gap: 1cqw 4.4cqw; border-top: 1px solid var(--line); }
   .bc-foot li { display: flex; align-items: center; gap: 1.1cqw; font-size: max(9.5px, 1.6cqw); color: var(--text-2); white-space: nowrap; }
@@ -419,7 +419,7 @@ const rowA = expertise.slice(0, half), rowB = expertise.slice(half);
   .bc-back img { width: 10cqw; height: 10cqw; border-radius: 2cqw; box-shadow: 0 1cqw 2.4cqw -1cqw rgba(0, 0, 0, .45), 0 0 0 .5cqw rgba(255, 255, 255, .14); }
   .bc-back-word { margin-top: 1.4cqw; font-weight: 750; font-size: max(15px, 3.6cqw); letter-spacing: -.02em; }
   .bc-back-line { font-size: max(11px, 1.9cqw); color: rgba(255, 255, 255, .85); }
-  .bc-back-site { position: absolute; left: 0; right: 0; bottom: 4.6cqw; font-size: max(8.5px, 1.35cqw); font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: rgba(255, 255, 255, .65); }
+  .bc-back-site { position: absolute; left: 0; right: 0; bottom: 4.6cqw; font-size: max(8.5px, 1.35cqw); font-weight: 600; letter-spacing: 0; color: rgba(255, 255, 255, .65); }
 
   /* Narrow cards: the band runs across the top, contact lines in one column */
   @container (width < 470px) {

@@ -1,10 +1,5 @@
 import type { ImageMetadata } from 'astro';
 import type { Visual } from '../components/ProductMedia.astro';
-import rfp1 from '../assets/products/rf-power-1kwh.png';
-import rfp2 from '../assets/products/rf-power-2kwh.png';
-import rfp3 from '../assets/products/rf-power-3kwh.png';
-import rfp4 from '../assets/products/rf-power-4kwh.png';
-import rfp5 from '../assets/products/rf-power-5kwh.png';
 
 export interface Fact { value?: string; count?: number; unit?: string; label: string }
 
@@ -35,10 +30,20 @@ export interface Product {
   type: string;
   icon: string;          // Phosphor icon name
   image?: ImageMetadata;
+  /** A different drawing for the product card and demo page, when the hero shows the idea rather than the tool. */
+  cardVisual?: Visual;
   /** Shown in the hero showcase (only the flagship products). */
   featured?: boolean;
+  /** A short highlight shown on the product's card and tab, e.g. a first. */
+  badge?: string;
+  /** The rules the product is built to, shown as small marks. */
+  rules?: string[];
   /** Short name for tight spots such as the hero tabs (defaults to name). */
   tab?: string;
+  /** Title in the hero panel when it should name the service, not the product (defaults to name). */
+  heroTitle?: string;
+  /** Words on the hero panel's button (defaults to Request demo). */
+  heroCta?: string;
   /** A closer product shot for the demo page, when the main image is a scene. */
   uiImage?: ImageMetadata;
   /** A real screenshot of the product, shown framed on a tinted stage. */
@@ -55,12 +60,66 @@ export interface Product {
   uses?: { icon: string; label: string }[];
   features?: string[];
   /** A range of models: shown on the product card and chosen on the demo page. */
-  models?: { name: string; image: ImageMetadata; capacity: string; rated: string; weight: string; size: string; wheels?: boolean }[];
+  models?: { name: string; capacity: string; rated: string; weight: string; size: string; wheels?: boolean }[];
   links: { label: string; href: string; external?: boolean }[];
   demo: DemoPlan;
 }
 
 export const products: Product[] = [
+  {
+    id: 'RF Tessera',
+    slug: 'rf-tessera',
+    accent: '#2F4BFF',
+    name: 'RF Tessera',
+    featured: true,
+    tab: 'Passports',
+    heroTitle: 'Digital Product Passports',
+    heroCta: 'Talk to us',
+    rules: ['EU Battery Regulation 2023/1542', 'ESPR 2024/1781', 'GDPR'],
+    type: 'Digital Product Passport platform',
+    icon: 'qr-code',
+    visual: 'rf-tessera',
+    cardVisual: 'rf-tessera-ui',
+    alt: 'A Digital Product Passport: the QR label on a sample LMT battery and the passport it opens on a phone',
+    heroLine: 'that makes products EU passport-ready.',
+    short: "India's first Digital Product Passport service provider. We get your products passport-ready for the EU, on RF Tessera, our own platform.",
+    description:
+      "The platform behind our passport service. Your product data goes in, gets checked against the EU rules, and comes out as a signed passport behind a QR code.",
+    heroFacts: [
+      { value: '18 Feb 2027', label: 'Battery passports become mandatory' },
+      { value: 'QR + GS1', label: 'A Digital Link on every item' },
+      { value: '4 levels', label: 'Who sees what, as the law sets it' },
+    ],
+    features: [
+      'Data and evidence in one place, with every value traced to its source document',
+      'Gaps checked against the rules before anything is published',
+      'Requests to suppliers for the data only they have',
+      'Signed, versioned passports behind a QR code on each battery',
+      'Repair, second life and recycling recorded over the battery\'s life',
+    ],
+    links: [{ label: 'Visit RF Tessera', href: 'https://tessera.rapdfly.com/', external: true }],
+    demo: {
+      headline: 'Get your batteries passport-ready before February 2027.',
+      lead: 'We walk through RF Tessera with one of your battery models: what the passport needs, what you already have, and what your suppliers still owe you.',
+      title: 'RF Tessera walkthrough',
+      length: '45 min',
+      formats: ['Video call', 'At our Bangalore office', 'At your site'],
+      agenda: [
+        'What the EU Battery Regulation asks of your batteries, and by when',
+        'Your model in RF Tessera: the fields, the evidence and the gaps',
+        'Supplier data requests and who sees what',
+        'The public passport behind the QR code',
+        'Timeline and pricing for your range',
+      ],
+      questions: [
+        { id: 'category', label: 'What kind of batteries do you make or sell?', type: 'pick', required: true, pass: 'Batteries', options: ['E-bike, scooter or other light vehicle (LMT)', 'Industrial, above 2 kWh', 'Electric vehicle', 'Something else'] },
+        { id: 'market', label: 'Do you sell them in the EU today?', type: 'pick', pass: 'EU market', options: ['Yes, already', 'From 2027', 'We supply someone who does', 'Not sure yet'] },
+        { id: 'role', label: 'Which of these describes you?', type: 'pick', pass: 'Role', options: ['Manufacturer', 'Importer or distributor', 'Cell or component supplier', 'Something else'] },
+        { id: 'models', label: 'How many battery models?', type: 'pick', pass: 'Models', options: ['1 to 5', '6 to 20', 'More than 20'] },
+        { id: 'today', label: 'Where does your product data live today?', type: 'multi', options: ['ERP', 'PLM', 'Spreadsheets', 'With our suppliers', 'Not sure'] },
+      ],
+    },
+  },
   {
     id: 'RF Power',
     slug: 'rf-power',
@@ -70,11 +129,11 @@ export const products: Product[] = [
     type: 'Clean energy hardware',
     icon: 'lightning',
     visual: 'rf-power',
-    alt: 'The RF Power range: five portable power stations from 1 to 5 kWh, the larger three on wheels',
+    alt: 'RF Power portable power station on wheels, with four AC sockets, USB-A, USB-C and a car 12V port on its side',
     heroLine: 'that powers the field.',
     short: 'Portable power stations from 1 to 5 kWh, built for industrial use.',
     description:
-      'Portable LiFePO4 power stations for industrial work. Five models, from a 9kg 1 kWh unit to a 5 kWh unit on rolling wheels, each giving 220V AC power with no fuel and no fumes.',
+      'Portable LiFePO4 power stations for industrial work. Five models from 1 to 5 kWh, each giving 220V AC power with no fuel and no fumes.',
     heroFacts: [
       { value: '1 to 5 kWh', label: 'Five models' },
       { value: 'LiFePO4', label: 'Long-life battery' },
@@ -82,11 +141,11 @@ export const products: Product[] = [
     ],
     specs: ['220V AC, 50/60Hz', 'LiFePO4 battery', 'Battery management system', 'Rolling wheels on 3 to 5 kWh', 'Industrial grade'],
     models: [
-      { name: 'RF 1kWh', image: rfp1, capacity: '1004.8Wh', rated: '500W', weight: '9kg', size: '258 × 212 × 208 mm' },
-      { name: 'RF 2kWh', image: rfp2, capacity: '2016Wh', rated: '1000W', weight: '17kg', size: '258 × 260 × 268 mm' },
-      { name: 'RF 3kWh', image: rfp3, capacity: '3024Wh', rated: '1500W', weight: '26kg', size: '458 × 260 × 268 mm', wheels: true },
-      { name: 'RF 4kWh', image: rfp4, capacity: '4032Wh', rated: '2000W', weight: '35kg', size: '558 × 260 × 268 mm', wheels: true },
-      { name: 'RF 5kWh', image: rfp5, capacity: '5040Wh', rated: '2500W', weight: '45kg', size: '658 × 260 × 268 mm', wheels: true },
+      { name: 'RF 1kWh', capacity: '1004.8Wh', rated: '500W', weight: '9kg', size: '258 × 212 × 208 mm' },
+      { name: 'RF 2kWh', capacity: '2016Wh', rated: '1000W', weight: '17kg', size: '258 × 260 × 268 mm' },
+      { name: 'RF 3kWh', capacity: '3024Wh', rated: '1500W', weight: '26kg', size: '458 × 260 × 268 mm', wheels: true },
+      { name: 'RF 4kWh', capacity: '4032Wh', rated: '2000W', weight: '35kg', size: '558 × 260 × 268 mm', wheels: true },
+      { name: 'RF 5kWh', capacity: '5040Wh', rated: '2500W', weight: '45kg', size: '658 × 260 × 268 mm', wheels: true },
     ],
     uses: [
       { icon: 'van', label: 'Food trucks' },

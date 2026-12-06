@@ -73,9 +73,9 @@ const pct = (n: number) => `${n}%`;
   .plan { --info: minmax(240px, .85fr); --track: minmax(0, 1.6fr); margin-top: clamp(36px, 5vw, 56px); border: 1px solid var(--line); border-radius: var(--r-surface); background: var(--surface); overflow: hidden; }
   .plan-head, .plan-row { display: grid; grid-template-columns: var(--info) var(--track); }
   .plan-head { border-bottom: 1px solid var(--line); background: var(--surface-2); }
-  .plan-head-step { padding: 14px clamp(18px, 2.4vw, 32px); font-size: .6875rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--text-3); }
+  .plan-head-step { padding: 14px clamp(18px, 2.4vw, 32px); font-size: .6875rem; font-weight: 700; letter-spacing: 0; color: var(--text-3); }
   .plan-axis { position: relative; margin: 0 clamp(18px, 2.4vw, 32px); }
-  .plan-axis span { position: absolute; top: 50%; translate: 0 -50%; font-size: .6875rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--text-3); white-space: nowrap; }
+  .plan-axis span { position: absolute; top: 50%; translate: 0 -50%; font-size: .6875rem; font-weight: 700; letter-spacing: 0; color: var(--text-3); white-space: nowrap; }
   .plan-axis .is-golive { translate: -50% -50%; color: var(--signal-ink); }
 
   .plan-rows { list-style: none; margin: 0; padding: 0; }

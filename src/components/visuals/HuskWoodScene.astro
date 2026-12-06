@@ -117,7 +117,7 @@ const boards = [0, 1, 2, 3, 4, 5];
       <rect x="720" y="560" width="180" height="36" rx="8" class="hws-press-plate" />
       <rect x="720" y="660" width="180" height="40" rx="8" fill="#3a3129" />
       <rect x="682" y="700" width="256" height="76" rx="16" fill={`url(#${id('platen')})`} />
-      <text x="810" y="748" class="hws-brand">HOT PRESS</text>
+      <text x="810" y="748" class="hws-brand">Hot press</text>
     </g>
     <rect x="726" y="598" width="168" height="60" rx="6" fill={`url(#${id('heat')})`} class="hws-heat" />
     <rect x="732" y="618" width="156" height="22" rx="4" fill={`url(#${id('board')})`} />
@@ -156,7 +156,7 @@ const boards = [0, 1, 2, 3, 4, 5];
       <circle r="44" class="hws-badge" filter={`url(#${id('soft')})`} />
       <circle r="36" fill="none" stroke="#8A5A2B" stroke-width="2" stroke-dasharray="3 5" opacity=".6" />
       <text y="-4" class="hws-badge-big">A</text>
-      <text y="18" class="hws-badge-small">GRADE</text>
+      <text y="18" class="hws-badge-small">Grade</text>
     </g>
 
     <!-- The waste tag above the heap -->
@@ -186,7 +186,7 @@ const boards = [0, 1, 2, 3, 4, 5];
   .hws-fl0 { stop-color: var(--fl0); } .hws-fl1 { stop-color: var(--fl1); }
   .hws-horizon { fill: var(--hz); }
   .hws text { font-family: var(--font-sans); }
-  .hws-brand { font-size: 17px; font-weight: 800; letter-spacing: .3em; fill: #c9b8a2; text-anchor: middle; }
+  .hws-brand { font-size: 17px; font-weight: 800; letter-spacing: .02em; fill: #c9b8a2; text-anchor: middle; }
   .hws-press-plate { fill: #2d2620; }
   .hws-stem { fill: none; stroke: var(--mut); stroke-width: 2; stroke-dasharray: 4 5; opacity: .8; }
   .hws-pin { fill: var(--tag); stroke: #8A5A2B; stroke-width: 3; }
@@ -196,10 +196,10 @@ const boards = [0, 1, 2, 3, 4, 5];
   .hws-live { fill: #3fa16a; }
   .hws-badge { fill: var(--tag); }
   .hws-badge-big { font-size: 34px; font-weight: 800; fill: #8A5A2B; text-anchor: middle; }
-  .hws-badge-small { font-size: 11px; font-weight: 750; letter-spacing: .2em; fill: var(--mut); text-anchor: middle; }
+  .hws-badge-small { font-size: 11px; font-weight: 750; letter-spacing: .02em; fill: var(--mut); text-anchor: middle; }
   .hws-pill-text { font-size: 21px; font-weight: 700; fill: var(--ink); }
   .hws-chev { fill: none; stroke: var(--mut); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: .55; }
-  .hws-floor { font-size: 18px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; fill: var(--mut); text-anchor: middle; opacity: .8; }
+  .hws-floor { font-size: 18px; font-weight: 700; letter-spacing: 0; fill: var(--mut); text-anchor: middle; opacity: .8; }
 
   @media (prefers-reduced-motion: no-preference) {
     .hws-belt { animation: hws-belt 6s linear infinite; }

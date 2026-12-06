@@ -38,7 +38,7 @@ const lines = [
   .ssk-bar i { width: calc(var(--u) * 1.1); height: calc(var(--u) * 1.1); border-radius: 50%; background: #3a3f52; }
   .ssk-bar i:nth-child(1) { background: #e5484d; } .ssk-bar i:nth-child(2) { background: #e0a73d; } .ssk-bar i:nth-child(3) { background: #3dbc6e; }
   .ssk-bar span { margin-left: calc(var(--u) * 1); font: 500 calc(var(--u) * 1.4) ui-monospace, Consolas, monospace; color: rgba(255, 255, 255, .5); }
-  .ssk-live { margin-left: auto; padding: .2em .8em; border-radius: 2em; font: 700 calc(var(--u) * 1.25) var(--font-sans); letter-spacing: .06em; text-transform: uppercase; background: rgba(61, 188, 110, .15); color: #4ade80; opacity: 0; animation: ssk-live 10s ease-in-out infinite; }
+  .ssk-live { margin-left: auto; padding: .2em .8em; border-radius: 2em; font: 700 calc(var(--u) * 1.25) var(--font-sans); letter-spacing: 0; background: rgba(61, 188, 110, .15); color: #4ade80; opacity: 0; animation: ssk-live 10s ease-in-out infinite; }
   @keyframes ssk-live { 0%, 62% { opacity: 0; } 66%, 94% { opacity: 1; } 100% { opacity: 0; } }
   .ssk-code { margin: 0; padding: calc(var(--u) * 2) calc(var(--u) * 2.2); display: grid; gap: .35em; font: 500 calc(var(--u) * 1.55) ui-monospace, 'SFMono-Regular', Consolas, monospace; white-space: pre; overflow: hidden; color: #e5e7eb; }
   .ssk-line { opacity: 0; clip-path: inset(0 100% 0 0); animation: ssk-type 10s steps(32, end) infinite; animation-delay: calc(var(--i) * .7s); }

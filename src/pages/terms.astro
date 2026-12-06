@@ -1,0 +1,113 @@
+---
+/* Terms of Use for rapdfly.com. They cover the website only: services, software
+   and RF Power hardware are governed by the proposal, contract or product terms
+   a customer signs. Liability wording follows what German law allows for a free
+   information website; the rest is plain and short. Facts live in data/site.ts. */
+import Base from '../layouts/Base.astro';
+import { site, contact, legal } from '../data/site';
+import { breadcrumbs } from '../data/seo';
+import '../styles/home.css';
+import '../styles/legal.css';
+---
+<Base title="Terms of Use | Rapdfly" description="The terms for using rapdfly.com: what the site is for, how our services and products are contracted, fair use, our content and names, liability and the law that applies." schema={[breadcrumbs([{ name: 'Terms of Use', path: '/terms' }])]}>
+  <section class="im-hero" id="top">
+    <div class="im-glow" aria-hidden="true"></div>
+    <div class="wrap im-in">
+      <h1 class="t-display im-title" data-lift>Terms of Use</h1>
+      <p class="t-lead" data-lift style="--i:1">The ground rules for using rapdfly.com. When we work together, the contract we both sign is what counts.</p>
+    </div>
+  </section>
+
+  <section class="im-body">
+    <div class="wrap im-in">
+      <div class="im-facts">
+        <div class="im-fact">
+          <h2>Who we are</h2>
+          <p><b>{site.legal}</b>, a private limited company under Indian law, {contact.area}, with an office in {contact.deArea}. Full details are in our <a href="/imprint">Imprint</a>.</p>
+        </div>
+        <div class="im-fact">
+          <h2>What these terms cover</h2>
+          <p>Your use of this website. Our services, software and RF Power hardware come with their own proposal, contract or product terms.</p>
+        </div>
+        <div class="im-fact">
+          <h2>Using the site</h2>
+          <p>Free, with no account needed. Read, share links and get in touch as you like. Please don't misuse the forms or try to break in.</p>
+        </div>
+        <div class="im-fact">
+          <h2>Questions</h2>
+          <p>Write to <a href={`mailto:${legal.email}`}>{legal.email}</a> or call <a href={`tel:${contact.tel}`}>{contact.phone}</a>, {contact.hours}.</p>
+        </div>
+      </div>
+
+      <div class="lg-sections">
+        <section id="site">
+          <h2>What the site is for</h2>
+          <p>rapdfly.com tells you who we are, what we build and how to reach us. Nothing on it is a binding offer. Prices, scope, timelines and specifications are agreed in a written proposal or quotation, and only that is binding.</p>
+          <p>We keep the content accurate and up to date, but products evolve. Product screens on this site are drawn to show how each product works and don't contain real customer data. Features, models and specifications can change, and some depend on the edition or configuration you choose.</p>
+        </section>
+
+        <section id="contracts">
+          <h2>Our services and products</h2>
+          <ul>
+            <li><b>Projects and services</b> such as ERP, SAP, Odoo, Salesforce, AI, IoT, cloud and Digital Product Passports are delivered under a proposal or statement of work and, where agreed, a master services agreement.</li>
+            <li><b>Software products</b> such as Business OS, RF Tessera and RF Health have their own terms and privacy notices, which you accept when you sign up or sign in.</li>
+            <li><b>RF Power</b> stations are sold on a quotation, with the warranty and safety instructions supplied with each unit.</li>
+          </ul>
+          <p>If one of those documents says something different from these terms, that document applies.</p>
+        </section>
+
+        <section id="fair">
+          <h2>Using the site fairly</h2>
+          <p>You may browse, read and link to any page. Please don't:</p>
+          <ul>
+            <li>try to get into parts of the site or our systems that aren't meant to be public, or test them for weaknesses without our written permission</li>
+            <li>overload the site, or copy it in bulk with automated tools</li>
+            <li>send spam, advertising or harmful code through our forms</li>
+            <li>pretend to be someone else, or suggest you speak for Rapdfly when you don't</li>
+          </ul>
+          <p>If you find a security issue, tell us at <a href={`mailto:${legal.email}`}>{legal.email}</a>. We're grateful for responsible reports and will reply.</p>
+        </section>
+
+        <section id="send">
+          <h2>What you send us</h2>
+          <p>Please make sure the details you give us are correct and that you're allowed to share them. A first message doesn't need confidential material. If a project needs it, we'll sign a non-disclosure agreement before you send it.</p>
+          <p>Ideas or suggestions you send without a contract don't oblige either of us. How we handle the personal data in your message is explained in our <a href="/privacy">Privacy Policy</a>.</p>
+        </section>
+
+        <section id="content">
+          <h2>Our content and names</h2>
+          <p>Text, images, illustrations, code and design on this site belong to {site.legal} unless marked otherwise, and are protected by copyright. You may quote short passages with a link back to us. Anything more needs our written permission.</p>
+          <p>Rapdfly, RF Tessera, RF Power, RF Health, Business OS and our other product names and logos identify our products, and may not be used in a way that suggests we endorse you. Names and logos of clients, partners and technologies such as SAP, Odoo and Salesforce belong to their owners and are used only to describe our work.</p>
+        </section>
+
+        <section id="links">
+          <h2>Links to other sites</h2>
+          <p>We link to our own product sites and to services such as LinkedIn and Instagram. Sites we don't run are the responsibility of their owners, and their own terms and privacy policies apply there. We checked linked pages when we added them, and we remove a link once we learn that it leads somewhere unlawful.</p>
+        </section>
+
+        <section id="availability">
+          <h2>Availability</h2>
+          <p>We aim to keep the site online at all times, but we can't promise it will never be down, slow or changed. We may update, move or remove pages without notice.</p>
+        </section>
+
+        <section id="liability">
+          <h2>Liability</h2>
+          <p>The site is free and for information. We're fully liable for damage we cause intentionally or through gross negligence, for injury to life, body or health, and wherever the law doesn't allow liability to be limited, such as under product liability law.</p>
+          <p>For slight negligence we're liable only if we breach a duty that is essential for using the site, and then only for damage that was typical and foreseeable. Otherwise we're not liable for decisions made on the basis of the site's content alone. Ask us, and we'll confirm the details for your case in writing.</p>
+        </section>
+
+        <section id="law">
+          <h2>Law and courts</h2>
+          <p>These terms are governed by the laws of India. For disputes with businesses, the courts of {legal.courts} have jurisdiction. If you use the site as a consumer, you keep the protection of the mandatory laws of the country where you live.</p>
+        </section>
+
+        <section id="changes">
+          <h2>Changes</h2>
+          <p>We may update these terms when the site or the law changes. The version on this page applies from the date below. If part of them turns out to be invalid, the rest still applies.</p>
+        </section>
+      </div>
+
+      <p class="im-updated">Last updated {legal.termsUpdated}</p>
+    </div>
+  </section>
+</Base>

@@ -26,9 +26,43 @@ export const contact = {
   businessOs: 'https://app.rapdfly.com/',
 };
 
+/** Facts for the Imprint page (Impressum, § 5 DDG). Leave a field empty until it is
+   confirmed; empty fields are not shown. */
+export const imprint = {
+  /** Corporate Identity Number from the Registrar of Companies */
+  cin: '',
+  registrar: 'Registrar of Companies, Bangalore',
+  /** Directors as registered with the Registrar, e.g. ['Name', 'Name'] */
+  directors: ['Venkataswara Jagadeesan', 'Gowtham Kumar Palaniappan'] as string[],
+  /** Frankfurt branch: commercial register entry, e.g. 'Amtsgericht Frankfurt am Main, HRB 12345' */
+  deRegister: '',
+  /** Person who represents the Frankfurt branch */
+  deRepresentative: '',
+  /** German VAT ID (USt-IdNr.), e.g. 'DE123456789' */
+  vatId: '',
+  /** Indian GST number */
+  gstin: '',
+};
+
+/** Facts for the Privacy Policy and Terms of Use. Change them here and both pages follow. */
+export const legal = {
+  /** Where privacy requests and questions about the terms go */
+  email: contact.email,
+  /** Grievance Officer named under India's IT Rules 2011 and DPDP Act, e.g. 'Gowtham Kumar Palaniappan, CTO'. Shown when set. */
+  grievanceOfficer: '',
+  /** How long we keep what people send us. Confirm before publishing changes. */
+  keepEnquiries: '24 months after our last contact',
+  keepApplications: '6 months after we tell you our decision',
+  /** Courts for disputes about the website (businesses) */
+  courts: 'Bengaluru, India',
+  privacyUpdated: '6 December 2026',
+  termsUpdated: '6 December 2026',
+};
+
 /** Sections of the home page. Nav links point at the ones with `nav: true`. */
 export const sections = [
   { id: 'top', name: 'Home' },
+  { id: 'dpp', name: 'Product passports', nav: true },
   { id: 'products', name: 'Products', nav: true },
   { id: 'services', name: 'Services', nav: true },
   { id: 'process', name: 'How we work', nav: true },
@@ -40,8 +74,14 @@ export const stats = [
   { value: '2018', label: 'Founded in Bangalore' },
   { count: 50, suffix: '+', label: 'Projects delivered' },
   { count: practices.reduce((n, p) => n + p.services.length, 0), label: 'Services across four practices' },
-  { count: 99, suffix: '%', label: 'Client satisfaction' },
 ];
+
+/** Where we work: shown as flags, then the regions that have no single flag */
+export const markets = {
+  flags: ['us', 'nl', 'de', 'be', 'it'] as const,
+  regions: ['the Middle East', 'Asia'],
+  label: 'United States, Netherlands, Germany, Belgium, Italy, the Middle East and Asia',
+};
 
 /** Platforms strip. `logo` is a file in src/assets/logos (official Simple Icons marks).
     `label` adds the product name beside marks that are a symbol only.

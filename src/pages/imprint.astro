@@ -1,0 +1,79 @@
+---
+/* Imprint (Impressum): the provider details German law asks every
+   business website to show (§ 5 Digitale-Dienste-Gesetz). Kept plain and
+   complete, like most company sites: no cards, no rules, just spacing. Facts live in data/site.ts; a field left
+   empty there is not shown. */
+import Base from '../layouts/Base.astro';
+import { site, contact, imprint } from '../data/site';
+import { founders } from '../data/about';
+import { breadcrumbs } from '../data/seo';
+import '../styles/home.css';
+import '../styles/legal.css';
+
+const updated = '4 December 2026';
+const roleOf = (name: string) => founders.find(f => f.name === name)?.role;
+const tax = [
+  imprint.vatId && { k: 'VAT ID under § 27a UStG', v: imprint.vatId },
+  imprint.gstin && { k: 'GSTIN, India', v: imprint.gstin },
+].filter(Boolean) as { k: string; v: string }[];
+
+---
+<Base title="Imprint | Rapdfly" description="Imprint of Rapdfly Private Limited: provider, directors, contact, register entry and offices in Bangalore and Frankfurt." schema={[breadcrumbs([{ name: 'Imprint', path: '/imprint' }])]}>
+  <section class="im-hero" id="top">
+    <div class="im-glow" aria-hidden="true"></div>
+    <div class="wrap im-in">
+      <h1 class="t-display im-title" data-lift>Imprint</h1>
+      <p class="t-lead" data-lift style="--i:1">Information under § 5 of the German Digital Services Act for rapdfly.com.</p>
+    </div>
+  </section>
+
+  <section class="im-body">
+    <div class="wrap im-in">
+      <div class="im-facts">
+        <div class="im-fact">
+          <h2>Provider</h2>
+          <p><b>{site.legal}</b><br />Private limited company under Indian law<br />{contact.address}<br />India</p>
+        </div>
+        <div class="im-fact">
+          <h2>Represented by</h2>
+          {imprint.directors.length > 0
+            ? <p>{imprint.directors.map((d, i) => <>{i > 0 && <br />}<b>{d}</b>{roleOf(d) && `, ${roleOf(d)}`}</>)}</p>
+            : <p>The directors of {site.legal}.</p>}
+        </div>
+        <div class="im-fact">
+          <h2>Contact</h2>
+          <p>Phone <a href={`tel:${contact.tel}`}>{contact.phone}</a><br />Email <a href={`mailto:${contact.email}`}>{contact.email}</a><br />{contact.hours}</p>
+        </div>
+        <div class="im-fact">
+          <h2>Register entry</h2>
+          <p>{imprint.registrar}{imprint.cin && <><br />Corporate Identity Number {imprint.cin}</>}</p>
+        </div>
+        <div class="im-fact">
+          <h2>Office in Germany</h2>
+          <p>{site.legal}<br />{contact.deStreet}<br />Germany
+            {imprint.deRepresentative && <><br />Represented by {imprint.deRepresentative}</>}
+            {imprint.deRegister && <><br />Commercial register {imprint.deRegister}</>}</p>
+        </div>
+        {tax.length > 0 && (
+          <div class="im-fact">
+            <h2>Tax</h2>
+            <p>{tax.map((t, i) => <>{i > 0 && <br />}{t.k} {t.v}</>)}</p>
+          </div>
+        )}
+      </div>
+
+      <div class="im-legal">
+        <div>
+          <h2>Dispute resolution</h2>
+          <p>We work with businesses. We are not willing or obliged to take part in dispute resolution proceedings before a consumer arbitration board.</p>
+        </div>
+        <div>
+          <h2>Copyright</h2>
+          <p>Text, images, graphics and design on this website belong to {site.legal} unless marked otherwise, and are protected by copyright. Copying, editing or sharing them beyond what the law allows needs our written permission. Client and partner names and logos belong to their owners.</p>
+        </div>
+      </div>
+
+      <p class="im-updated">Last updated {updated}</p>
+    </div>
+  </section>
+</Base>

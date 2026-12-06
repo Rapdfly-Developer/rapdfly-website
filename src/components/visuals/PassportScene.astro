@@ -1,0 +1,167 @@
+---
+/* The Digital Product Passport, shown the way people meet it: the label on a
+   battery with its QR code, and the passport that opens on a phone when it is
+   scanned. The phone view follows RF Tessera's own passport screen and its
+   sample battery (Halden LB48-20). Drawn in code so it stays sharp. */
+import Phone from './Phone.astro';
+interface Props { class?: string; [key: string]: unknown }
+const { class: cls, ...rest } = Astro.props;
+
+/* A QR-style grid: three finder squares and a fixed pseudo-random fill */
+const N = 25;
+let seed = 7;
+const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+const finder = (x: number, y: number) =>
+  [[0, 0], [N - 7, 0], [0, N - 7]].some(([fx, fy]) => x >= fx - 1 && x <= fx + 7 && y >= fy - 1 && y <= fy + 7);
+const cells: [number, number][] = [];
+for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+  const timing = (y === 6 || x === 6) && !finder(x, y);
+  if (finder(x, y)) continue;
+  if (timing ? (x + y) % 2 === 0 : rnd() > 0.52) cells.push([x, y]);
+}
+const eyes = [[0, 0], [N - 7, 0], [0, N - 7]];
+
+/* The sample passport from RF Tessera itself (tessera.rapdfly.com), value for value */
+const specs = [
+  { v: '20.0', u: 'Ah', l: 'Rated capacity' },
+  { v: '46.8', u: 'V', l: 'Nominal voltage' },
+  { v: 'Li-ion NMC 811', u: '', l: 'Chemistry' },
+  { v: '6.1', u: 'kg', l: 'Weight' },
+];
+---
+<div class:list={['pps', cls]} role="img" aria-label="A Digital Product Passport in use: the label on a sample LMT battery with its QR code, and the passport that opens on a phone after scanning, with capacity, voltage, chemistry, carbon footprint, recycled cobalt and who may see what" {...rest}>
+  <div class="pps-grid" aria-hidden="true"></div>
+
+  <div class="pps-label" aria-hidden="true">
+    <div class="pps-label-top">
+      <span>LMT battery</span>
+      <b>LB48-20</b>
+    </div>
+    <div class="pps-qr">
+      <svg viewBox={`-1 -1 ${N + 2} ${N + 2}`} shape-rendering="crispEdges">
+        <rect x="-1" y="-1" width={N + 2} height={N + 2} fill="#fff" />
+        {cells.map(([x, y]) => <rect x={x} y={y} width="1.02" height="1.02" />)}
+        {eyes.map(([x, y]) => (
+          <g>
+            <rect x={x} y={y} width="7" height="7" rx="1.4" />
+            <rect x={x + 1} y={y + 1} width="5" height="5" rx=".9" fill="#fff" />
+            <rect x={x + 2} y={y + 2} width="3" height="3" rx=".6" />
+          </g>
+        ))}
+      </svg>
+      <span class="pps-scan"></span>
+      <span class="pps-aim" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </div>
+    <p class="pps-label-cta">Scan for the battery passport</p>
+    <div class="pps-label-foot">
+      <span class="pps-ce">CE</span>
+      <i class="ph ph-recycle"></i>
+      <span>46.8 V · 20.0 Ah · 936 Wh</span>
+    </div>
+  </div>
+
+  <div class="pps-phone" aria-hidden="true">
+    <Phone time="10:24">
+      <div class="dpp">
+        <div class="dpp-head">
+          <small>LMT battery · EU Battery Regulation</small>
+          <b>Halden LB48-20</b>
+          <span>Halden Cells GmbH · DE</span>
+          <div class="dpp-chips"><em class="is-soft">Original, first life</em><em><i class="ph ph-seal-check"></i>Signed passport · v2</em></div>
+          <code>SN LB48-2503-000017 · GTIN 09520000134358</code>
+        </div>
+        <div class="dpp-specs">
+          {specs.map(s => <div><b>{s.v}{s.u && <small>{s.u}</small>}</b><span>{s.l}</span></div>)}
+        </div>
+        <div class="dpp-card">
+          <p class="dpp-k">Carbon footprint <b>61.8</b> kg CO₂e per kWh</p>
+          <div class="dpp-scale"><u style="--a:45.4%;--b:88.5%"></u><i style="--x:47.5%"></i></div>
+          <div class="dpp-ticks"><span>0</span><span>50</span><span>100</span><span>130</span></div>
+        </div>
+        <div class="dpp-card">
+          <div class="dpp-bar"><span>Recycled cobalt</span><span class="dpp-track"><i style="--w:16%"></i></span><b>16 %</b></div>
+        </div>
+        <div class="dpp-access">
+          <span class="is-on"><i class="ph ph-globe-simple"></i>Public</span>
+          <span><i class="ph ph-wrench"></i>Legitimate interest</span>
+          <span><i class="ph ph-bank"></i>Authorities</span>
+        </div>
+      </div>
+    </Phone>
+  </div>
+</div>
+
+<style>
+  /* Label on the left, the phone on the right. Nothing overlaps. */
+  .pps { --ink: #2F4BFF; --ink-2: #1F35C8; --u: min(1cqw, 1.75cqh); container-type: size; overflow: hidden; background: radial-gradient(120% 100% at 75% 40%, #EEF1FF, #E2E7FB 60%, #D9DFF8); }
+  .pps-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(47, 75, 255, .07) 1px, transparent 1px), linear-gradient(90deg, rgba(47, 75, 255, .07) 1px, transparent 1px); background-size: calc(var(--u) * 6) calc(var(--u) * 6); -webkit-mask-image: radial-gradient(80% 80% at 50% 50%, #000, transparent); mask-image: radial-gradient(80% 80% at 50% 50%, #000, transparent); }
+
+  /* The label: a white sticker on the battery, with a slight tilt */
+  .pps-label { position: absolute; left: 8%; top: 50%; width: calc(var(--u) * 34); translate: 0 -50%; rotate: -3deg; display: grid; gap: calc(var(--u) * 1.6); padding: calc(var(--u) * 2.6); border-radius: calc(var(--u) * 2.2); background: #fff; color: #0E1525; font-size: calc(var(--u) * 1.7); box-shadow: 0 calc(var(--u) * .3) calc(var(--u) * .6) rgba(14, 21, 37, .06), 0 calc(var(--u) * 3) calc(var(--u) * 6) calc(var(--u) * -2) rgba(31, 53, 200, .35); }
+  .pps-label-top { display: flex; justify-content: space-between; align-items: baseline; gap: 1em; }
+  .pps-label-top span { color: #5B6478; }
+  .pps-label-top b { font-size: 1.25em; letter-spacing: -.02em; }
+  .pps-qr { position: relative; aspect-ratio: 1; padding: calc(var(--u) * 1); border-radius: calc(var(--u) * 1.2); border: 1px solid #E3E7F2; overflow: hidden; }
+  .pps-qr svg { display: block; width: 100%; height: 100%; fill: #0E1525; }
+  .pps-scan { position: absolute; left: 0; right: 0; top: 0; height: 18%; background: linear-gradient(rgba(47, 75, 255, 0), rgba(47, 75, 255, .28) 85%, var(--ink) 100%); animation: pps-scan 3.2s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
+  @keyframes pps-scan { from { translate: 0 -100%; } to { translate: 0 560%; } }
+  .pps-label-cta { margin: 0; font-weight: 700; font-size: 1.1em; letter-spacing: -.01em; text-align: center; }
+  .pps-label-foot { display: flex; align-items: center; gap: .8em; padding-top: calc(var(--u) * 1.2); border-top: 1px dashed #D5DAE8; color: #5B6478; font-size: .9em; }
+  .pps-label-foot i { font-size: 1.3em; color: #0E1525; }
+  .pps-ce { font-weight: 800; font-size: 1.2em; letter-spacing: -.06em; color: #0E1525; }
+  .pps-label-foot span:last-child { margin-left: auto; }
+
+  /* Scanner corners around the code: it is being read by the phone beside it */
+  .pps-aim { position: absolute; inset: calc(var(--u) * .5); pointer-events: none; animation: pps-aim 3.2s ease-in-out infinite alternate; }
+  .pps-aim i { position: absolute; width: 22%; height: 22%; border: 0 solid var(--ink); }
+  .pps-aim i:nth-child(1) { left: 0; top: 0; border-width: 3px 0 0 3px; border-top-left-radius: 8px; }
+  .pps-aim i:nth-child(2) { right: 0; top: 0; border-width: 3px 3px 0 0; border-top-right-radius: 8px; }
+  .pps-aim i:nth-child(3) { left: 0; bottom: 0; border-width: 0 0 3px 3px; border-bottom-left-radius: 8px; }
+  .pps-aim i:nth-child(4) { right: 0; bottom: 0; border-width: 0 3px 3px 0; border-bottom-right-radius: 8px; }
+  @keyframes pps-aim { from { scale: 1; } to { scale: .96; } }
+
+  .pps-phone { position: absolute; right: 6%; top: 50%; translate: 0 -50%; font-size: min(2.15cqh, 2.05cqw); }
+  .dpp { flex: 1; display: flex; flex-direction: column; gap: .6em; padding: .3em .8em .9em; min-height: 0; color: #0E1525; font-size: .86em; }
+  .dpp-head { display: grid; gap: .15em; padding: .9em 1em 1em; border-radius: 1.1em; background: linear-gradient(135deg, var(--ink), var(--ink-2)); color: #fff; box-shadow: 0 .8em 1.6em -.8em rgba(47, 75, 255, .7); }
+  .dpp-head small { font-size: .7em; opacity: .85; }
+  .dpp-head b { font-size: 1.55em; letter-spacing: -.03em; line-height: 1.1; }
+  .dpp-head > span { font-size: .78em; opacity: .85; }
+  .dpp-chips { display: flex; gap: .4em; margin-top: .45em; }
+  .dpp-chips em { display: inline-flex; align-items: center; gap: .3em; padding: .25em .65em; border-radius: 1em; background: #fff; color: #0F7A3E; font-style: normal; font-size: .72em; font-weight: 700; }
+  .dpp-chips em.is-soft { background: rgba(255, 255, 255, .18); color: #fff; font-weight: 600; }
+  .dpp-specs { display: grid; grid-template-columns: 1fr 1fr; border-radius: 1em; background: #fff; border: 1px solid #E3E7F2; overflow: hidden; }
+  .dpp-specs div { display: grid; gap: .05em; padding: .55em .75em; }
+  .dpp-specs div:nth-child(odd) { border-right: 1px solid #E3E7F2; }
+  .dpp-specs div:nth-child(-n+2) { border-bottom: 1px solid #E3E7F2; }
+  .dpp-specs b { font-size: 1.2em; letter-spacing: -.02em; line-height: 1.15; }
+  .dpp-specs small { font-size: .62em; margin-left: .15em; color: #5B6478; }
+  .dpp-specs span { font-size: .7em; color: #5B6478; }
+  .dpp-card { display: grid; gap: .45em; padding: .65em .8em .75em; border-radius: 1em; background: #fff; border: 1px solid #E3E7F2; animation: dpp-in 9s ease-in-out infinite; }
+  .dpp-card + .dpp-card { animation-delay: .25s; }
+  .dpp-k { margin: 0; font-size: .74em; font-weight: 600; color: #5B6478; }
+  .dpp-k b { font-size: 1.25em; color: #0E1525; }
+  .dpp-head code { margin-top: .4em; font-family: ui-monospace, Consolas, monospace; font-size: .58em; opacity: .8; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* The real passport's scale: 0 to 130, the published range as a grey band, this battery as a marker */
+  .dpp-scale { position: relative; height: .6em; border-radius: .3em; background: #F0F2F6; }
+  .dpp-scale u { position: absolute; top: 0; bottom: 0; left: var(--a); right: calc(100% - var(--b)); background: #D3D7E0; }
+  .dpp-scale i { position: absolute; top: -.25em; bottom: -.25em; left: 0; width: var(--x); border-radius: .3em 0 0 .3em; background: linear-gradient(90deg, rgba(47, 75, 255, .25), var(--ink)); border-right: 2px solid var(--ink); }
+  .dpp-ticks { display: flex; justify-content: space-between; font-size: .58em; color: #5B6478; }
+  .dpp-bar { display: grid; grid-template-columns: auto 1fr 2.6em; align-items: center; gap: .5em; font-size: .7em; }
+  .dpp-bar b { text-align: right; }
+  .dpp-track { position: relative; height: .5em; border-radius: .3em; background: #EEF1F7; }
+  .dpp-track i { position: absolute; left: 0; top: 0; bottom: 0; width: var(--w); border-radius: inherit; background: var(--ink); transform-origin: 0 50%; animation: dpp-grow 9s var(--ease-out, ease-out) infinite; }
+  .dpp-track u { position: absolute; left: var(--m); top: -.25em; bottom: -.25em; width: 2px; background: #C2410C; }
+  .dpp-access { margin-top: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: .3em; }
+  .dpp-access span { display: grid; justify-items: center; gap: .2em; padding: .5em .2em; text-align: center; line-height: 1.15; border-radius: .8em; font-size: .66em; color: #5B6478; background: #fff; border: 1px solid #E3E7F2; }
+  .dpp-access i { font-size: 1.5em; }
+  .dpp-access .is-on { color: var(--ink); border-color: rgba(47, 75, 255, .35); background: #F2F4FF; }
+  @keyframes dpp-in { 0%, 4% { opacity: 0; translate: 0 .6em; } 12%, 94% { opacity: 1; translate: 0 0; } 100% { opacity: 0; } }
+  @keyframes dpp-grow { 0%, 8% { transform: scaleX(0); } 22%, 100% { transform: scaleX(1); } }
+
+  /* Taller, narrower stages: smaller label, phone a little larger */
+  @container (aspect-ratio < 1.35) {
+    .pps-label { left: 6%; width: calc(var(--u) * 40); }
+    .pps-phone { right: 5%; font-size: min(2.05cqh, 2.7cqw); }
+  }
+  @media (prefers-reduced-motion: reduce) { .pps-scan, .pps-aim, .dpp-card, .dpp-track i { animation: none; } .pps-scan { display: none; } }
+</style>

@@ -171,8 +171,17 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({ success: true });
   }
 
+  // Mail settings live only in Vercel env vars (never in the code).
+  // ZOHO_EMAIL / ZOHO_PASSWORD: the sending mailbox and its app password.
+  // CONTACT_TO: where enquiries land (comma-separated); defaults to ZOHO_EMAIL.
+  // ZOHO_SMTP_HOST: smtp.zoho.in for Zoho India accounts, smtp.zoho.com otherwise.
+  if (!process.env.ZOHO_EMAIL || !process.env.ZOHO_PASSWORD) {
+    console.error('Mail error: ZOHO_EMAIL or ZOHO_PASSWORD is not set in the environment.');
+    return res.status(500).json({ error: 'Failed to send email. Please try again.' });
+  }
+
   const transporter = nodemailer.createTransport({
-    host: 'smtp.zoho.in',
+    host: process.env.ZOHO_SMTP_HOST || 'smtp.zoho.in',
     port: 465,
     secure: true,
     auth: {
@@ -195,7 +204,7 @@ module.exports = async function handler(req, res) {
 
   const html = `
     <div style="font-family:sans-serif;max-width:620px;margin:auto;padding:32px;border:1px solid #e2e8f0;border-radius:12px;">
-      <h2 style="color:#00d4ff;margin-bottom:24px;">New Enquiry via Rapdfly Website</h2>
+      <h2 style="color:#E81A1A;margin-bottom:24px;">New enquiry from the Rapdfly website</h2>
       ${flagged}
       <table style="width:100%;border-collapse:collapse;">
         <tr><td style="padding:10px 0;color:#64748b;width:160px;">Name</td><td style="padding:10px 0;font-weight:600;">${safe.name}</td></tr>
@@ -216,7 +225,7 @@ module.exports = async function handler(req, res) {
   try {
     await transporter.sendMail({
       from: `"Rapdfly Website" <${process.env.ZOHO_EMAIL}>`,
-      to: process.env.ZOHO_EMAIL,
+      to: process.env.CONTACT_TO || process.env.ZOHO_EMAIL,
       replyTo: email,
       subject: `New Enquiry from ${String(name).replace(/[\r\n]/g, ' ').slice(0, 80)} | ${String(service || 'General').slice(0, 60)}`,
       html,
