@@ -17,7 +17,7 @@ const products = all.filter(p => p.featured);
         <span class="morph" data-morph aria-hidden="true"></span>
         <span class="sr-only">{products.map(p => p.heroLine.replace(/^that /, '').replace(/\.$/, '')).join(', ')}.</span>
       </h1>
-      <p class="t-lead" data-lift style="--i:4">ERP, AI, IoT and cloud for enterprises, plus products of our own. Built quickly, built properly, supported long after go-live.</p>
+      <p class="t-lead" data-lift style="--i:4">ERP, AI, IoT and cloud for enterprises, Digital Product Passports for products sold in the EU, and products of our own. Built properly, supported long after go-live.</p>
       <div class="hero-actions" data-lift style="--i:5">
         <a class="btn btn--signal" href="#contact" data-magnetic>Talk to us<span class="btn-ico"><i class="ph ph-arrow-right"></i><i class="ph ph-arrow-right"></i></span></a>
         <a class="btn btn--ghost" href="#products">See our products<span class="btn-ico"><i class="ph ph-arrow-down"></i><i class="ph ph-arrow-down"></i></span></a>
@@ -45,8 +45,8 @@ const products = all.filter(p => p.featured);
         <div class="show-info">
           {products.map((p, i) => (
             <div class:list={['show-panel', { 'is-on': i === 0 }]} id={`sp-${i}`} role="tabpanel" aria-labelledby={`st-${i}`} inert={i !== 0}>
-              <div><h3>{p.name}</h3><p class="t-small">{p.short}</p></div>
-              <div class="acts"><a class="btn btn--sm btn--signal" href={`/demo/${p.slug}`}>Request demo<span class="btn-ico"><i class="ph ph-arrow-right"></i><i class="ph ph-arrow-right"></i></span></a></div>
+              <div><h3>{p.heroTitle ?? p.name}</h3><p class="t-small">{p.short}</p></div>
+              <div class="acts"><a class="btn btn--sm btn--signal" href={`/demo/${p.slug}`}>{p.heroCta ?? 'Request demo'}<span class="btn-ico"><i class="ph ph-arrow-right"></i><i class="ph ph-arrow-right"></i></span></a></div>
               <div class="show-facts">{p.heroFacts.map(f => <div><b>{f.value}</b><span>{f.label}</span></div>)}</div>
             </div>
           ))}
@@ -56,10 +56,19 @@ const products = all.filter(p => p.featured);
   </div>
 
   <div class="wrap cloud-strip" data-lift style="--i:6">
-    <p>Cloud partner for provisioning, migration and managed operations.</p>
-    <span class="partner"><i class="ph-light ph-cloud"></i>AWS</span>
-    <span class="partner"><i class="ph-light ph-cloud"></i>IBM Cloud</span>
-    <a class="link" href="#services" data-open-practice="cloud">Cloud services <i class="ph ph-arrow-up-right"></i></a>
+    <div class="rules" aria-label="The rules we build to">
+      <span class="rules-lead"><i class="ph ph-shield-check" aria-hidden="true"></i>Built to EU rules</span>
+      <span class="rule-chip">GDPR</span>
+      <span class="rule-chip">EU AI Act</span>
+      <span class="rule-chip" title="Ecodesign for Sustainable Products Regulation, which sets up the Digital Product Passport">ESPR</span>
+      <span class="rule-chip">EU Battery Regulation</span>
+    </div>
+    <div class="cloud-partners">
+      <span class="rules-lead">Cloud partner</span>
+      <span class="partner"><i class="ph-light ph-cloud"></i>AWS</span>
+      <span class="partner"><i class="ph-light ph-cloud"></i>IBM Cloud</span>
+      <a class="link" href="#services" data-open-practice="cloud">Cloud services <i class="ph ph-arrow-up-right"></i></a>
+    </div>
   </div>
 </section>
 

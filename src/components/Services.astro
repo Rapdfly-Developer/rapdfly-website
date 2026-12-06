@@ -138,6 +138,7 @@ const groups = practices.map(p => ({ ...p, rows: p.services.map(s => ({ ...s, k:
 </style>
 
 <script>
+  import { expand } from '../scripts/sent';
   import { reduce, scrollToTarget } from '../scripts/motion';
 
   const root = document.querySelector<HTMLElement>('[data-svc]')!;
@@ -164,8 +165,7 @@ const groups = practices.map(p => ({ ...p, rows: p.services.map(s => ({ ...s, k:
     const more = document.getElementById(row.getAttribute('aria-controls')!)!;
     const open = force ?? row.getAttribute('aria-expanded') !== 'true';
     row.setAttribute('aria-expanded', String(open));
-    more.hidden = !open;
-    window.dispatchEvent(new Event('rf:layout'));
+    expand(more, open, () => window.dispatchEvent(new Event('rf:layout')));
   };
 
   let intent = 0;

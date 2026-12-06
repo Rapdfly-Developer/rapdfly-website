@@ -31,7 +31,7 @@ import { faq } from '../data/seo';
   .faq-item summary::-webkit-details-marker { display: none; }
   .faq-item h3 { margin: 0; font-size: clamp(1.0625rem, 1rem + .35vw, 1.25rem); font-weight: 650; letter-spacing: -.01em; line-height: 1.3; }
   .faq-item summary i { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line-2); font-size: 15px; color: var(--text-2); transition: transform 300ms var(--ease-out), background-color var(--d-ui) ease, color var(--d-ui) ease; }
-  .faq-item[open] summary i { transform: rotate(45deg); background: var(--r-500); border-color: transparent; color: #fff; }
+  .faq-item[open]:not(.is-closing) summary i { transform: rotate(45deg); background: var(--r-500); border-color: transparent; color: #fff; }
   @media (hover: hover) { .faq-item summary:hover h3 { color: var(--signal-ink); } }
   .faq-item summary:focus-visible { outline: 2px solid var(--r-500); outline-offset: 2px; border-radius: 8px; }
   .faq-item p { margin: 0; padding: 0 48px 22px 2px; color: var(--text-2); line-height: 1.65; max-width: 68ch; }

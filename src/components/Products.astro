@@ -1,6 +1,5 @@
 ---
 import ProductMedia from './ProductMedia.astro';
-import { Image } from 'astro:assets';
 import { products } from '../data/products';
 ---
 <section class="section" id="products" data-stop>
@@ -14,12 +13,13 @@ import { products } from '../data/products';
     <div class="stack" data-stack>
       {products.map((p, i) => (
         <div class="stack-item" style={`--si:${i}`}>
-          <article class="pcard spot" data-stack-card>
-            <div class="pcard-media"><ProductMedia image={p.image} shot={p.shot} tint={p.accent} visual={p.visual} alt={p.alt} widths={[640, 960, 1280]} sizes="(max-width: 860px) 100vw, 56vw" /></div>
+          <article class:list={['pcard spot']} data-stack-card>
+            <div class="pcard-media"><ProductMedia image={p.image} shot={p.shot} tint={p.accent} visual={p.cardVisual ?? p.visual} alt={p.alt} widths={[640, 960, 1280]} sizes="(max-width: 860px) 100vw, 56vw" /></div>
             <div class="pcard-body">
               <div class="pcard-top"><span class="chip"><i class={`ph ph-${p.icon}`}></i>{p.type}</span></div>
               <h3>{p.name}</h3>
               <p class="t-body">{p.description}</p>
+              {p.rules && <p class="pcard-rules"><i class="ph ph-shield-check" aria-hidden="true"></i><span>Built to</span>{p.rules.map(r => <span class="rule-chip">{r}</span>)}</p>}
               {p.facts && (
                 <div class="product-facts">
                   {p.facts.map(f => <div><b>{f.count !== undefined ? <><span data-count={f.count}>0</span>{f.unit}</> : f.value}</b><span>{f.label}</span></div>)}
@@ -27,17 +27,15 @@ import { products } from '../data/products';
               )}
               {p.models && (
                 <a class="model-strip" href={`/demo/${p.slug}#models`} style={`--acc:${p.accent}`}>
-                  <span class="model-strip-row">{p.models.map(m => <span class="model-chip"><Image src={m.image} width={160} format="webp" alt="" loading="lazy" decoding="async" class="model-img" /><b>{m.name.replace('RF ', '')}</b></span>)}</span>
-                  <span class="model-strip-cta">Compare the {p.models.length} models when you book a demo<i class="ph ph-arrow-right"></i></span>
+                  <span class="model-strip-row">{p.models.map((m, i) => <span class="model-chip"><span class="model-meter" aria-hidden="true">{p.models!.map((_, j) => <i class:list={{ on: j <= i }}></i>)}</span><b>{m.name.replace('RF ', '').replace('kWh', ' kWh')}</b><small>{m.weight.replace('kg', ' kg')}</small></span>)}</span>
+                  <span class="model-strip-cta">Compare all {p.models.length} models<i class="ph ph-arrow-right"></i></span>
                 </a>
               )}
-              {p.specs && <div class="specs">{p.specs.map(s => <span class="chip">{s}</span>)}</div>}
               {p.uses && (
                 <div class="uses" style={`--acc:${p.accent}`}>
                   {p.uses.map(u => <span class="use"><i class={`ph-light ph-${u.icon}`} aria-hidden="true"></i>{u.label}</span>)}
                 </div>
               )}
-              {p.features && <ul class="feat">{p.features.map(f => <li><i class="ph ph-check"></i>{f}</li>)}</ul>}
               <div class="product-actions">
                 <a class="btn btn--sm btn--signal" href={`/demo/${p.slug}`}>Request demo<span class="btn-ico"><i class="ph ph-arrow-right"></i><i class="ph ph-arrow-right"></i></span></a>
                 {p.links.map(l => <a class="btn btn--sm btn--ghost btn--plain" href={l.href} target={l.external ? '_blank' : undefined} rel={l.external ? 'noopener' : undefined}>{l.label}</a>)}

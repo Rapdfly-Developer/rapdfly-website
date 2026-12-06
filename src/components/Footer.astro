@@ -6,14 +6,18 @@ const year = new Date().getFullYear();
   <div class="wrap">
     <div class="foot-grid">
       <div class="foot-about">
-        <b>A value-adding service provider.</b>
-        <p class="t-small">Enterprise systems, cloud and products of our own, from Bangalore and Frankfurt, since {site.founded}.</p>
+        <a class="wordmark" href="/#top" aria-label={`${site.name} home`} data-wordmark><img src="/logo.svg" alt=""><span class="wm-text" aria-hidden="true">{[...'Rapdfly'].map(c => <span class="wm-ch">{c}</span>)}</span></a>
+        <p class="t-small"><b>A value-adding service provider.</b> Enterprise systems, cloud and products of our own, from Bangalore and Frankfurt, since {site.founded}.</p>
       </div>
       <div><span class="t-label">Explore</span><ul><li><a href="/#products">Products</a></li><li><a href="/#services">Services</a></li><li><a href="/#process">How we work</a></li><li><a href={contact.businessOs} target="_blank" rel="noopener">Business OS</a></li></ul></div>
       <div><span class="t-label">Company</span><ul><li><a href="/about">About</a></li><li><a href="/about#team">Founders</a></li><li><a href="/careers">Careers</a></li><li><a href="/#contact">Contact</a></li></ul></div>
       <div><span class="t-label">Elsewhere</span><ul><li><a href={contact.linkedin} target="_blank" rel="noopener">LinkedIn</a></li><li><a href={contact.instagram} target="_blank" rel="noopener">Instagram</a></li><li><a href={`mailto:${contact.email}`}>Email</a></li></ul></div>
     </div>
-    <div class="wordmark" aria-hidden="true" data-wordmark><img src="/logo.svg" alt=""><span class="wm-text">{[...'Rapdfly'].map(c => <span class="wm-ch">{c}</span>)}</span></div>
-    <div class="foot-base"><span class="t-small">© {year} {site.legal}. All rights reserved.</span><a class="link t-small" href="/#top">Back to top <i class="ph ph-arrow-up"></i></a></div>
+    <div class="foot-base">
+      <span class="t-small">© {year} {site.legal}</span>
+      <span class="foot-legal"><a class="t-small" href="/imprint">Imprint</a><a class="t-small" href="/privacy">Privacy</a><a class="t-small" href="/terms">Terms</a></span>
+      <span class="t-small foot-rules"><i class="ph ph-shield-check" aria-hidden="true"></i>Our products follow GDPR, the EU AI Act and EU product rules</span>
+      <a class="link t-small foot-top" href="/#top">Back to top <i class="ph ph-arrow-up"></i></a>
+    </div>
   </div>
 </footer>

@@ -4,7 +4,6 @@
    Sending uses the same /api/contact email as every other form. */
 import Base from '../../layouts/Base.astro';
 import ProductMedia from '../../components/ProductMedia.astro';
-import { Image } from 'astro:assets';
 import { products, earlyAccess } from '../../data/products';
 import { productNode, breadcrumbs } from '../../data/seo';
 import '../../styles/home.css';
@@ -38,8 +37,8 @@ const clip = (t: string, n = 158) => (t.length <= n ? t : t.slice(0, t.lastIndex
           <a class="btn btn--signal dm-cta" href="#request" data-lift style="--i:6">Request the demo<span class="btn-ico"><i class="ph ph-arrow-down"></i><i class="ph ph-arrow-down"></i></span></a>
         </div>
         <div class="dm-media bezel" data-lift style="--i:3"><div class="plate">
-          <div class:list={['dm-media-in', { 'is-visual': p.visual }]}>
-            <ProductMedia image={p.uiImage ?? p.image} shot={p.shot} tint={p.accent} visual={p.visual} ui facts={p.heroFacts} class={p.uiImage ? "is-shot" : undefined} alt={p.alt} widths={[640, 960, 1280]} sizes="(max-width: 960px) 100vw, 50vw" loading="eager" fetchpriority="high" />
+          <div class:list={['dm-media-in', { 'is-visual': p.cardVisual ?? p.visual }]}>
+            <ProductMedia image={p.uiImage ?? p.image} shot={p.shot} tint={p.accent} visual={p.cardVisual ?? p.visual} ui facts={p.heroFacts} class={p.uiImage ? "is-shot" : undefined} alt={p.alt} widths={[640, 960, 1280]} sizes="(max-width: 960px) 100vw, 50vw" loading="eager" fetchpriority="high" />
           </div>
         </div></div>
       </div>
@@ -63,7 +62,7 @@ const clip = (t: string, n = 158) => (t.length <= n ? t : t.slice(0, t.lastIndex
       <div class="wrap dm-request-grid">
         <aside class="dm-side">
           <div class="pass" data-pass>
-            <div class="pass-media"><ProductMedia image={p.image} shot={p.shot} tint={p.accent} visual={p.visual} width={720} class="is-on" /></div>
+            <div class="pass-media"><ProductMedia image={p.image} shot={p.shot} tint={p.accent} visual={p.cardVisual ?? p.visual} width={720} class="is-on" /></div>
             <div class="pass-main">
               <span class="t-label">Your demo request</span>
               <b class="pass-product">{p.name}</b>
@@ -92,11 +91,11 @@ const clip = (t: string, n = 158) => (t.length <= n ? t : t.slice(0, t.lastIndex
                   <span class="dp-q-label">{q.label}{!q.required && <span class="t-quiet"> (optional)</span>}</span>
                   {q.id === 'model' && p.models
                     ? <div class="model-picks">
-                        {p.models.map((m: any) => (
+                        {p.models.map((m: any, i: number) => (
                           <label class="model-pick">
                             <input type="radio" name={`q::${q.id}`} value={m.name}>
                             <span class="model-pick-card">
-                              <span class="model-pick-draw"><Image src={m.image} width={280} format="webp" alt={`${m.name} portable power station`} loading="lazy" decoding="async" /></span>
+                              <span class="model-meter" aria-hidden="true">{p.models.map((_: any, j: number) => <i class:list={{ on: j <= i }}></i>)}</span>
                               <b>{m.name}</b>
                               <dl>
                                 <div><dt>Capacity</dt><dd>{m.capacity}</dd></div>
@@ -144,7 +143,7 @@ const clip = (t: string, n = 158) => (t.length <= n ? t : t.slice(0, t.lastIndex
 
             <div class="dm-submit">
               <button class="btn btn--signal" type="submit"><span>Send my request</span><span class="btn-ico"><i class="ph ph-paper-plane-tilt"></i><i class="ph ph-paper-plane-tilt"></i></span></button>
-              <p class="form-note"><i class="ph ph-lock-simple"></i>Goes to the Rapdfly team by email. Never shared.</p>
+              <p class="form-note"><i class="ph ph-lock-simple"></i><span>Goes to the Rapdfly team by email. Never shared. <a href="/privacy#write">Privacy</a></span></p>
             </div>
             <p class="form-status" role="status" aria-live="polite"></p>
           </form>
@@ -244,11 +243,12 @@ const clip = (t: string, n = 158) => (t.length <= n ? t : t.slice(0, t.lastIndex
   .model-pick { position: relative; cursor: pointer; }
   .model-pick input { position: absolute; opacity: 0; pointer-events: none; }
   .model-pick-card { position: relative; display: grid; align-content: start; gap: 8px; height: 100%; padding: 14px; border-radius: 18px; border: 1px solid var(--line-2); background: var(--surface); transition: border-color var(--d-ui) ease, background-color var(--d-ui) ease, transform var(--d-press) var(--ease-out); }
-  .model-pick-draw { display: flex; align-items: flex-end; justify-content: center; height: 96px; }
-  .model-pick-draw img { width: 100%; height: 96px; object-fit: contain; }
+  .model-meter { display: flex; gap: 3px; width: calc(100% - 28px); margin: 4px 0 6px; }
+  .model-meter i { flex: 1; height: 8px; border-radius: 3px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
+  .model-meter i.on { background: var(--acc); box-shadow: none; }
   .model-pick-card b { font-size: 1rem; }
   .model-pick-card dl { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; margin: 0; }
-  .model-pick-card dt { font-size: .6875rem; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
+  .model-pick-card dt { font-size: .6875rem; font-weight: 650; letter-spacing: 0; color: var(--text-3); }
   .model-pick-card dd { margin: 1px 0 0; font-size: .8125rem; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
   .model-pick-card dl > div:last-child { grid-column: 1 / -1; }
   .model-pick-tag { justify-self: start; display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: var(--r-pill); background: var(--surface-2); font-size: .75rem; color: var(--text-2); }
@@ -270,7 +270,7 @@ const clip = (t: string, n = 158) => (t.length <= n ? t : t.slice(0, t.lastIndex
   .pass-main { padding: 20px 24px 22px; display: grid; gap: 14px; }
   .pass-product { font-family: var(--font-display); font-stretch: var(--display-stretch); font-size: clamp(1.75rem, 1.4rem + 1vw, 2.25rem); font-weight: 750; letter-spacing: -.035em; line-height: 1; }
   .pass-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; margin: 0; }
-  .pass-fields dt, .pass-answers dt { font-size: .6875rem; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; color: var(--text-3); }
+  .pass-fields dt, .pass-answers dt { font-size: .6875rem; font-weight: 650; letter-spacing: 0; color: var(--text-3); }
   .pass-fields dd { margin: 2px 0 0; font-weight: 600; min-height: 1.5em; overflow-wrap: anywhere; }
   .pass-fields dd.is-empty { color: var(--text-3); font-weight: 400; }
   .pass-fields dd.is-fresh, .pass-answers div { animation: pass-tick 450ms var(--ease-out); }
@@ -283,8 +283,8 @@ const clip = (t: string, n = 158) => (t.length <= n ? t : t.slice(0, t.lastIndex
   .pass-tear::before, .pass-tear::after { content: ""; position: absolute; top: -13px; width: 24px; height: 24px; border-radius: 50%; background: var(--bg-sunk); border: 1px solid var(--line); }
   .pass-tear::before { left: -35px; clip-path: inset(0 0 0 50%); }
   .pass-tear::after { right: -35px; clip-path: inset(0 50% 0 0); }
-  .pass-foot { display: flex; justify-content: space-between; gap: 12px; padding: 16px 24px 20px; font-size: .75rem; font-weight: 600; letter-spacing: .04em; color: var(--text-3); text-transform: uppercase; }
-  .pass-stamp { position: absolute; right: 22px; top: 50%; padding: 6px 14px; border: 3px solid var(--acc); border-radius: 10px; color: var(--acc); font-size: 1.125rem; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; opacity: 0; transform: rotate(-14deg) scale(2.2); pointer-events: none; }
+  .pass-foot { display: flex; justify-content: space-between; gap: 12px; padding: 16px 24px 20px; font-size: .75rem; font-weight: 600; letter-spacing: 0; color: var(--text-3); }
+  .pass-stamp { position: absolute; right: 22px; top: 50%; padding: 6px 14px; border: 3px solid var(--acc); border-radius: 10px; color: var(--acc); font-size: 1.125rem; font-weight: 750; letter-spacing: 0; opacity: 0; transform: rotate(-14deg) scale(2.2); pointer-events: none; }
   .pass.is-stamped .pass-stamp { animation: stamp 520ms cubic-bezier(.2, 1.4, .4, 1) forwards; }
   @keyframes stamp { to { opacity: .92; transform: rotate(-14deg) scale(1); } }
   @media (max-width: 960px) {
@@ -309,6 +309,7 @@ const clip = (t: string, n = 158) => (t.length <= n ? t : t.slice(0, t.lastIndex
 
 <script>
   import { sendEnquiry, validate } from '../../scripts/send';
+  import { sentMark, glide } from '../../scripts/sent';
   import { scrollToTarget, reduce } from '../../scripts/motion';
 
   type Plan = { id: string; title: string; length: string; questions: { id: string; label: string; pass?: string; required: boolean }[] };
@@ -381,8 +382,12 @@ const clip = (t: string, n = 158) => (t.length <= n ? t : t.slice(0, t.lastIndex
       });
       pass.classList.add('is-stamped');
       done.querySelector('[data-done-line]')!.textContent = `Your request for the ${plan.title} has gone to our team by email. We'll reply to ${d.email} within one business day to arrange it.`;
+      const box = form.parentElement!, from = box.offsetHeight;
+      done.querySelector('.dm-done-ico')!.outerHTML = sentMark();
       form.hidden = true; done.hidden = false;
-      if (!reduce) done.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 600, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
+      glide(box, from, 620);
+      if (!reduce) done.querySelectorAll<HTMLElement>(':scope > :not(.sent-ico)').forEach((el, i) =>
+        el.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 620, delay: 560 + i * 100, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'backwards' }));
       scrollToTarget(document.getElementById('request')!, -24);
     } catch (err) {
       status.dataset.state = 'error';
