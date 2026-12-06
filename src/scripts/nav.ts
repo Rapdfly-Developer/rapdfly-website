@@ -33,14 +33,31 @@ if (nav) {
     pill.style.transform = `translateX(${a.offsetLeft}px)`;
     pill.style.opacity = '1';
   };
-  links.forEach(a => a.addEventListener('pointerenter', () => place(a)));
+  /* Hover only counts once the mouse has really moved on this page. When a page
+     opens, or the nav changes shape, links slide under a still cursor; the
+     browser calls that a hover, and the pill would jump to the wrong link. */
+  let armed = false;
+  let last: { x: number; y: number } | null = null;
+  addEventListener('pointermove', e => {
+    if (armed) return;
+    if (last && (Math.abs(e.clientX - last.x) > 2 || Math.abs(e.clientY - last.y) > 2)) {
+      armed = true;
+      // Already resting on a link? Now that the move is real, the pill can go there
+      const over = links.find(a => a.matches(':hover'));
+      if (over) place(over);
+    }
+    else if (!last) last = { x: e.clientX, y: e.clientY };
+  }, { passive: true });
+  links.forEach(a => a.addEventListener('pointerenter', e => { if (armed || e.pointerType !== 'mouse') place(a); }));
   ul.addEventListener('pointerleave', () => place(active));
 
   /* Wide at the top, an island after 80px; the ring around the logo is page progress */
   ScrollTrigger.create({
     start: 0, end: 'max',
     onUpdate: self => {
-      nav.classList.toggle('is-island', self.scroll() > 80);
+      const island = self.scroll() > 80;
+      if (island !== nav.classList.contains('is-island')) { armed = false; last = null; }
+      nav.classList.toggle('is-island', island);
       nav.style.setProperty('--nav-p', self.progress.toFixed(4));
     },
   });
