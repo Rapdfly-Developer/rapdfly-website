@@ -1,0 +1,144 @@
+---
+/* Privacy Policy for rapdfly.com. Written from what the site actually does:
+   - three forms (contact, demo request, careers) send an email through Zoho Mail,
+     api/contact.js, with the sender's IP address added for spam review
+   - hosted on Vercel; server logs and a 10-minute in-memory rate limit by IP
+   - fonts and icons served from our own domain; no cookies, no analytics, no embeds
+   - one item in localStorage: the light or dark theme the visitor picked
+   Covers the GDPR (office in Frankfurt) and India's DPDP Act 2023. Changeable
+   facts (contact address, how long we keep things) live in data/site.ts. */
+import Base from '../layouts/Base.astro';
+import { site, contact, legal } from '../data/site';
+import { breadcrumbs } from '../data/seo';
+import '../styles/home.css';
+import '../styles/legal.css';
+
+const toc = [
+  ['visit', 'Visiting the site'], ['write', 'Writing to us'], ['apply', 'Applying for a job'],
+  ['device', 'Your device'], ['others', 'Who else handles it'], ['products', 'Our products and client work'],
+  ['rights', 'Your rights'],
+];
+---
+<Base title="Privacy Policy | Rapdfly" description="How Rapdfly handles personal data on rapdfly.com: what our forms collect, why, who handles it, how long we keep it and your rights under the GDPR and India's DPDP Act." schema={[breadcrumbs([{ name: 'Privacy Policy', path: '/privacy' }])]}>
+  <section class="im-hero" id="top">
+    <div class="im-glow" aria-hidden="true"></div>
+    <div class="wrap im-in">
+      <h1 class="t-display im-title" data-lift>Privacy Policy</h1>
+      <p class="t-lead" data-lift style="--i:1">What happens to your data when you visit rapdfly.com or write to us, and what you can ask of us. We keep it short because we collect very little.</p>
+    </div>
+  </section>
+
+  <section class="im-body">
+    <div class="wrap im-in">
+      <div class="im-facts">
+        <div class="im-fact">
+          <h2>Who is responsible</h2>
+          <p><b>{site.legal}</b><br />{contact.address}, India<br />Office in Germany: {contact.deStreet}<br />Privacy questions <a href={`mailto:${legal.email}`}>{legal.email}</a></p>
+        </div>
+        <div class="im-fact">
+          <h2>What we collect</h2>
+          <p>Only what you type into one of our forms, and the basic technical data every website receives when a page is loaded.</p>
+        </div>
+        <div class="im-fact">
+          <h2>What we don't do</h2>
+          <p>No cookies, no analytics, no advertising and no tracking across sites. Our fonts and icons come from our own server, so loading a page tells nobody else that you visited.</p>
+        </div>
+        <div class="im-fact">
+          <h2>Where it goes</h2>
+          <p>Form messages arrive in our company mailbox at Zoho Mail. The site runs on Vercel. We never sell personal data or share it for marketing.</p>
+        </div>
+      </div>
+
+      <ul class="lg-toc" aria-label="On this page">
+        {toc.map(([id, label]) => <li><a href={`#${id}`}>{label}</a></li>)}
+      </ul>
+
+      <div class="lg-sections">
+        <section id="visit">
+          <h2>Visiting the site</h2>
+          <p>When your browser loads a page, our host Vercel receives the technical details any web server needs to answer: your IP address, the date and time, the page asked for, the referring page, and your browser and operating system.</p>
+          <p>We use them only to deliver the site, keep it secure and find faults. They are kept in Vercel's server logs for a short time and then deleted. We don't combine them with anything else, and we don't use them to work out who you are.</p>
+          <p>Legal basis: our legitimate interest in running a safe, working website, Art. 6 para. 1 lit. f GDPR.</p>
+        </section>
+
+        <section id="write">
+          <h2>Writing to us</h2>
+          <p>Our contact form, the demo request on each product page and the careers form all work the same way: what you enter is sent to us as an email and is not stored on the website.</p>
+          <h3>What the forms ask for</h3>
+          <ul>
+            <li><b>Contact form:</b> your name, work email and message, and if you choose, your company, phone number, the service you're interested in and how you'd like to work with us.</li>
+            <li><b>Demo request:</b> your name and work email, and if you choose, your company, phone number, the format and timing you prefer, and a note.</li>
+          </ul>
+          <h3>Keeping spam out without tracking you</h3>
+          <p>We don't use a CAPTCHA or any outside spam service. Instead, the form checks how quickly it was filled in, includes a hidden field that only bots fill, and allows each IP address three messages in ten minutes. That count is held in memory for ten minutes and then forgotten. Your IP address is added to the email we receive, so we can recognise and report abuse.</p>
+          <h3>Why, and for how long</h3>
+          <p>We use your details to answer you, prepare a proposal or arrange the demo you asked for. Legal basis: steps you asked for before a possible contract, Art. 6 para. 1 lit. b GDPR, and for the spam checks, our legitimate interest, Art. 6 para. 1 lit. f GDPR.</p>
+          <p>We keep enquiries for {legal.keepEnquiries}, so we can follow up on the conversation. If we go on to work together, the contract and the laws on business records decide how long we keep it, up to ten years for accounts and invoices.</p>
+        </section>
+
+        <section id="apply">
+          <h2>Applying for a job</h2>
+          <p>The careers form sends us your name, email, the role and experience you choose, what you'd like to work on, a link to your CV or profile, and your phone number if you add it. Only the founders and the people deciding on your application see it.</p>
+          <p>We use it only to consider you for a role. Legal basis: steps before a possible employment contract, Art. 6 para. 1 lit. b GDPR. If we don't hire you, we delete your application {legal.keepApplications}. If we'd like to keep it for a later opening, we will ask you first.</p>
+          <p>Your link points to a page you control, such as LinkedIn or a file share. We open it to read your CV, and we don't copy your profile anywhere else.</p>
+        </section>
+
+        <section id="device">
+          <h2>Your device</h2>
+          <p>We don't set cookies. The site stores a single setting in your browser: whether you chose the light or dark theme, so the next page opens the same way. It never leaves your device, and you can delete it by clearing your browser's site data.</p>
+          <p>Because it only does what you asked for, it needs no consent, § 25 para. 2 no. 2 TDDDG. Our pages also ask your browser to load the next likely page in advance, which makes moving around the site faster and sends nothing to anyone but our own server.</p>
+        </section>
+
+        <section id="others">
+          <h2>Who else handles it</h2>
+          <p>Two service providers handle data for us, each under a data processing agreement that binds them to our instructions:</p>
+          <ul>
+            <li><b>Vercel Inc.</b>, United States, hosts the website and runs the form.</li>
+            <li><b>Zoho Corporation</b>, India, provides our company email, where form messages arrive.</li>
+          </ul>
+          <p>This means data can be handled outside the European Union, in the United States and in India. Where the EU has not found a country's protection adequate, the transfer is covered by the European Commission's Standard Contractual Clauses in those agreements.</p>
+          <p>We share personal data with anyone else only if the law requires it, for example a court order, or if you ask us to.</p>
+        </section>
+
+        <section id="products">
+          <h2>Our products and client work</h2>
+          <p>This policy covers rapdfly.com. Our software products have their own privacy notices, shown when you sign up or sign in: Business OS at app.rapdfly.com, RF Tessera at tessera.rapdfly.com and RF Health at ppmsai.com.</p>
+          <p>When we build or run systems for a client, such as an ERP, CRM or IoT platform, the data in them belongs to the client. We handle it only on their instructions, under a data processing agreement signed with the contract. That work is run under our information security management system, certified to ISO/IEC 27001:2022.</p>
+        </section>
+
+        <section id="safe">
+          <h2>How we keep it safe</h2>
+          <p>Everything between your browser and our site travels encrypted over HTTPS. Form messages go straight to a company mailbox that only our team can open. We collect as little as we can, because data we don't have can't be lost.</p>
+        </section>
+
+        <section id="rights">
+          <h2>Your rights</h2>
+          <p>Write to <a href={`mailto:${legal.email}`}>{legal.email}</a> and we'll answer within one month. We may ask you to confirm who you are before we share or change anything. You can ask us to:</p>
+          <ul>
+            <li>tell you what data we hold about you and give you a copy</li>
+            <li>correct it, complete it or delete it</li>
+            <li>stop or limit using it, or object to uses based on our legitimate interest</li>
+            <li>send it to you or another provider in a common format</li>
+            <li>withdraw any consent you gave, with effect from then on</li>
+          </ul>
+          <h3>In the European Union</h3>
+          <p>These are your rights under Articles 15 to 21 GDPR. You can also complain to a data protection authority, for example where you live or the one for our Frankfurt office: the Hessian Commissioner for Data Protection and Freedom of Information, Wiesbaden.</p>
+          <h3>In India</h3>
+          <p>Under the Digital Personal Data Protection Act, 2023 you can ask for a summary of your data and who it was shared with, have it corrected, completed or erased, and nominate someone to act for you if you die or can no longer do so yourself. Send any grievance to the address above first. If we don't resolve it, you can take it to the Data Protection Board of India.</p>
+        </section>
+
+        <section id="children">
+          <h2>Children</h2>
+          <p>Our site and services are meant for businesses and adults. We don't knowingly collect data from anyone under 18. If you think a child has sent us their details, tell us and we'll delete them.</p>
+        </section>
+
+        <section id="changes">
+          <h2>Changes</h2>
+          <p>If we change what we collect or who handles it, we update this page first and change the date below. See also our <a href="/terms">Terms of Use</a> and <a href="/imprint">Imprint</a>.</p>
+        </section>
+      </div>
+
+      <p class="im-updated">Last updated {legal.privacyUpdated}</p>
+    </div>
+  </section>
+</Base>

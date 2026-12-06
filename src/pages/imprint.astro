@@ -8,6 +8,7 @@ import { site, contact, imprint } from '../data/site';
 import { founders } from '../data/about';
 import { breadcrumbs } from '../data/seo';
 import '../styles/home.css';
+import '../styles/legal.css';
 
 const updated = '4 December 2026';
 const roleOf = (name: string) => founders.find(f => f.name === name)?.role;
@@ -76,34 +77,3 @@ const tax = [
     </div>
   </section>
 </Base>
-
-<style>
-  /* A soft red wash at the top, then plain text held together by spacing */
-  .im-hero { position: relative; padding: clamp(128px, 17vh, 184px) 0 clamp(40px, 5vw, 64px); overflow: clip; }
-  .im-glow { position: absolute; inset: 0; pointer-events: none;
-    background:
-      radial-gradient(55% 85% at 85% 0%, color-mix(in oklab, var(--r-500) 18%, transparent), transparent 70%),
-      radial-gradient(40% 60% at 10% 10%, color-mix(in oklab, var(--r-500) 6%, transparent), transparent 70%),
-      linear-gradient(180deg, var(--surface), var(--bg)); }
-  .im-in { position: relative; max-width: 960px; }
-  .im-hero .im-in { display: grid; gap: 14px; }
-  .im-title { margin: 0; font-size: clamp(2.75rem, 1.6rem + 4vw, 5.25rem); }
-  .im-hero .t-lead { max-width: 46ch; margin: 0; }
-
-  .im-body { padding: clamp(24px, 3vw, 40px) 0 var(--section); }
-  .im-body h2 { margin: 0 0 10px; font-size: 1.0625rem; font-weight: 650; letter-spacing: -.01em; color: var(--text); }
-  .im-body p { margin: 0; font-size: 1rem; line-height: 1.7; color: var(--text-2); }
-  .im-body b { color: var(--text); font-weight: 650; }
-  .im-body a { color: var(--text); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--r-500) 40%, transparent); text-underline-offset: 3px; transition: text-decoration-color 200ms ease; }
-  .im-body a:hover { text-decoration-color: var(--r-500); }
-
-  /* The facts: a calm two-column grid, a short red tick above each heading */
-  .im-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(36px, 4vw, 52px) clamp(32px, 6vw, 88px); }
-  .im-fact h2::before { content: ""; display: block; width: 18px; height: 3px; margin-bottom: 12px; border-radius: 2px; background: var(--r-500); }
-
-  /* The legal text: one comfortable reading column */
-  .im-legal { display: grid; gap: 36px; max-width: 68ch; margin-top: clamp(72px, 9vw, 112px); }
-  .im-updated { margin-top: 56px !important; font-size: .875rem !important; color: var(--text-3) !important; }
-
-  @media (max-width: 720px) { .im-facts { grid-template-columns: minmax(0, 1fr); } }
-</style>

@@ -175,6 +175,7 @@
   .foot-base { display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap; margin-top: clamp(40px, 5vw, 64px); padding-top: 20px; border-top: 1px solid var(--line); }
   .foot-base a:not(.link) { color: var(--text-2); }
   .foot-base a:not(.link):hover { color: var(--text); }
+  .foot-legal { display: inline-flex; gap: 20px; }
   .foot-rules { display: inline-flex; align-items: center; gap: 6px; color: var(--text-3); }
   .foot-rules i { color: var(--dpp); font-size: 1.05em; }
   .foot-top { margin-left: auto; }

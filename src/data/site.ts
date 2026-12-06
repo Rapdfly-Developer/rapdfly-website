@@ -44,6 +44,19 @@ export const imprint = {
   gstin: '',
 };
 
+/** Facts for the Privacy Policy and Terms of Use. Change them here and both pages follow. */
+export const legal = {
+  /** Where privacy requests and questions about the terms go */
+  email: contact.email,
+  /** How long we keep what people send us. Confirm before publishing changes. */
+  keepEnquiries: '24 months after our last contact',
+  keepApplications: '6 months after we tell you our decision',
+  /** Courts for disputes about the website (businesses) */
+  courts: 'Bengaluru, India',
+  privacyUpdated: '6 December 2026',
+  termsUpdated: '6 December 2026',
+};
+
 /** Sections of the home page. Nav links point at the ones with `nav: true`. */
 export const sections = [
   { id: 'top', name: 'Home' },
