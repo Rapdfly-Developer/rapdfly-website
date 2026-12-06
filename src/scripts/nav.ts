@@ -37,6 +37,7 @@ if (nav) {
      opens, or the nav changes shape, links slide under a still cursor; the
      browser calls that a hover, and the pill would jump to the wrong link. */
   let armed = false;
+  let holding = false;
   let last: { x: number; y: number } | null = null;
   addEventListener('pointermove', e => {
     if (armed) return;
@@ -56,8 +57,11 @@ if (nav) {
     start: 0, end: 'max',
     onUpdate: self => {
       const island = self.scroll() > 80;
-      if (island !== nav.classList.contains('is-island')) { armed = false; last = null; }
-      nav.classList.toggle('is-island', island);
+      // While a new page holds the last page's shape, leave the shape to arrive()
+      if (!holding) {
+        if (island !== nav.classList.contains('is-island')) { armed = false; last = null; }
+        nav.classList.toggle('is-island', island);
+      }
       nav.style.setProperty('--nav-p', self.progress.toFixed(4));
     },
   });
@@ -106,6 +110,7 @@ if (nav) {
       return;
     }
     // Start where the last page left off, with motion held
+    holding = true;
     root.classList.add('nav-instant');
     nav.classList.toggle('is-island', prev.island);
     if (pill) {
@@ -114,7 +119,7 @@ if (nav) {
     }
     void nav.offsetWidth;
     // Then glide to this page's own state
-    soon(() => { root.classList.remove('nav-instant'); settle(); });
+    soon(() => { holding = false; root.classList.remove('nav-instant'); settle(); });
   };
   if (!document.prerendering) arrive();
   addEventListener('pagereveal', arrive);

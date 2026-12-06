@@ -48,6 +48,7 @@ import { serviceOptions } from '../data/services';
 
 <script>
   import { sendEnquiry, validate } from '../scripts/send';
+  import { showSent } from '../scripts/sent';
 
   /* Same payload and spam layers as the current site: honeypot "website", fill time "elapsed" */
   const form = document.querySelector<HTMLFormElement>('#contact-form')!;
@@ -67,8 +68,13 @@ import { serviceOptions } from '../data/services';
         engagementModel: d.engagementModel, service: d.service, message: d.message,
         website: d.website || '', elapsed: Date.now() - renderedAt,
       });
-      status.dataset.state = 'ok'; status.textContent = 'Message received. We will reply within one business day.';
+      const first = (d.firstName || '').trim().split(' ')[0];
       form.reset();
+      showSent(form, {
+        title: first ? `Thanks, ${first}. Message sent.` : 'Message sent.',
+        line: `It's with our team now. We'll reply to ${d.email} within one business day.`,
+        again: 'Send another message',
+      });
     } catch (err) {
       status.dataset.state = 'error';
       status.textContent = `${(err as Error).message} You can also write to gowtham@rapdfly.com.`;

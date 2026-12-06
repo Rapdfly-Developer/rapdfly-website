@@ -309,6 +309,7 @@ const clip = (t: string, n = 158) => (t.length <= n ? t : t.slice(0, t.lastIndex
 
 <script>
   import { sendEnquiry, validate } from '../../scripts/send';
+  import { sentMark, glide } from '../../scripts/sent';
   import { scrollToTarget, reduce } from '../../scripts/motion';
 
   type Plan = { id: string; title: string; length: string; questions: { id: string; label: string; pass?: string; required: boolean }[] };
@@ -381,8 +382,12 @@ const clip = (t: string, n = 158) => (t.length <= n ? t : t.slice(0, t.lastIndex
       });
       pass.classList.add('is-stamped');
       done.querySelector('[data-done-line]')!.textContent = `Your request for the ${plan.title} has gone to our team by email. We'll reply to ${d.email} within one business day to arrange it.`;
+      const box = form.parentElement!, from = box.offsetHeight;
+      done.querySelector('.dm-done-ico')!.outerHTML = sentMark();
       form.hidden = true; done.hidden = false;
-      if (!reduce) done.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 600, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
+      glide(box, from, 620);
+      if (!reduce) done.querySelectorAll<HTMLElement>(':scope > :not(.sent-ico)').forEach((el, i) =>
+        el.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 620, delay: 560 + i * 100, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'backwards' }));
       scrollToTarget(document.getElementById('request')!, -24);
     } catch (err) {
       status.dataset.state = 'error';

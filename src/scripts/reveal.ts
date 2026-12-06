@@ -83,6 +83,25 @@ revealables.forEach(el => {
 // Off-screen content keeps its entrance: hide it again once the first frame is out
 if (arriving) requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('vt-arrive')));
 
+/* A prepared page opening at a section (motion.ts): what is on screen there is
+   simply shown, the same as any other arrival, instead of making its entrance */
+addEventListener('rf:arrived', () => {
+  root.classList.add('vt-arrive');
+  revealables.forEach(el => {
+    if (el.classList.contains('is-in')) return;
+    const target = el.hasAttribute('data-door') ? el.parentElement! : el;
+    const r = target.getBoundingClientRect();
+    if (r.top < innerHeight && r.bottom > 0 && !target.closest('[hidden]')) {
+      el.classList.add('is-in', 'is-settled');
+      if (el.hasAttribute('data-count')) countUp(el);
+      io.unobserve(target);
+    }
+  });
+  let done = false;
+  const lift = () => { if (!done) { done = true; root.classList.remove('vt-arrive'); } };
+  requestAnimationFrame(() => requestAnimationFrame(lift)); setTimeout(lift, 120);
+});
+
 /** Replay entrances inside a container, e.g. when a tab panel opens */
 export function replay(scope: HTMLElement) {
   const els = scope.querySelectorAll<HTMLElement>('[data-lift],[data-door],[data-split]');

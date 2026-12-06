@@ -1,6 +1,7 @@
 ---
 import '@fontsource-variable/open-sans/wdth.css';
 import '@fontsource-variable/open-sans/wdth-italic.css';
+import fontLatin from '@fontsource-variable/open-sans/files/open-sans-latin-wdth-normal.woff2?url';
 import '@phosphor-icons/web/regular';
 import '@phosphor-icons/web/light';
 import '../styles/system.css';
@@ -19,6 +20,15 @@ interface Props {
 }
 const { title = site.title, description = site.description, schema = [], image = '/og.png' } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+/* Every other page keeps the home page prepared in the background, so section
+   links (Product passports, Products, Services…) open it at once. One page only,
+   to keep memory low; the rest is prepared when the pointer rests on a link. */
+const isHome = Astro.url.pathname === '/' || Astro.url.pathname === '/index.html';
+const others = { where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/api/*' } }] } };
+const speculation = JSON.stringify({
+  prefetch: [{ ...others, eagerness: 'eager' }],
+  prerender: [...(isHome ? [] : [{ source: 'list', urls: ['/'], eagerness: 'immediate' }]), { ...others, eagerness: 'moderate' }],
+});
 const ogImage = new URL(image, Astro.site);
 /* One graph per page: the organisation and website, plus this page's own nodes */
 const graph = { '@context': 'https://schema.org', '@graph': [organization, website, { '@type': 'WebPage', '@id': `${canonical}#webpage`, url: String(canonical), name: title, description, isPartOf: { '@id': `${site.url}/#website` }, about: { '@id': `${site.url}/#organization` }, inLanguage: 'en' }, ...schema] };
@@ -47,6 +57,7 @@ const graph = { '@context': 'https://schema.org', '@graph': [organization, websi
   <meta name="twitter:title" content={title}>
   <meta name="twitter:description" content={description}>
   <meta name="twitter:image" content={ogImage}>
+  <link rel="preload" href={fontLatin} as="font" type="font/woff2" crossorigin>
   <link rel="apple-touch-icon" href="/rf-favicon.png">
   <link rel="sitemap" href="/sitemap-index.xml">
   <script type="application/ld+json" set:html={JSON.stringify(graph)} />
@@ -64,8 +75,8 @@ const graph = { '@context': 'https://schema.org', '@graph': [organization, websi
       }
     } catch (e) {}
   </script>
-  <!-- Fetch linked pages ahead (cheap), and fully prepare only the one under the pointer, to keep memory low -->
-  <script type="speculationrules" is:inline>{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/api/*"}}]},"eagerness":"eager"}],"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/api/*"}}]},"eagerness":"moderate"}]}</script>
+  <!-- Fetch linked pages ahead (cheap); prepare the home page, and the page under the pointer -->
+  <script type="speculationrules" is:inline set:html={speculation}></script>
   <!-- Hold the first frame until the page is parsed, so a link to a section opens right at it (Chrome; others ignore) -->
   <link rel="expect" href="#rf-end" blocking="render">
   <slot name="head" />
@@ -81,9 +92,17 @@ const graph = { '@context': 'https://schema.org', '@graph': [organization, websi
   <!-- Opening a link to a section (e.g. /#dpp): settle at it before anything is drawn -->
   <script is:inline>
     (function () {
-      var h = location.hash, el;
-      if (!h || h.length < 2) return;
-      try { el = document.querySelector(decodeURIComponent(h)); } catch (e) { return; }
+      var h = location.hash, id = '', el;
+      if (h && h.length > 1) { try { id = decodeURIComponent(h.slice(1)); } catch (e) { return; } }
+      else {
+        // A section link from another page arrives as plain / (see motion.ts)
+        try {
+          var g = JSON.parse(sessionStorage.getItem('rf-goto') || 'null');
+          if (g && Date.now() - g.t < 10000) { id = g.id; sessionStorage.removeItem('rf-goto'); history.replaceState(history.state, '', '#' + id); }
+        } catch (e) {}
+      }
+      if (!id) return;
+      el = document.getElementById(id);
       if (!el) return;
       window.__rfHashTarget = el;
       el.scrollIntoView({ block: 'start', behavior: 'instant' });
@@ -93,6 +112,7 @@ const graph = { '@context': 'https://schema.org', '@graph': [organization, websi
   <script>
     import '../scripts/motion';
     import '../scripts/reveal';
+    import '../scripts/sent';
     import '../scripts/nav';
   </script>
 </body>

@@ -342,6 +342,34 @@ p { margin: 0; text-wrap: pretty; }
 .form-status[data-state="ok"] { color: var(--ok-500); }
 .form-status[data-state="error"] { color: var(--signal-ink); }
 
+/* A sent form: the card turns into a short message with a tick that draws
+   itself (scripts/sent.ts). Everything else in the card steps aside. */
+.is-sent { display: grid !important; align-content: center; }
+.is-sent > :not(.sent) { display: none !important; }
+.sent { display: none; }
+.is-sent > .sent { display: grid; justify-items: center; align-content: center; gap: 12px; padding: clamp(28px, 5vw, 56px) 12px; text-align: center; }
+.sent-ico { position: relative; display: grid; place-items: center; width: 80px; height: 80px; margin-bottom: 6px; }
+.sent-mark { width: 80px; height: 80px; overflow: visible; }
+.sent-ring { fill: color-mix(in oklab, var(--ok-500) 9%, transparent); stroke: var(--ok-500); stroke-width: 3; stroke-dasharray: 176; stroke-dashoffset: 176; transform: rotate(-90deg); transform-origin: 32px 32px; animation: sent-draw 720ms cubic-bezier(.65, 0, .35, 1) 120ms forwards; }
+.sent-tick { fill: none; stroke: var(--ok-500); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 36; stroke-dashoffset: 36; animation: sent-draw 420ms cubic-bezier(.65, 0, .35, 1) 720ms forwards; }
+.sent-burst { position: absolute; inset: 0; pointer-events: none; }
+.sent-burst i { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: var(--r-500); opacity: 0; animation: sent-burst 760ms cubic-bezier(.2, .8, .2, 1) calc(820ms + var(--d, 0ms)) forwards; }
+.sent-burst i:nth-child(even) { width: 4px; height: 4px; margin: -2px; background: var(--ok-500); }
+.sent > :not(.sent-ico) { opacity: 0; animation: sent-rise 620ms cubic-bezier(.22, 1, .36, 1) forwards; }
+.sent > .sent-title { animation-delay: 560ms; }
+.sent > .sent-line { animation-delay: 660ms; }
+.sent > .sent-again { animation-delay: 780ms; margin-top: 8px; }
+.sent-title { margin: 0; font-size: clamp(1.375rem, 1.2rem + .6vw, 1.75rem); letter-spacing: -.02em; }
+.sent-line { margin: 0; max-width: 46ch; color: var(--text-2); line-height: 1.6; }
+@keyframes sent-draw { to { stroke-dashoffset: 0; } }
+@keyframes sent-burst { 0% { opacity: 0; transform: rotate(var(--a)) translateY(-30px) scale(.4); } 25% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-58px) scale(1); } }
+@keyframes sent-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .sent-ring, .sent-tick { animation: none; stroke-dashoffset: 0; }
+  .sent > :not(.sent-ico) { animation: none; opacity: 1; }
+  .sent-burst { display: none; }
+}
+
 /* 4.7 Navigation: "Island". Wide and quiet at the top of the page; on scroll it
    morphs into a floating island with a progress ring around the mark. The links
    are the page's sections, and a pill glides to whichever one you are reading. -- */
