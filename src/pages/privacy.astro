@@ -57,7 +57,7 @@ const toc = [
         <section id="visit">
           <h2>Visiting the site</h2>
           <p>When your browser loads a page, our host Vercel receives the technical details any web server needs to answer: your IP address, the date and time, the page asked for, the referring page, and your browser and operating system.</p>
-          <p>We use them only to deliver the site, keep it secure and find faults. They are kept in Vercel's server logs for a short time and then deleted. We don't combine them with anything else, and we don't use them to work out who you are.</p>
+          <p>We use them only to deliver the site, keep it secure and find faults. They are kept in Vercel's server logs for a few days at most and then deleted. We don't combine them with anything else, and we don't use them to work out who you are.</p>
           <p>Legal basis: our legitimate interest in running a safe, working website, Art. 6 para. 1 lit. f GDPR.</p>
         </section>
 
@@ -73,6 +73,7 @@ const toc = [
           <p>We don't use a CAPTCHA or any outside spam service. Instead, the form checks how quickly it was filled in, includes a hidden field that only bots fill, and allows each IP address three messages in ten minutes. That count is held in memory for ten minutes and then forgotten. Your IP address is added to the email we receive, so we can recognise and report abuse.</p>
           <h3>Why, and for how long</h3>
           <p>We use your details to answer you, prepare a proposal or arrange the demo you asked for. Legal basis: steps you asked for before a possible contract, Art. 6 para. 1 lit. b GDPR, and for the spam checks, our legitimate interest, Art. 6 para. 1 lit. f GDPR.</p>
+          <p>You don't have to give us any data. Without a name and an email address, though, we can't reply to you. Fields marked optional are exactly that.</p>
           <p>We keep enquiries for {legal.keepEnquiries}, so we can follow up on the conversation. If we go on to work together, the contract and the laws on business records decide how long we keep it, up to ten years for accounts and invoices.</p>
         </section>
 
@@ -96,8 +97,9 @@ const toc = [
             <li><b>Vercel Inc.</b>, United States, hosts the website and runs the form.</li>
             <li><b>Zoho Corporation</b>, India, provides our company email, where form messages arrive.</li>
           </ul>
-          <p>This means data can be handled outside the European Union, in the United States and in India. Where the EU has not found a country's protection adequate, the transfer is covered by the European Commission's Standard Contractual Clauses in those agreements.</p>
+          <p>This means data can be handled outside the European Union, in the United States and in India. Where the EU has not found a country's protection adequate, the transfer is covered by the European Commission's Standard Contractual Clauses in those agreements. Ask us and we'll send you a copy.</p>
           <p>We share personal data with anyone else only if the law requires it, for example a court order, or if you ask us to.</p>
+          <p>Our links to LinkedIn and Instagram are plain links, not embedded buttons, so those networks learn nothing about your visit unless you click through. Once you do, their own privacy policies apply.</p>
         </section>
 
         <section id="products">
@@ -109,6 +111,8 @@ const toc = [
         <section id="safe">
           <h2>How we keep it safe</h2>
           <p>Everything between your browser and our site travels encrypted over HTTPS. Form messages go straight to a company mailbox that only our team can open. We collect as little as we can, because data we don't have can't be lost.</p>
+          <p>Our security practices follow ISO/IEC 27001:2022, the standard India's IT rules name as a reasonable security practice, and our certificate is audited every year. We never ask for sensitive data through this site, such as passwords, bank or card details, health information or biometrics. Please don't put it in a message.</p>
+          <p>We don't make automated decisions about you, and we don't build profiles. Every message and application is read by a person.</p>
         </section>
 
         <section id="rights">
@@ -121,10 +125,16 @@ const toc = [
             <li>send it to you or another provider in a common format</li>
             <li>withdraw any consent you gave, with effect from then on</li>
           </ul>
+          <div class="lg-note">
+            <h3>Your right to object</h3>
+            <p>Where we use your data on the basis of our legitimate interest, you can object at any time for reasons arising from your situation, Art. 21 GDPR. We will then stop, unless we have compelling legitimate grounds or need the data to establish or defend legal claims. A short email to <a href={`mailto:${legal.email}`}>{legal.email}</a> is enough.</p>
+          </div>
           <h3>In the European Union</h3>
           <p>These are your rights under Articles 15 to 21 GDPR. You can also complain to a data protection authority, for example where you live or the one for our Frankfurt office: the Hessian Commissioner for Data Protection and Freedom of Information, Wiesbaden.</p>
           <h3>In India</h3>
-          <p>Under the Digital Personal Data Protection Act, 2023 you can ask for a summary of your data and who it was shared with, have it corrected, completed or erased, and nominate someone to act for you if you die or can no longer do so yourself. Send any grievance to the address above first. If we don't resolve it, you can take it to the Data Protection Board of India.</p>
+          <p>We handle what you send us because you chose to give it to us for a specific reason, such as asking for a demo. That is a legitimate use under section 7 of the Digital Personal Data Protection Act, 2023, and we use it for nothing else. Under the same Act you can ask for a summary of your data and who it was shared with, have it corrected, completed or erased, and nominate someone to act for you if you die or can no longer do so yourself. Send any grievance to our Grievance Officer{legal.grievanceOfficer && <>, {legal.grievanceOfficer}</>}, at <a href={`mailto:${legal.email}`}>{legal.email}</a>. We resolve grievances within one month. If we don't, you can take it to the Data Protection Board of India.</p>
+          <h3>In the United States and elsewhere</h3>
+          <p>We don't sell or share personal information for advertising, as California and other US state laws define those terms, and we don't track you across sites. Do Not Track and Global Privacy Control signals therefore change nothing here, and we would honour them anyway. Wherever you live, you can use the rights above, and we answer every request the same way.</p>
         </section>
 
         <section id="children">

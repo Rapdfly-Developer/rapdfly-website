@@ -48,6 +48,8 @@ export const imprint = {
 export const legal = {
   /** Where privacy requests and questions about the terms go */
   email: contact.email,
+  /** Grievance Officer named under India's IT Rules 2011 and DPDP Act, e.g. 'Gowtham Kumar Palaniappan, CTO'. Shown when set. */
+  grievanceOfficer: '',
   /** How long we keep what people send us. Confirm before publishing changes. */
   keepEnquiries: '24 months after our last contact',
   keepApplications: '6 months after we tell you our decision',

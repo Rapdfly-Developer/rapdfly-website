@@ -42,3 +42,6 @@
 .lg-toc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: clamp(48px, 6vw, 72px); padding: 0; list-style: none; }
 .lg-toc a { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-size: .875rem; color: var(--text-2) !important; text-decoration: none !important; transition: border-color 200ms ease, color 200ms ease; }
 .lg-toc a:hover { border-color: color-mix(in oklab, var(--r-500) 45%, var(--line)); color: var(--text) !important; }
+/* A point the law wants shown on its own: a soft red panel */
+.lg-note { display: grid; gap: 8px; padding: 20px 22px; border-radius: 18px; background: color-mix(in oklab, var(--r-500) 6%, var(--surface)); border: 1px solid color-mix(in oklab, var(--r-500) 18%, var(--line)); }
+.lg-note h3 { margin: 0; }
