@@ -128,8 +128,6 @@
   .feat li { display: grid; grid-template-columns: 16px 1fr; gap: 8px; font-size: .8125rem; line-height: 1.4; color: var(--text-2); }
   .feat li i { color: var(--signal-ink); margin-top: 2px; }
   @media (max-width: 560px) { .feat { grid-template-columns: 1fr; } }
-  .pcard--slot { background: var(--bg-sunk); box-shadow: none; border-style: dashed; border-color: var(--line-2); min-height: 0; grid-template-columns: 1fr; place-items: center; text-align: center; }
-  .pcard--slot .pcard-body { justify-items: center; max-width: 520px; }
   @media (max-width: 860px) { .pcard { grid-template-columns: 1fr; min-height: 0; } .pcard-media { aspect-ratio: 16 / 10; } }
 
   /* ---------- How we work ---------- */
@@ -219,7 +217,6 @@
   [data-stack-card] { position: relative; transform-origin: 50% 0; will-change: transform; }
   [data-stack-card]::after { content: ""; position: absolute; inset: 0; z-index: 5; border-radius: inherit; background: var(--surface); opacity: var(--dim, 0); pointer-events: none; }
   .stack.is-stacked [data-stack-card] .pcard-body { overflow: hidden; }
-  .pcard--slot { background: var(--bg-sunk); margin-top: clamp(32px, 4vw, 56px); }
   @media (max-width: 860px) { .stack-item { position: static; } }
 
   /* Contact form layout */
