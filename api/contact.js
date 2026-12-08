@@ -164,15 +164,22 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ error: 'Please enter a valid name.' });
   }
 
+  // Each form says what it is and sends its own details as [label, value] rows.
+  const kind = KINDS[body.kind] ? body.kind : guessKind(body);
+  const details = body.details === undefined ? legacyDetails(body) : cleanDetails(body.details);
+  if (!details) {
+    return res.status(400).json({ error: 'One of the fields is too long.' });
+  }
+
   // Layer 6: content heuristics.
-  const score = spamScore(body);
+  const score = spamScore({ ...body, company: [body.company, ...details.map((d) => d[1])].join(' ') });
   if (score >= 4) {
     console.warn('Blocked: spam score', score, 'from', ip);
     return res.status(200).json({ success: true });
   }
 
   // Mail settings live only in Vercel env vars (never in the code).
-  // ZOHO_EMAIL / ZOHO_PASSWORD: the sending mailbox and its app password.
+  // ZOHO_EMAIL / ZOHO_PASSWORD: the sending mailbox and its password (an app password if two-factor sign-in is on).
   // CONTACT_TO: where enquiries land (comma-separated); defaults to gowtham@rapdfly.com.
   // ZOHO_SMTP_HOST: smtp.zoho.in for Zoho India accounts, smtp.zoho.com otherwise.
   if (!process.env.ZOHO_EMAIL || !process.env.ZOHO_PASSWORD) {
@@ -190,45 +197,16 @@ module.exports = async function handler(req, res) {
     },
   });
 
-  const safe = {
-    name: escapeHtml(name),
-    email: escapeHtml(email),
-    phone: phone ? escapeHtml(phone) : 'Not provided',
-    company: company ? escapeHtml(company) : 'Not provided',
-    engagementModel: engagementModel ? escapeHtml(engagementModel) : 'Not specified',
-    service: service ? escapeHtml(service) : 'Not specified',
-    message: escapeHtml(message),
-  };
-
-  const flagged = score > 0 ? `<p style="margin:0 0 16px;padding:10px 14px;background:#fef3c7;border-radius:6px;color:#92400e;font-size:13px;">Possible spam (score ${score}) - review before replying.</p>` : '';
-
-  const html = `
-    <div style="font-family:sans-serif;max-width:620px;margin:auto;padding:32px;border:1px solid #e2e8f0;border-radius:12px;">
-      <h2 style="color:#E81A1A;margin-bottom:24px;">New enquiry from the Rapdfly website</h2>
-      ${flagged}
-      <table style="width:100%;border-collapse:collapse;">
-        <tr><td style="padding:10px 0;color:#64748b;width:160px;">Name</td><td style="padding:10px 0;font-weight:600;">${safe.name}</td></tr>
-        <tr><td style="padding:10px 0;color:#64748b;">Email</td><td style="padding:10px 0;"><a href="mailto:${safe.email}">${safe.email}</a></td></tr>
-        <tr><td style="padding:10px 0;color:#64748b;">Phone</td><td style="padding:10px 0;">${safe.phone}</td></tr>
-        <tr><td style="padding:10px 0;color:#64748b;">Company</td><td style="padding:10px 0;">${safe.company}</td></tr>
-        <tr><td style="padding:10px 0;color:#64748b;">Engagement Model</td><td style="padding:10px 0;">${safe.engagementModel}</td></tr>
-        <tr><td style="padding:10px 0;color:#64748b;">Service of Interest</td><td style="padding:10px 0;">${safe.service}</td></tr>
-      </table>
-      <div style="margin-top:24px;padding:20px;background:#f8fafc;border-radius:8px;">
-        <p style="color:#64748b;margin:0 0 8px;">Message</p>
-        <p style="white-space:pre-wrap;color:#1e293b;margin:0;">${safe.message}</p>
-      </div>
-      <p style="margin-top:24px;font-size:12px;color:#94a3b8;">Sent from rapdfly.com contact form &middot; ${ip}</p>
-    </div>
-  `;
+  const mail = buildMail({ kind, name: oneLine(name), email: oneLine(email), phone: oneLine(phone), details, message: String(message), score, ip });
 
   try {
     await transporter.sendMail({
       from: `"Rapdfly Website" <${process.env.ZOHO_EMAIL}>`,
       to: process.env.CONTACT_TO || 'gowtham@rapdfly.com',
-      replyTo: email,
-      subject: `New Enquiry from ${String(name).replace(/[\r\n]/g, ' ').slice(0, 80)} | ${String(service || 'General').slice(0, 60)}`,
-      html,
+      replyTo: { name: oneLine(name).slice(0, 80), address: email },
+      subject: mail.subject,
+      text: mail.text,
+      html: mail.html,
     });
     return res.status(200).json({ success: true });
   } catch (err) {
@@ -236,3 +214,148 @@ module.exports = async function handler(req, res) {
     return res.status(500).json({ error: 'Failed to send email. Please try again.' });
   }
 };
+
+/* ---------- The email ---------- */
+
+const KINDS = {
+  enquiry: { badge: 'Website enquiry', note: 'Their message' },
+  demo: { badge: 'Demo request', note: 'Their notes' },
+  careers: { badge: 'Job application', note: 'Their letter' },
+};
+
+function oneLine(value) {
+  return String(value || '').replace(/[\r\n]+/g, ' ').trim();
+}
+
+function guessKind(body) {
+  if (body.engagementModel === 'Careers') return 'careers';
+  if (body.engagementModel === 'Product demo') return 'demo';
+  return 'enquiry';
+}
+
+/** At most 16 rows, short labels, values up to 600 characters; anything else is refused */
+function cleanDetails(raw) {
+  if (!Array.isArray(raw) || raw.length > 16) return null;
+  const rows = [];
+  for (const row of raw) {
+    if (!Array.isArray(row) || row.length !== 2) return null;
+    const label = oneLine(row[0]);
+    const value = String(row[1] == null ? '' : row[1]).trim();
+    if (!label || label.length > 60 || value.length > 600) return null;
+    if (value) rows.push([label, value]);
+  }
+  return rows;
+}
+
+/** Older pages send flat fields; turn them into rows */
+function legacyDetails(body) {
+  return [
+    ['Company', body.company],
+    ['Phone', body.phone],
+    ['Engagement model', body.engagementModel],
+    ['Service', body.service],
+  ].filter((row) => row[1]).map((row) => [row[0], oneLine(row[1]).slice(0, 200)]);
+}
+
+function istNow() {
+  return new Intl.DateTimeFormat('en-IN', {
+    timeZone: 'Asia/Kolkata', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit',
+  }).format(new Date()) + ' IST';
+}
+
+const isLink = (value) => /^https?:\/\/[^\s"'<>]+$/i.test(value);
+
+function buildMail({ kind, name, email, phone, details, message, score, ip }) {
+  const k = KINDS[kind];
+  const get = (label) => (details.find((d) => d[0] === label) || [])[1] || '';
+  const first = name.split(' ')[0];
+
+  // One line under the name: who they are at a glance
+  const lead = {
+    careers: [get('Role'), get('Experience'), get('Based in')],
+    demo: [get('Product'), get('Company')],
+    enquiry: [get('Company'), get('Service')],
+  }[kind].filter(Boolean).join(' · ');
+
+  const subject = oneLine({
+    careers: `Job application: ${name}${get('Role') ? `, ${get('Role')}` : ''}`,
+    demo: `Demo request: ${get('Product') || 'a product'} for ${get('Company') || name}${get('Reference') ? ` (${get('Reference')})` : ''}`,
+    enquiry: `Enquiry from ${name}${get('Company') ? `, ${get('Company')}` : ''}${get('Service') ? ` | ${get('Service')}` : ''}`,
+  }[kind]).slice(0, 160);
+
+  const link = isLink(get('Link')) ? get('Link') : '';
+  const tel = phone.replace(/[^\d+]/g, '');
+  const when = istNow();
+
+  const buttons = [
+    [`Reply to ${first}`, `mailto:${email}?subject=${encodeURIComponent(`Re: ${subject}`)}`, true],
+    tel.length >= 6 ? [`Call ${phone}`, `tel:${tel}`, false] : null,
+    link ? [kind === 'careers' ? 'Open their CV or profile' : 'Open their link', link, false] : null,
+  ].filter(Boolean).map(([label, href, main]) =>
+    `<a href="${escapeHtml(href)}" style="display:inline-block;margin:0 8px 8px 0;padding:11px 18px;border-radius:999px;font-size:14px;font-weight:700;text-decoration:none;${main ? 'background:#E81A1A;color:#ffffff;' : 'background:#ffffff;color:#18181b;border:1px solid #e4e4e7;'}">${escapeHtml(label)}</a>`,
+  ).join('');
+
+  const line = (i) => (i ? 'border-top:1px solid #f1f1f3;' : '');
+  const rows = [['Email', email], ...(phone ? [['Phone', phone]] : []), ...details.filter((d) => d[0] !== 'Phone')]
+    .map(([label, value], i) => {
+      const shown = label === 'Email'
+        ? `<a href="mailto:${escapeHtml(value)}" style="color:#18181b;">${escapeHtml(value)}</a>`
+        : isLink(value)
+          ? `<a href="${escapeHtml(value)}" style="color:#18181b;word-break:break-all;">${escapeHtml(value)}</a>`
+          : escapeHtml(value).replace(/\n/g, '<br>');
+      return `<tr><td style="padding:12px 16px 12px 0;${line(i)}color:#71717a;font-size:13px;width:150px;vertical-align:top;">${escapeHtml(label)}</td><td style="padding:12px 0;${line(i)}color:#18181b;font-size:15px;line-height:1.5;vertical-align:top;">${shown}</td></tr>`;
+    }).join('');
+
+  const flagged = score > 0
+    ? `<p style="margin:0 0 20px;padding:10px 14px;background:#fef3c7;border-radius:8px;color:#92400e;font-size:13px;">This one looks a little like spam (score ${score} of 4). Check it before replying.</p>`
+    : '';
+
+  const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:0;background:#f4f4f5;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">${escapeHtml(lead || k.badge)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f5;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+<tr><td align="center" style="padding:28px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border:1px solid #e4e4e7;border-radius:16px;overflow:hidden;">
+<tr><td style="height:5px;background:#E81A1A;font-size:0;line-height:0;">&nbsp;</td></tr>
+<tr><td style="padding:24px 32px 0;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+    <td style="font-size:15px;font-weight:800;color:#18181b;letter-spacing:-.01em;">Rapdfly</td>
+    <td align="right"><span style="display:inline-block;padding:5px 12px;border-radius:999px;background:#fdecec;color:#b91414;font-size:12px;font-weight:700;">${k.badge}</span></td>
+  </tr></table>
+</td></tr>
+<tr><td style="padding:28px 32px 8px;">
+  ${flagged}
+  <h1 style="margin:0;font-size:26px;line-height:1.2;color:#18181b;letter-spacing:-.02em;">${escapeHtml(name)}</h1>
+  ${lead ? `<p style="margin:6px 0 0;font-size:15px;color:#52525b;">${escapeHtml(lead)}</p>` : ''}
+  <div style="margin-top:20px;">${buttons}</div>
+</td></tr>
+<tr><td style="padding:12px 32px 4px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table>
+</td></tr>
+<tr><td style="padding:16px 32px 28px;">
+  <p style="margin:0 0 8px;font-size:13px;color:#71717a;">${k.note}</p>
+  <div style="padding:16px 18px;background:#fafafa;border-left:3px solid #E81A1A;border-radius:0 10px 10px 0;color:#18181b;font-size:15px;line-height:1.6;white-space:pre-wrap;">${escapeHtml(message)}</div>
+</td></tr>
+<tr><td style="padding:16px 32px;background:#fafafa;border-top:1px solid #f1f1f3;color:#a1a1aa;font-size:12px;line-height:1.5;">
+  Sent from the ${k.badge.toLowerCase()} form on rapdfly.com · ${escapeHtml(when)} · ${escapeHtml(ip)}<br>Reply to this email and it goes straight to ${escapeHtml(first)}.
+</td></tr>
+</table>
+</td></tr></table></body></html>`;
+
+  const text = [
+    `${k.badge}: ${name}`,
+    lead,
+    '',
+    `Email: ${email}`,
+    ...(phone ? [`Phone: ${phone}`] : []),
+    ...details.filter((d) => d[0] !== 'Phone').map(([label, value]) => `${label}: ${value}`),
+    '',
+    `${k.note}:`,
+    message,
+    '',
+    `Sent from rapdfly.com, ${when}. Reply to this email to answer ${first}.`,
+    score > 0 ? `This one looks a little like spam (score ${score} of 4).` : '',
+  ].filter((l, i, all) => l !== '' || (i > 0 && all[i - 1] !== '')).join('\n').trim();
+
+  return { subject, html, text };
+}
+

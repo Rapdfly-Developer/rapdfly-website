@@ -66,13 +66,15 @@ import { serviceOptions } from '../data/services';
       await sendEnquiry({
         name: `${d.firstName || ''} ${d.lastName || ''}`.trim(), email: d.email, company: d.company, phone: d.phone,
         engagementModel: d.engagementModel, service: d.service, message: d.message,
+        kind: 'enquiry',
+        details: [['Company', d.company], ['Phone', d.phone], ['Service', d.service], ['Engagement model', d.engagementModel]],
         website: d.website || '', elapsed: Date.now() - renderedAt,
       });
       const first = (d.firstName || '').trim().split(' ')[0];
-      form.reset();
       showSent(form, {
+        onAgain: () => form.reset(),
         title: first ? `Thanks, ${first}. Message sent.` : 'Message sent.',
-        line: `It's with our team now. We'll reply to ${d.email} within one business day.`,
+        line: `It's with our team now. We'll reply within one business day.`,
         again: 'Send another message',
       });
     } catch (err) {

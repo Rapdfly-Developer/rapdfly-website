@@ -3,6 +3,10 @@
 export interface Enquiry {
   name: string; email: string; company?: string; phone?: string;
   engagementModel?: string; service?: string; message: string;
+  /** Which form it came from, so the email reads right */
+  kind?: 'enquiry' | 'demo' | 'careers';
+  /** Labelled rows for the email; empty values are dropped */
+  details?: [string, string][];
   website: string; elapsed: number;
 }
 
