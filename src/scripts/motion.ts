@@ -39,7 +39,7 @@ document.addEventListener('click', e => {
   const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href]');
   if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
   const url = new URL(a.href, location.href);
-  if (url.origin !== location.origin || url.pathname !== '/' || location.pathname === '/' || url.hash.length < 2) return;
+  if (url.origin !== location.origin || url.pathname !== '/' || location.pathname === '/' || url.hash.length < 2 || url.search) return;
   try { sessionStorage.setItem(GOTO, JSON.stringify({ id: decodeURIComponent(url.hash.slice(1)), t: Date.now() })); } catch { return; }
   e.preventDefault();
   location.href = '/';
