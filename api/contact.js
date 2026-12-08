@@ -173,7 +173,7 @@ module.exports = async function handler(req, res) {
 
   // Mail settings live only in Vercel env vars (never in the code).
   // ZOHO_EMAIL / ZOHO_PASSWORD: the sending mailbox and its app password.
-  // CONTACT_TO: where enquiries land (comma-separated); defaults to ZOHO_EMAIL.
+  // CONTACT_TO: where enquiries land (comma-separated); defaults to gowtham@rapdfly.com.
   // ZOHO_SMTP_HOST: smtp.zoho.in for Zoho India accounts, smtp.zoho.com otherwise.
   if (!process.env.ZOHO_EMAIL || !process.env.ZOHO_PASSWORD) {
     console.error('Mail error: ZOHO_EMAIL or ZOHO_PASSWORD is not set in the environment.');
@@ -225,7 +225,7 @@ module.exports = async function handler(req, res) {
   try {
     await transporter.sendMail({
       from: `"Rapdfly Website" <${process.env.ZOHO_EMAIL}>`,
-      to: process.env.CONTACT_TO || process.env.ZOHO_EMAIL,
+      to: process.env.CONTACT_TO || 'gowtham@rapdfly.com',
       replyTo: email,
       subject: `New Enquiry from ${String(name).replace(/[\r\n]/g, ' ').slice(0, 80)} | ${String(service || 'General').slice(0, 60)}`,
       html,
