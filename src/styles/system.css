@@ -342,32 +342,66 @@ p { margin: 0; text-wrap: pretty; }
 .form-status[data-state="ok"] { color: var(--ok-500); }
 .form-status[data-state="error"] { color: var(--signal-ink); }
 
-/* A sent form: the card turns into a short message with a tick that draws
-   itself (scripts/sent.ts). Everything else in the card steps aside. */
+/* A sent form: the card's blocks fold away and it turns into a short message
+   (scripts/sent.ts). Two moods: "note" for business forms, "plane" for the
+   careers letter. Everything else in the card steps aside. */
 .is-sent { display: grid !important; align-content: center; }
 .is-sent > :not(.sent) { display: none !important; }
 .sent { display: none; }
 .is-sent > .sent { display: grid; justify-items: center; align-content: center; gap: 12px; padding: clamp(28px, 5vw, 56px) 12px; text-align: center; }
-.sent-ico { position: relative; display: grid; place-items: center; width: 80px; height: 80px; margin-bottom: 6px; }
-.sent-mark { width: 80px; height: 80px; overflow: visible; }
-.sent-ring { fill: color-mix(in oklab, var(--ok-500) 9%, transparent); stroke: var(--ok-500); stroke-width: 3; stroke-dasharray: 176; stroke-dashoffset: 176; transform: rotate(-90deg); transform-origin: 32px 32px; animation: sent-draw 720ms cubic-bezier(.65, 0, .35, 1) 120ms forwards; }
-.sent-tick { fill: none; stroke: var(--ok-500); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 36; stroke-dashoffset: 36; animation: sent-draw 420ms cubic-bezier(.65, 0, .35, 1) 720ms forwards; }
-.sent-burst { position: absolute; inset: 0; pointer-events: none; }
-.sent-burst i { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: var(--r-500); opacity: 0; animation: sent-burst 760ms cubic-bezier(.2, .8, .2, 1) calc(820ms + var(--d, 0ms)) forwards; }
-.sent-burst i:nth-child(even) { width: 4px; height: 4px; margin: -2px; background: var(--ok-500); }
-.sent > :not(.sent-ico) { opacity: 0; animation: sent-rise 620ms cubic-bezier(.22, 1, .36, 1) forwards; }
-.sent > .sent-title { animation-delay: 560ms; }
-.sent > .sent-line { animation-delay: 660ms; }
-.sent > .sent-again { animation-delay: 780ms; margin-top: 8px; }
+.sent > :is(.sent-title, .sent-line, .sent-again) { opacity: 0; animation: sent-rise 620ms cubic-bezier(.22, 1, .36, 1) forwards; }
 .sent-title { margin: 0; font-size: clamp(1.375rem, 1.2rem + .6vw, 1.75rem); letter-spacing: -.02em; }
 .sent-line { margin: 0; max-width: 46ch; color: var(--text-2); line-height: 1.6; }
-@keyframes sent-draw { to { stroke-dashoffset: 0; } }
-@keyframes sent-burst { 0% { opacity: 0; transform: rotate(var(--a)) translateY(-30px) scale(.4); } 25% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-58px) scale(1); } }
+.sent-again { margin-top: 8px; }
 @keyframes sent-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* note: a chat bubble draws itself, types for a moment, and the dots turn into a tick */
+.sn { position: relative; display: block; width: 96px; height: 84px; margin-bottom: 4px; animation: sn-pop 520ms cubic-bezier(.34, 1.56, .64, 1) both; }
+.sn svg { width: 96px; height: 84px; overflow: visible; }
+.sn-bubble { fill: var(--surface-2); stroke: var(--text); stroke-width: 2.5; stroke-linejoin: round; stroke-dasharray: 100; stroke-dashoffset: 100; animation: sn-draw 620ms cubic-bezier(.65, 0, .35, 1) 80ms forwards, sn-ok 360ms ease 1420ms forwards; }
+.sn-dots circle { fill: var(--text-3); animation: sn-type 420ms ease-in-out 2 alternate, sn-out 200ms ease-in 1320ms forwards; transform-box: fill-box; transform-origin: center; }
+.sn-dots circle:nth-child(1) { animation-delay: 520ms, 1320ms; }
+.sn-dots circle:nth-child(2) { animation-delay: 640ms, 1360ms; }
+.sn-dots circle:nth-child(3) { animation-delay: 760ms, 1400ms; }
+.sn-tick { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 100; stroke-dashoffset: 100; animation: sn-draw 360ms cubic-bezier(.65, 0, .35, 1) 1500ms forwards; }
+.sn-pulse { position: absolute; left: 6px; top: 8px; width: 84px; height: 56px; border-radius: 16px; border: 2px solid var(--ok-500); opacity: 0; pointer-events: none; animation: sn-pulse 700ms ease-out 1460ms; }
+.sent--note > .sent-title { animation-delay: 1250ms; }
+.sent--note > .sent-line { animation-delay: 1350ms; }
+.sent--note > .sent-again { animation-delay: 1500ms; }
+@keyframes sn-pop { from { opacity: 0; transform: scale(.6) translateY(12px); } }
+@keyframes sn-draw { to { stroke-dashoffset: 0; } }
+@keyframes sn-type { to { transform: translateY(-6px); fill: var(--text); } }
+@keyframes sn-out { to { transform: scale(0); opacity: 0; } }
+@keyframes sn-ok { to { fill: var(--ok-500); stroke: var(--ok-500); } }
+@keyframes sn-pulse { 0% { opacity: .7; transform: none; } 100% { opacity: 0; transform: scale(1.5); } }
+
+/* plane: the letter takes off as a paper plane (it flies over the page, not in the card) */
+.sp-plane { position: fixed; left: 0; top: 0; z-index: 200; width: 84px; height: 58px; offset-anchor: 50% 50%; offset-rotate: auto; pointer-events: none; }
+.sp-plane svg { display: block; width: 84px; height: 58px; overflow: visible; filter: drop-shadow(0 6px 8px rgb(0 0 0 / .18)); }
+.sp-wing { fill: var(--r-500); }
+.sp-fold { fill: color-mix(in oklab, var(--r-500) 72%, black); }
+.sp-keel { fill: color-mix(in oklab, var(--r-500) 50%, black); }
+.sp-bit { position: fixed; z-index: 199; pointer-events: none; }
+/* Stickers land in the card, tilted, and can be dragged around */
+.sp-stickers { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 12px; margin-bottom: 14px; }
+.sp-st { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 14px; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 750; font-size: clamp(1rem, .9rem + .4vw, 1.25rem); letter-spacing: -.01em; box-shadow: var(--shadow-2); cursor: grab; touch-action: none; user-select: none; --r: -6deg; transform: rotate(var(--r)); opacity: 0; animation: sp-land 640ms cubic-bezier(.34, 1.56, .64, 1) calc(700ms + var(--i) * 140ms) forwards; transition: box-shadow 200ms ease, scale 200ms ease; }
+.sp-st--0 { background: var(--r-500); color: #fff; --r: -7deg; }
+.sp-st--1 { background: #111114; color: #fff; --r: 4deg; }
+.sp-st--2 { background: var(--surface); color: var(--text); border: 2px dashed var(--line-2); --r: -3deg; }
+.sp-st.is-held { cursor: grabbing; scale: 1.06; box-shadow: var(--shadow-3, 0 18px 40px rgb(0 0 0 / .2)); z-index: 2; }
+@media (hover: hover) { .sp-st:hover { scale: 1.04; } }
+.sent--plane > .sent-title { font-family: var(--font-display); font-stretch: var(--display-stretch); font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.75rem); line-height: 1.05; letter-spacing: -.03em; animation-delay: 1050ms; }
+.sent--plane > .sent-line { animation-delay: 1150ms; }
+.sent--plane > .sent-again { animation-delay: 1300ms; }
+@keyframes sp-land { 0% { opacity: 0; transform: translateY(-60px) rotate(calc(var(--r) * -3)) scale(1.3); } 100% { opacity: 1; transform: rotate(var(--r)); } }
+[data-theme="dark"] .sp-st--1 { background: var(--surface-2); border: 1px solid var(--line-2); }
+
 @media (prefers-reduced-motion: reduce) {
-  .sent-ring, .sent-tick { animation: none; stroke-dashoffset: 0; }
-  .sent > :not(.sent-ico) { animation: none; opacity: 1; }
-  .sent-burst { display: none; }
+  .sn, .sn-bubble, .sn-dots circle, .sn-tick, .sn-pulse, .sp-st, .sent > :is(.sent-title, .sent-line, .sent-again) { animation: none; opacity: 1; }
+  .sn-bubble { stroke-dashoffset: 0; fill: var(--ok-500); stroke: var(--ok-500); }
+  .sn-dots { display: none; }
+  .sn-tick { stroke-dashoffset: 0; }
+  .sp-st { transform: rotate(var(--r)); }
 }
 
 /* 4.7 Navigation: "Island". Wide and quiet at the top of the page; on scroll it
