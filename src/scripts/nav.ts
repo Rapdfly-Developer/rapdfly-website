@@ -44,13 +44,17 @@ if (nav) {
     if (last && (Math.abs(e.clientX - last.x) > 2 || Math.abs(e.clientY - last.y) > 2)) {
       armed = true;
       // Already resting on a link? Now that the move is real, the pill can go there
-      const over = links.find(a => a.matches(':hover'));
+      const over = e.pointerType === 'mouse' ? links.find(a => a.matches(':hover')) : undefined;
       if (over) place(over);
     }
     else if (!last) last = { x: e.clientX, y: e.clientY };
   }, { passive: true });
-  links.forEach(a => a.addEventListener('pointerenter', e => { if (armed || e.pointerType !== 'mouse') place(a); }));
-  ul.addEventListener('pointerleave', () => place(active));
+  /* Only a real mouse borrows the pill. A tap on a phone or tablet leaves the link
+     "hovered" until the next tap, which used to keep the pill on the tapped link
+     while the red dot moved on with the sections. */
+  let hovering = false;
+  links.forEach(a => a.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse') return; hovering = true; if (armed) place(a); }));
+  ul.addEventListener('pointerleave', e => { if (e.pointerType !== 'mouse') return; hovering = false; place(active); });
 
   /* Wide at the top, an island after 80px; the ring around the logo is page progress */
   ScrollTrigger.create({
@@ -132,7 +136,7 @@ if (nav) {
     if (!e.isIntersecting) return;
     active = links.find(a => a.dataset.section === e.target.id) || pageLink;
     links.forEach(a => a.classList.toggle('is-on', a === active));
-    if (!ul.matches(':hover')) place(active);
+    if (!hovering) place(active);
   }), { rootMargin: '-40% 0px -55% 0px' });
   sections.forEach(s => io.observe(s));
   addEventListener('resize', () => place(active));

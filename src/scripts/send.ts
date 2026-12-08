@@ -3,12 +3,21 @@
 export interface Enquiry {
   name: string; email: string; company?: string; phone?: string;
   engagementModel?: string; service?: string; message: string;
+  /** Which form it came from, so the email reads right */
+  kind?: 'enquiry' | 'demo' | 'careers';
+  /** Labelled rows for the email; empty values are dropped */
+  details?: [string, string][];
   website: string; elapsed: number;
 }
 
+/* A local-only helper (scripts/try-local.ts, never committed) can switch on
+   try mode for testing. Without that file this finds nothing and does nothing. */
+import.meta.glob('./try-local.ts', { eager: true });
+const trying = () => (window as any).__rfTry === true;
+
 export async function sendEnquiry(payload: Enquiry) {
-  // Local preview has no serverless function; simulate the success path.
-  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+  // Local preview has no serverless function, and try mode sends nothing: act out the success path.
+  if (trying() || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
     await new Promise(r => setTimeout(r, 900));
     return;
   }

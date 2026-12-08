@@ -48,7 +48,7 @@ import { serviceOptions } from '../data/services';
 
 <script>
   import { sendEnquiry, validate } from '../scripts/send';
-  import { showSent } from '../scripts/sent';
+  import { showSent, morph } from '../scripts/sent';
 
   /* Same payload and spam layers as the current site: honeypot "website", fill time "elapsed" */
   const form = document.querySelector<HTMLFormElement>('#contact-form')!;
@@ -62,20 +62,26 @@ import { serviceOptions } from '../data/services';
     const status = form.querySelector<HTMLElement>('.form-status')!;
     btn.setAttribute('aria-busy', 'true'); label.textContent = 'Sending';
     status.textContent = ''; status.removeAttribute('data-state');
+    const m = morph(btn);
     try {
       await sendEnquiry({
         name: `${d.firstName || ''} ${d.lastName || ''}`.trim(), email: d.email, company: d.company, phone: d.phone,
         engagementModel: d.engagementModel, service: d.service, message: d.message,
+        kind: 'enquiry',
+        details: [['Company', d.company], ['Phone', d.phone], ['Service', d.service], ['Engagement model', d.engagementModel]],
         website: d.website || '', elapsed: Date.now() - renderedAt,
       });
+      await m.ok();
       const first = (d.firstName || '').trim().split(' ')[0];
-      form.reset();
       showSent(form, {
+        onAgain: () => { form.reset(); m.back(); },
+        mood: 'chat', message: d.message, source: form.querySelector<HTMLElement>('textarea'),
         title: first ? `Thanks, ${first}. Message sent.` : 'Message sent.',
-        line: `It's with our team now. We'll reply to ${d.email} within one business day.`,
+        line: `${first ? `Thanks, ${first}! ` : 'Thanks! '}It's with our team now, and we'll reply within one business day.`,
         again: 'Send another message',
       });
     } catch (err) {
+      m.back();
       status.dataset.state = 'error';
       status.textContent = `${(err as Error).message} You can also write to gowtham@rapdfly.com.`;
     } finally { btn.removeAttribute('aria-busy'); label.textContent = 'Talk to us'; }

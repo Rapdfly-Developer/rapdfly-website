@@ -133,7 +133,7 @@ const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', '
       <div class="section-head">
         <span class="t-label" data-lift>{hiring ? 'Open roles' : 'Roles we hire for'}</span>
         <h2 class="t-h1" data-lift>{hiring ? `${openings} openings across ${openRoles.length} roles` : 'Roles we hire for'}</h2>
-        {hiring && <p class="t-body" data-lift style="--i:3">Press Apply on a role and the form below fills in the role for you. The rest takes two minutes, and a link to your CV or LinkedIn is enough.</p>}
+        {hiring && <p class="t-body" data-lift style="--i:3">Press Apply on a role and the form below fills in the role for you. The rest takes two minutes, and you can add a link to your CV or LinkedIn.</p>}
         {!hiring && <p class="t-body" data-lift style="--i:3">None of these is open today. They're the roles we fill most often. Ask to be notified and you'll hear from us before a role is posted anywhere.</p>}
       </div>
       <div class="cj-board" style={roles.length === 4 ? '--cols:2' : undefined}>
@@ -182,7 +182,7 @@ const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', '
       <div class="section-head">
         <span class="t-label" data-lift>Apply here</span>
         <h2 class="t-h1" data-lift>Apply with one paragraph</h2>
-        <p class="t-body" data-lift style="--i:3">Fill in the highlighted blanks and send it. That's the whole application: no CV upload, no cover letter.</p>
+        <p class="t-body" data-lift style="--i:3">Fill in the highlighted blanks and send it. That's all we need to start, and if there's a fit, we'll ask for your full CV next.</p>
       </div>
       <form class="letter card spot" id="letter" novalidate data-lift style="--i:2" aria-label="Job application">
         <div class="letter-top">
@@ -203,6 +203,10 @@ const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', '
           <label class="blank blank--select"><span class="sr-only">Experience</span><select name="experience"><option>a student</option><option>a fresher</option><option>1 to 3 years in</option><option>3 to 7 years in</option><option>more than 7 years in</option></select></label>,
           and I'd love to work on
           <label class="blank blank--wide"><span class="sr-only">What you want to work on</span><input name="interest" maxlength="200" placeholder="what excites you"></label>.
+          I live in
+          <label class="blank"><span class="sr-only">Your city</span><input name="city" maxlength="80" autocomplete="address-level2" placeholder="your city"></label>
+          and could start
+          <label class="blank blank--select"><span class="sr-only">When you could start</span><select name="start"><option>right away</option><option>within a month</option><option>in one to three months</option><option>after I graduate</option></select></label>.
           You can see my work at
           <label class="blank blank--wide"><span class="sr-only">Portfolio, LinkedIn or CV link</span><input name="link" type="url" maxlength="200" placeholder="a link to your CV, LinkedIn or portfolio"></label>
           and reach me at
@@ -398,7 +402,7 @@ const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', '
 <script>
   import { reduce, finePointer, scrollToTarget } from '../scripts/motion';
   import { sendEnquiry } from '../scripts/send';
-  import { showSent } from '../scripts/sent';
+  import { showSent, morph } from '../scripts/sent';
 
   const letter = document.querySelector<HTMLFormElement>('#letter')!;
   const roleSelect = letter.querySelector<HTMLSelectElement>('[name="role"]')!;
@@ -470,6 +474,7 @@ const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', '
 
   /* The letter goes to the same /api/contact function as every other form */
   const renderedAt = Date.now();
+  const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
   letter.addEventListener('submit', async e => {
     e.preventDefault();
     let first: HTMLInputElement | null = null;
@@ -484,22 +489,34 @@ const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', '
     const status = letter.querySelector<HTMLElement>('.form-status')!;
     btn.setAttribute('aria-busy', 'true'); label.textContent = 'Sending';
     status.textContent = ''; status.removeAttribute('data-state');
+    const m = morph(btn);
     try {
       await sendEnquiry({
         name: d.name, email: d.email,
         engagementModel: 'Careers',
         service: `Open application: ${d.role}`,
         phone: d.phone || '',
-        message: `Hi Rapdfly, I'm ${d.name}, and I'd like to join as ${d.role === 'Something else' ? 'something else' : (/^[AEIOU]/i.test(d.role) ? 'an ' : 'a ') + d.role}. I'm ${d.experience}, and I'd love to work on ${d.interest || '(not said)'}. You can see my work at ${d.link || '(no link given)'} and reach me at ${d.email}${d.phone ? ` or ${d.phone}` : ''}.`,
+        message: `Hi Rapdfly, I'm ${d.name}, and I'd like to join as ${d.role === 'Something else' ? 'something else' : (/^[AEIOU]/i.test(d.role) ? 'an ' : 'a ') + d.role}. I'm ${d.experience}, and I'd love to work on ${d.interest || '(not said)'}. I live in ${d.city || '(not said)'} and could start ${d.start}. You can see my work at ${d.link || '(no link given)'} and reach me at ${d.email}${d.phone ? ` or ${d.phone}` : ''}.`,
+        kind: 'careers',
+        details: [
+          ['Role', d.role], ['Experience', cap(d.experience.replace(/^a /, '').replace(/ in$/, ''))],
+          ['Based in', d.city], ['Can start', cap(d.start)],
+          ['Wants to work on', d.interest], ['Link', d.link], ['Phone', d.phone],
+        ],
         website: d.website || '', elapsed: Date.now() - renderedAt,
       });
-      letter.reset(); updateMeter();
+      await m.ok();
       showSent(letter, {
-        title: `Thanks, ${d.name.trim().split(' ')[0]}. Your letter is on its way.`,
-        line: `It's gone straight to the founders. We'll reply to ${d.email} when there's a fit.`,
+        mood: 'letter',
+        letter: { text: letter.querySelector<HTMLElement>('.letter-text')!, pieces: [...letter.querySelectorAll<HTMLElement>('.blank input, .blank select')] },
+        arrival: { name: d.name.trim(), role: d.role === 'Something else' ? 'Open application' : d.role },
+        title: `It just landed in the founders' inbox, ${d.name.trim().split(' ')[0]}.`,
+        line: `When there's a fit, we'll write back and ask for your full CV.`,
         again: 'Write another',
+        onAgain: () => { letter.reset(); updateMeter(); m.back(); },
       });
     } catch (err) {
+      m.back();
       status.dataset.state = 'error';
       status.textContent = `${(err as Error).message} You can also write to gowtham@rapdfly.com.`;
     } finally { btn.removeAttribute('aria-busy'); label.textContent = 'Send my application'; }

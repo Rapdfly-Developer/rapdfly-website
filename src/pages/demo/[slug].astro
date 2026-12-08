@@ -64,7 +64,7 @@ const clip = (t: string, n = 158) => (t.length <= n ? t : t.slice(0, t.lastIndex
           <div class="pass" data-pass>
             <div class="pass-media"><ProductMedia image={p.image} shot={p.shot} tint={p.accent} visual={p.cardVisual ?? p.visual} width={720} class="is-on" /></div>
             <div class="pass-main">
-              <span class="t-label">Your demo request</span>
+              <div class="pass-top"><span class="t-label">Your demo request</span><span class="pass-status" data-pass-status><i></i><span>Draft</span></span></div>
               <b class="pass-product">{p.name}</b>
               <dl class="pass-fields">
                 <div><dt>Guest</dt><dd data-pass-field="name" data-empty="Your name" class="is-empty">Your name</dd></div>
@@ -74,9 +74,22 @@ const clip = (t: string, n = 158) => (t.length <= n ? t : t.slice(0, t.lastIndex
               </dl>
               <dl class="pass-answers" data-pass-answers></dl>
             </div>
+            <div class="pass-ref"><span>Reference</span><b data-pass-ref>Given when you send</b></div>
             <div class="pass-tear"></div>
             <div class="pass-foot"><span data-pass-date>{plan.title}</span><span>{plan.length}</span></div>
-            <div class="pass-stamp">Sent</div>
+            <div class="pass-stamp">Received</div>
+            <span class="pass-scan" aria-hidden="true"></span>
+            <div class="pass-back" aria-hidden="true">
+              <div class="pb-main">
+                <div class="pb-top"><img src="/logo.svg" alt="" width="40" height="40"><span class="pb-live"><i></i>With our team</span></div>
+                <div class="pb-copy">
+                  <span class="pb-kicker">Your {plan.title}</span>
+                  <b class="pb-title">Our team has your ticket</b>
+                  <p class="pb-line">We'll write to <span data-pb-email>you</span> within one business day to agree a time.</p>
+                </div>
+              </div>
+              <div class="pb-stub"><span data-pb-sent>Sent today</span><span>{plan.length}</span></div>
+            </div>
           </div>
         </aside>
 
@@ -148,11 +161,21 @@ const clip = (t: string, n = 158) => (t.length <= n ? t : t.slice(0, t.lastIndex
             <p class="form-status" role="status" aria-live="polite"></p>
           </form>
 
-          <div class="dm-done" hidden data-demo-done>
-            <span class="dm-done-ico"><i class="ph ph-check"></i></span>
-            <h2 class="t-h1">Request sent.</h2>
-            <p class="t-lead" data-done-line></p>
-            <div class="hero-actions">
+          <div class="dm-done" hidden data-demo-done role="status">
+            <div class="dm-done-head">
+              <span class="dm-done-badge" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" pathLength="100"/><path d="M15 24.5l6.5 6.5L34 18" pathLength="100"/></svg></span>
+              <div>
+                <span class="t-label">Request received</span>
+                <h2 class="dm-done-title" data-done-title>You're on our list.</h2>
+              </div>
+            </div>
+            <p class="t-body dm-done-line" data-done-line></p>
+            <ol class="dm-next">
+              <li class="is-done"><span class="dm-next-dot"><i class="ph ph-check"></i></span><div><b>Request received</b><small data-done-time>Just now</small></div></li>
+              <li class="is-now"><span class="dm-next-dot"></span><div><b>We confirm a time with you</b><small>By email, within one business day</small></div></li>
+              <li><span class="dm-next-dot"></span><div><b>Your {plan.title}</b><small data-done-format>{plan.length}</small></div></li>
+            </ol>
+            <div class="hero-actions dm-done-actions">
               <a class="btn btn--ghost" href="/#products">Back to products<span class="btn-ico"><i class="ph ph-arrow-right"></i><i class="ph ph-arrow-right"></i></span></a>
             </div>
           </div>
@@ -217,9 +240,44 @@ const clip = (t: string, n = 158) => (t.length <= n ? t : t.slice(0, t.lastIndex
   .dm-step { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--acc-ink); color: #fff; font-family: var(--font-sans); font-stretch: 100%; font-size: .8125rem; font-weight: 700; }
   .dm-submit { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
   .dm-submit .form-note { margin: 0; }
-  .dm-done { display: grid; gap: 20px; justify-items: start; padding: clamp(28px, 4vw, 56px); border-radius: var(--r-surface); background: var(--surface); border: 1px solid var(--line); }
+  /* After sending: the form folds away and this panel takes its place */
+  .dm-done { display: grid; gap: 22px; justify-items: start; padding: clamp(28px, 4vw, 52px); border-radius: var(--r-surface); background: var(--surface); border: 1px solid var(--line); }
   .dm-done[hidden] { display: none; }
-  .dm-done-ico { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--acc-ink); color: #fff; font-size: 26px; }
+  .dm-done > * { animation: dm-rise 620ms var(--ease-out) both; }
+  .dm-done > :nth-child(2) { animation-delay: 380ms; }
+  .dm-done > :nth-child(3) { animation-delay: 460ms; }
+  .dm-done > :nth-child(4) { animation-delay: 1100ms; }
+  .dm-done-head { display: flex; align-items: center; gap: 18px; }
+  .dm-done-head .t-label { color: var(--ok-500); }
+  .dm-done-title { margin: 4px 0 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.5rem); font-weight: 750; letter-spacing: -.03em; line-height: 1.05; }
+  .dm-done-badge { flex: none; width: 64px; height: 64px; }
+  .dm-done-badge svg { width: 64px; height: 64px; overflow: visible; }
+  .dm-done-badge circle { fill: color-mix(in oklab, var(--ok-500) 10%, transparent); stroke: var(--ok-500); stroke-width: 2.5; stroke-dasharray: 100; stroke-dashoffset: 100; transform: rotate(-90deg); transform-origin: 24px 24px; animation: dm-draw 620ms cubic-bezier(.65, 0, .35, 1) 120ms forwards; }
+  .dm-done-badge path { fill: none; stroke: var(--ok-500); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 100; stroke-dashoffset: 100; animation: dm-draw 380ms cubic-bezier(.65, 0, .35, 1) 640ms forwards; }
+  .dm-done-line { margin: 0; max-width: 52ch; color: var(--text-2); }
+  /* What happens next: the line draws down and each step arrives in turn */
+  .dm-next { position: relative; list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; width: 100%; }
+  .dm-next::before { content: ""; position: absolute; left: 13px; top: 16px; bottom: 16px; width: 2px; background: linear-gradient(var(--ok-500) 0 34%, var(--line-2) 34%); transform-origin: top; animation: dm-line 760ms var(--ease-out) 560ms both; }
+  .dm-next li { position: relative; display: grid; grid-template-columns: 28px 1fr; gap: 14px; align-items: start; animation: dm-rise 520ms var(--ease-out) both; }
+  .dm-next li:nth-child(1) { animation-delay: 560ms; }
+  .dm-next li:nth-child(2) { animation-delay: 720ms; }
+  .dm-next li:nth-child(3) { animation-delay: 880ms; }
+  .dm-next b { display: block; font-size: 1rem; }
+  .dm-next small { display: block; margin-top: 2px; font-size: .875rem; color: var(--text-3); }
+  .dm-next-dot { position: relative; z-index: 1; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); border: 2px solid var(--line-2); font-size: 14px; }
+  .dm-next .is-done .dm-next-dot { background: var(--ok-500); border-color: var(--ok-500); color: #fff; }
+  .dm-next .is-now .dm-next-dot { border-color: var(--acc); }
+  .dm-next .is-now .dm-next-dot::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--acc); animation: dm-pulse 1600ms ease-in-out 1400ms infinite; }
+  .dm-done-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  @keyframes dm-rise { from { opacity: 0; transform: translateY(12px); } }
+  @keyframes dm-draw { to { stroke-dashoffset: 0; } }
+  @keyframes dm-line { from { transform: scaleY(0); } }
+  @keyframes dm-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.55); opacity: .5; } }
+  @media (prefers-reduced-motion: reduce) {
+    .dm-done > *, .dm-next li, .dm-next::before { animation: none; }
+    .dm-done-badge circle, .dm-done-badge path { animation: none; stroke-dashoffset: 0; }
+    .dm-next .is-now .dm-next-dot::after, .pb-live i, .pass.is-flipped .pb-copy > *, .pass.is-torn .pb-stub { animation: none; }
+  }
   @media (max-width: 960px) { .dm-request-grid { grid-template-columns: 1fr; } .dm-side { position: static; } }
 
   /* Questions and picks */
@@ -284,16 +342,62 @@ const clip = (t: string, n = 158) => (t.length <= n ? t : t.slice(0, t.lastIndex
   .pass-tear::before { left: -35px; clip-path: inset(0 0 0 50%); }
   .pass-tear::after { right: -35px; clip-path: inset(0 50% 0 0); }
   .pass-foot { display: flex; justify-content: space-between; gap: 12px; padding: 16px 24px 20px; font-size: .75rem; font-weight: 600; letter-spacing: 0; color: var(--text-3); }
-  .pass-stamp { position: absolute; right: 22px; top: 50%; padding: 6px 14px; border: 3px solid var(--acc); border-radius: 10px; color: var(--acc); font-size: 1.125rem; font-weight: 750; letter-spacing: 0; opacity: 0; transform: rotate(-14deg) scale(2.2); pointer-events: none; }
-  .pass.is-stamped .pass-stamp { animation: stamp 520ms cubic-bezier(.2, 1.4, .4, 1) forwards; }
+  .pass-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .pass-status { display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px; border-radius: var(--r-pill); background: var(--surface-2); font-size: .75rem; font-weight: 650; color: var(--text-3); transition: background-color 400ms ease, color 400ms ease; }
+  .pass-status i { width: 7px; height: 7px; border-radius: 50%; background: var(--text-3); transition: background-color 400ms ease; }
+  .pass.is-issued .pass-status { background: color-mix(in oklab, var(--ok-500) 12%, transparent); color: var(--ok-500); }
+  .pass.is-issued .pass-status i { background: var(--ok-500); }
+  .pass.is-issued .pass-status span { animation: pass-tick 450ms var(--ease-out); }
+  .pass-ref { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 0 24px 18px; font-size: .75rem; font-weight: 600; color: var(--text-3); }
+  .pass-ref b { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .8125rem; font-weight: 600; letter-spacing: .03em; color: var(--text-3); }
+  .pass.is-issued .pass-ref b { color: var(--text); animation: pass-tick 450ms var(--ease-out); }
+  /* When the request goes out, a light sweeps down the ticket as it is issued */
+  .pass-scan { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: linear-gradient(180deg, transparent 0 40%, color-mix(in oklab, var(--acc) 18%, transparent) 48%, color-mix(in oklab, var(--acc) 34%, transparent) 50%, transparent 52%); background-size: 100% 260%; background-position: 0 100%; }
+  .pass.is-issued .pass-scan { animation: pass-scan 1100ms cubic-bezier(.5, 0, .3, 1) 150ms; }
+  .pass.is-issued { animation: pass-lift 900ms var(--ease-out); }
+  .pass.is-issued.is-stamped { animation: pass-lift 900ms var(--ease-out), pass-thud 320ms ease-out 1240ms; }
+  @keyframes pass-thud { 30% { transform: translateY(3px) rotate(-.4deg); } 60% { transform: translateY(-1px) rotate(.2deg); } }
+  @keyframes pass-scan { 0% { opacity: 1; background-position: 0 100%; } 90% { opacity: 1; } 100% { opacity: 0; background-position: 0 0%; } }
+  @keyframes pass-lift { 40% { transform: translateY(-6px) scale(1.015); box-shadow: 0 30px 60px -20px rgb(0 0 0 / .25); } }
+  .pass-stamp { position: absolute; right: 20px; top: 22px; padding: 6px 14px; border: 3px solid var(--acc); border-radius: 10px; color: var(--acc); font-size: 1.125rem; font-weight: 750; letter-spacing: 0; opacity: 0; transform: rotate(-14deg) scale(2.2); pointer-events: none; }
+  .pass.is-stamped .pass-stamp { animation: stamp 520ms cubic-bezier(.2, 1.4, .4, 1) 1000ms forwards; }
   @keyframes stamp { to { opacity: .92; transform: rotate(-14deg) scale(1); } }
+  /* The back of the ticket, shown once it turns over: a panel in the product colour and a stub that tears off */
+  .pass-back { display: none; }
+  .pass.is-flipped { background: transparent; border-color: transparent; box-shadow: none; overflow: visible; }
+  .pass.is-flipped > :not(.pass-back) { visibility: hidden; }
+  .pass.is-flipped > .pass-back { display: flex; flex-direction: column; position: absolute; inset: 0; }
+  .pb-main { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; padding: 26px; border-radius: 26px 26px 12px 12px; overflow: hidden; background: radial-gradient(120% 70% at 100% 0%, color-mix(in oklab, var(--acc) 60%, white 8%), transparent 60%), var(--acc-ink); color: #fff; box-shadow: var(--shadow-2); }
+  .pb-main::after { content: ""; position: absolute; right: -60px; bottom: -60px; width: 220px; height: 220px; border-radius: 50%; border: 28px solid rgb(255 255 255 / .07); }
+  .pb-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .pb-top img { border-radius: 10px; box-shadow: 0 0 0 3px rgb(255 255 255 / .9); }
+  .pb-live { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: var(--r-pill); background: rgb(255 255 255 / .16); font-size: .75rem; font-weight: 650; }
+  .pb-live i { width: 7px; height: 7px; border-radius: 50%; background: #fff; animation: dm-pulse 1600ms ease-in-out infinite; }
+  .pb-copy { position: relative; z-index: 1; display: grid; gap: 10px; }
+  .pb-kicker { font-size: .8125rem; font-weight: 600; opacity: .8; }
+  .pb-title { font-family: var(--font-display); font-stretch: var(--display-stretch); font-size: clamp(2rem, 1.5rem + 1.4vw, 2.75rem); font-weight: 800; line-height: 1; letter-spacing: -.035em; }
+  .pb-line { margin: 0; max-width: 32ch; font-size: .9375rem; line-height: 1.55; opacity: .9; overflow-wrap: anywhere; }
+  .pb-line span { font-weight: 650; }
+  .pb-stub { position: relative; display: flex; justify-content: space-between; gap: 12px; padding: 16px 24px 18px; border-radius: 12px 12px 26px 26px; background: var(--surface); border: 1px solid var(--line); border-top: 2px dashed var(--line-2); box-shadow: var(--shadow-2); font-size: .75rem; font-weight: 600; color: var(--text-3); transform-origin: 8% 0; }
+  .pass.is-flipped .pb-copy > * { animation: dm-rise 560ms var(--ease-out) both; }
+  .pass.is-flipped .pb-copy > :nth-child(2) { animation-delay: 80ms; }
+  .pass.is-flipped .pb-copy > :nth-child(3) { animation-delay: 160ms; }
+  .pass.is-torn .pb-stub { animation: pb-tear 900ms cubic-bezier(.3, 1.3, .5, 1) forwards; }
+  @keyframes pb-tear { 0% { transform: none; } 25% { transform: translate(2px, 3px) rotate(-1.2deg); } 100% { transform: translate(6px, 16px) rotate(3deg); } }
   @media (max-width: 960px) {
     .pass { display: grid; grid-template-columns: 104px 1fr; align-items: center; }
     .pass-media { aspect-ratio: 1; margin: 8px; }
     .pass-main { padding: 12px 16px 12px 4px; gap: 6px; }
-    .pass-fields, .pass-answers, .pass-tear, .pass-foot, .pass-main .t-label { display: none; }
+    .pass-fields, .pass-answers, .pass-tear, .pass-foot, .pass-ref, .pass-main .t-label { display: none; }
     .pass-product { font-size: 1.25rem; }
     .pass-stamp { top: 30%; font-size: .875rem; }
+    /* The small card can't hold the back, so once it turns over the back takes
+       its own height: same back, same stub, same tear as on a wide screen */
+    .pass.is-flipped { display: block; }
+    .pass.is-flipped > :not(.pass-back) { display: none; }
+    .pass.is-flipped > .pass-back { position: relative; inset: auto; }
+    .pb-main { min-height: 260px; }
+    .pass.is-torn { margin-bottom: 22px; transition: margin 500ms var(--ease-out); }
   }
 
   /* Other demos */
@@ -309,7 +413,7 @@ const clip = (t: string, n = 158) => (t.length <= n ? t : t.slice(0, t.lastIndex
 
 <script>
   import { sendEnquiry, validate } from '../../scripts/send';
-  import { sentMark, glide } from '../../scripts/sent';
+  import { glide, foldAway, morph } from '../../scripts/sent';
   import { scrollToTarget, reduce } from '../../scripts/motion';
 
   type Plan = { id: string; title: string; length: string; questions: { id: string; label: string; pass?: string; required: boolean }[] };
@@ -354,6 +458,37 @@ const clip = (t: string, n = 158) => (t.length <= n ? t : t.slice(0, t.lastIndex
     else if (t.name.startsWith('q::')) { syncAnswers(); t.closest('.dp-q')?.removeAttribute('data-invalid'); }
   });
 
+  /* A few drops of ink fly off the stamp as it lands */
+  const inkSplash = (stamp: HTMLElement) => {
+    const r = stamp.getBoundingClientRect(), color = getComputedStyle(stamp).color;
+    for (let i = 0; i < 14; i++) {
+      const dot = document.createElement('i');
+      const size = 4 + Math.random() * 6, a = (i / 14) * Math.PI * 2 + Math.random() * .4, dist = 40 + Math.random() * 46;
+      dot.style.cssText = `position:fixed;z-index:60;pointer-events:none;left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px;width:${size}px;height:${size}px;margin:${-size / 2}px;border-radius:50%;background:${color}`;
+      document.body.append(dot);
+      dot.animate([{ transform: 'translate(0,0) scale(.4)', opacity: .9 }, { transform: `translate(${Math.cos(a) * dist}px, ${Math.sin(a) * dist}px) scale(1)`, opacity: 0 }],
+        { duration: 520 + Math.random() * 260, easing: 'cubic-bezier(.2, .8, .3, 1)' }).finished.then(() => dot.remove());
+    }
+  };
+
+  /* A short reference the team can match with the email, e.g. RF-BO-261208-4821 */
+  const makeRef = () => {
+    const name = pass.querySelector('.pass-product')?.textContent || plan.id;
+    const code = name.replace(/^RF\s+/i, '').match(/[A-Za-z0-9]+/g)?.map(w => w[0]).join('').toUpperCase().slice(0, 3) || 'RF';
+    const t = new Date(), ymd = `${String(t.getFullYear()).slice(2)}${String(t.getMonth() + 1).padStart(2, '0')}${String(t.getDate()).padStart(2, '0')}`;
+    return `RF-${code}-${ymd}-${String(Math.floor(1000 + Math.random() * 9000))}`;
+  };
+  /* After the stamp, the ticket turns over: the back says it is with our team, and the stub tears off for them */
+  const turnOver = async () => {
+    if (reduce) { pass.classList.add('is-flipped', 'is-torn'); return; }
+    await pass.animate([{ transform: 'perspective(1400px) rotateY(0)' }, { transform: 'perspective(1400px) rotateY(90deg) scale(.97)' }],
+      { duration: 300, easing: 'cubic-bezier(.55, 0, 1, .45)' }).finished;
+    pass.classList.add('is-flipped');
+    await pass.animate([{ transform: 'perspective(1400px) rotateY(-90deg) scale(.97)' }, { transform: 'perspective(1400px) rotateY(8deg)', offset: .7 }, { transform: 'perspective(1400px) rotateY(0)' }],
+      { duration: 640, easing: 'cubic-bezier(.2, .9, .3, 1)' }).finished;
+    pass.classList.add('is-torn');
+  };
+
   form.addEventListener('submit', async e => {
     e.preventDefault();
     /* Required questions first, then the contact fields */
@@ -368,28 +503,50 @@ const clip = (t: string, n = 158) => (t.length <= n ? t : t.slice(0, t.lastIndex
     if (!validate(form)) return;
 
     const d = Object.fromEntries(new FormData(form).entries()) as Record<string, string>;
+    const ref = makeRef();
     const lines = answers().filter(a => a.value.length).map(a => `${a.label} ${a.value.join(', ')}`);
     const btn = form.querySelector<HTMLButtonElement>('[type="submit"]')!, label = btn.querySelector('span')!;
     btn.setAttribute('aria-busy', 'true'); label.textContent = 'Sending';
     status.textContent = ''; status.removeAttribute('data-state');
+    const m = morph(btn);
     try {
       await sendEnquiry({
         name: d.name, email: d.email, company: d.company, phone: d.phone,
         engagementModel: 'Product demo',
         service: `Demo request: ${plan.id}`,
         message: [`${plan.title} (${plan.length})`, `Format: ${d.format || 'Not specified'}`, `When: ${d.when || 'Flexible'}`, '', ...lines, '', d.message || 'No extra notes.'].join('\n'),
+        kind: 'demo',
+        details: ([
+          ['Reference', ref], ['Product', plan.title], ['Company', d.company], ['Phone', d.phone],
+          ['Length', plan.length], ['Format', d.format || 'Not specified'], ['When', d.when || 'Flexible'],
+          ...answers().filter(a => a.value.length).map(a => [a.label.replace(/[?:]\s*$/, ''), a.value.join(', ')]),
+        ] as [string, string][]).slice(0, 16),
         website: d.website || '', elapsed: Date.now() - renderedAt,
       });
-      pass.classList.add('is-stamped');
-      done.querySelector('[data-done-line]')!.textContent = `Your request for the ${plan.title} has gone to our team by email. We'll reply to ${d.email} within one business day to arrange it.`;
-      const box = form.parentElement!, from = box.offsetHeight;
-      done.querySelector('.dm-done-ico')!.outerHTML = sentMark();
+      await m.ok();
+      /* The ticket is issued: status, reference, a light sweeping down it, then the stamp lands with a splash of ink */
+      pass.querySelector('[data-pass-status] span')!.textContent = 'Request received';
+      pass.querySelector('[data-pass-ref]')!.textContent = ref;
+      pass.classList.add('is-issued', 'is-stamped');
+      if (!reduce) setTimeout(() => inkSplash(pass.querySelector<HTMLElement>('.pass-stamp')!), 1240);
+      const first = d.name.trim().split(' ')[0];
+      done.querySelector('[data-done-title]')!.textContent = `You're on our list, ${first}.`;
+      done.querySelector('[data-done-line]')!.textContent = `Your request for the ${plan.title} has reached our team. We'll write to you within one business day to agree a time.`;
+      done.querySelector('[data-done-time]')!.textContent = `Today, ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
+      done.querySelector('[data-done-format]')!.textContent = `${plan.length}, ${(d.format || 'video call').toLowerCase()}`;
+      pass.querySelector('[data-pb-email]')!.textContent = d.email.trim();
+      pass.querySelector('[data-pb-sent]')!.textContent = `Sent today, ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
+      setTimeout(turnOver, reduce ? 0 : 2100);
+      /* The form's sections fold away one after another, then the panel takes their place */
+      const box = form.parentElement!;
+      if (innerWidth <= 960) scrollToTarget(document.getElementById('request')!, -24);
+      await foldAway([...form.querySelectorAll<HTMLElement>(':scope > fieldset, :scope > .dm-submit')], 70);
+      const from = box.offsetHeight;
       form.hidden = true; done.hidden = false;
       glide(box, from, 620);
-      if (!reduce) done.querySelectorAll<HTMLElement>(':scope > :not(.sent-ico)').forEach((el, i) =>
-        el.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 620, delay: 560 + i * 100, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'backwards' }));
-      scrollToTarget(document.getElementById('request')!, -24);
+      if (innerWidth > 960) scrollToTarget(document.getElementById('request')!, -24);
     } catch (err) {
+      m.back();
       status.dataset.state = 'error';
       status.textContent = `${(err as Error).message} You can also write to gowtham@rapdfly.com.`;
     } finally { btn.removeAttribute('aria-busy'); label.textContent = 'Send my request'; }
