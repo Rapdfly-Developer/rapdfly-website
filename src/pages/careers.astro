@@ -133,7 +133,7 @@ const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', '
       <div class="section-head">
         <span class="t-label" data-lift>{hiring ? 'Open roles' : 'Roles we hire for'}</span>
         <h2 class="t-h1" data-lift>{hiring ? `${openings} openings across ${openRoles.length} roles` : 'Roles we hire for'}</h2>
-        {hiring && <p class="t-body" data-lift style="--i:3">Press Apply on a role and the form below fills in the role for you. The rest takes two minutes, and a link to your CV or LinkedIn is enough.</p>}
+        {hiring && <p class="t-body" data-lift style="--i:3">Press Apply on a role and the form below fills in the role for you. The rest takes two minutes, and you can add a link to your CV or LinkedIn.</p>}
         {!hiring && <p class="t-body" data-lift style="--i:3">None of these is open today. They're the roles we fill most often. Ask to be notified and you'll hear from us before a role is posted anywhere.</p>}
       </div>
       <div class="cj-board" style={roles.length === 4 ? '--cols:2' : undefined}>
@@ -182,7 +182,7 @@ const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', '
       <div class="section-head">
         <span class="t-label" data-lift>Apply here</span>
         <h2 class="t-h1" data-lift>Apply with one paragraph</h2>
-        <p class="t-body" data-lift style="--i:3">Fill in the highlighted blanks and send it. That's the whole application: no CV upload, no cover letter.</p>
+        <p class="t-body" data-lift style="--i:3">Fill in the highlighted blanks and send it. That's all we need to start, and if there's a fit, we'll ask for your full CV next.</p>
       </div>
       <form class="letter card spot" id="letter" novalidate data-lift style="--i:2" aria-label="Job application">
         <div class="letter-top">
@@ -402,7 +402,7 @@ const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', '
 <script>
   import { reduce, finePointer, scrollToTarget } from '../scripts/motion';
   import { sendEnquiry } from '../scripts/send';
-  import { showSent } from '../scripts/sent';
+  import { showSent, morph } from '../scripts/sent';
 
   const letter = document.querySelector<HTMLFormElement>('#letter')!;
   const roleSelect = letter.querySelector<HTMLSelectElement>('[name="role"]')!;
@@ -489,6 +489,7 @@ const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', '
     const status = letter.querySelector<HTMLElement>('.form-status')!;
     btn.setAttribute('aria-busy', 'true'); label.textContent = 'Sending';
     status.textContent = ''; status.removeAttribute('data-state');
+    const m = morph(btn);
     try {
       await sendEnquiry({
         name: d.name, email: d.email,
@@ -504,15 +505,18 @@ const words = ['Build', 'Ship', 'Learn', 'Mentor', 'Own it', 'Use AI', 'Grow', '
         ],
         website: d.website || '', elapsed: Date.now() - renderedAt,
       });
+      await m.ok();
       showSent(letter, {
-        mood: 'plane', from: btn,
-        stickers: ['Delivered', 'Straight to the founders', 'No CV needed'],
-        title: `Off it goes, ${d.name.trim().split(' ')[0]}!`,
-        line: `Your letter is with the founders now. We'll get back to you when there's a fit.`,
+        mood: 'letter',
+        letter: { text: letter.querySelector<HTMLElement>('.letter-text')!, pieces: [...letter.querySelectorAll<HTMLElement>('.blank input, .blank select')] },
+        arrival: { name: d.name.trim(), role: d.role === 'Something else' ? 'Open application' : d.role },
+        title: `It just landed in the founders' inbox, ${d.name.trim().split(' ')[0]}.`,
+        line: `When there's a fit, we'll write back and ask for your full CV.`,
         again: 'Write another',
-        onAgain: () => { letter.reset(); updateMeter(); },
+        onAgain: () => { letter.reset(); updateMeter(); m.back(); },
       });
     } catch (err) {
+      m.back();
       status.dataset.state = 'error';
       status.textContent = `${(err as Error).message} You can also write to gowtham@rapdfly.com.`;
     } finally { btn.removeAttribute('aria-busy'); label.textContent = 'Send my application'; }
